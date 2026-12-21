@@ -1,0 +1,747 @@
+
+<!DOCTYPE html>
+<html lang="as">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ভূপেন হাজৰিকা কুইজ</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    color: white;
+    background: linear-gradient(-45deg,#101d38,#253d66,#173b52,#30204f);
+    background-size: 400% 400%;
+    animation: backgroundMove 12s ease infinite;
+    height: 100vh;
+    overflow: hidden;
+}
+
+@keyframes backgroundMove {
+    0% {background-position:0% 50%;}
+    50% {background-position:100% 50%;}
+    100% {background-position:0% 50%;}
+}
+
+.main {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    padding: 9px;
+    gap: 8px;
+}
+
+/* HEADER */
+.header {
+    min-height: 215px;
+    border-radius: 18px;
+    background: linear-gradient(120deg,#ff7e00,#ffd166,#ff8500);
+    color: #17233b;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 25px;
+    padding: 12px;
+    box-shadow: 0 5px 25px #ff9d004d;
+    animation: headerGlow 3s infinite alternate;
+}
+
+@keyframes headerGlow {
+    from {box-shadow:0 0 10px #ff9d00;}
+    to {box-shadow:0 0 28px #ffd166;}
+}
+
+.header img {
+    width: 190px;
+    height: 190px;
+    object-fit: cover;
+    border-radius: 18px;
+    border: 5px solid white;
+    box-shadow: 0 0 20px white;
+    animation: photoFloat 3s ease-in-out infinite;
+}
+
+@keyframes photoFloat {
+    0%,100% {transform:translateY(0) scale(1);}
+    50% {transform:translateY(-5px) scale(1.025);}
+}
+
+.header h1 {
+    font-size: 35px;
+    text-align: center;
+    margin: 0;
+    animation: titlePulse 2s infinite alternate;
+}
+
+@keyframes titlePulse {
+    from {text-shadow:0 0 2px white;}
+    to {text-shadow:0 0 12px white;}
+}
+
+/* QUIZ BOX */
+.quiz-box {
+    flex: 1;
+    min-height: 0;
+    background: white;
+    color: #17233b;
+    border-radius: 18px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 5px 20px #0005;
+    animation: boxAppear .5s ease;
+    overflow: hidden;
+}
+
+@keyframes boxAppear {
+    from {opacity:0;transform:translateY(15px);}
+    to {opacity:1;transform:translateY(0);}
+}
+
+.top-info {
+    display: flex;
+    justify-content: space-between;
+    font-size: 16px;
+    font-weight: bold;
+    margin-bottom: 9px;
+}
+
+.progress-bg {
+    height: 10px;
+    width: 100%;
+    background: #ddd;
+    border-radius: 20px;
+    overflow: hidden;
+    margin-bottom: 15px;
+}
+
+.progress {
+    height: 100%;
+    background: linear-gradient(90deg,#ff8500,#ffcf33);
+    border-radius: 20px;
+    transition: width .5s ease;
+}
+
+.question {
+    font-size: 24px;
+    line-height: 1.45;
+    font-weight: bold;
+    margin: 0 0 18px;
+    animation: questionAppear .5s ease;
+}
+
+@keyframes questionAppear {
+    from {opacity:0;transform:translateX(-15px);}
+    to {opacity:1;transform:translateX(0);}
+}
+
+/* OPTIONS */
+.options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.option {
+    min-height: 58px;
+    border: 2px solid #d7dfeb;
+    background: #f2f5fa;
+    color: #17233b;
+    border-radius: 12px;
+    padding: 13px;
+    font-size: 17px;
+    font-weight: bold;
+    text-align: left;
+    cursor: pointer;
+    transition: .25s;
+    animation: optionAppear .45s ease both;
+}
+
+.option:nth-child(2) {animation-delay:.08s;}
+.option:nth-child(3) {animation-delay:.16s;}
+.option:nth-child(4) {animation-delay:.24s;}
+
+@keyframes optionAppear {
+    from {opacity:0;transform:translateY(12px);}
+    to {opacity:1;transform:translateY(0);}
+}
+
+.option:hover:not(:disabled) {
+    transform:translateY(-3px);
+    border-color:#ff8500;
+    background:#fff2df;
+    box-shadow:0 4px 12px #ff850044;
+}
+
+.option.correct {
+    background:#c8f7d1;
+    border-color:#16a34a;
+    animation:correctPop .4s ease;
+}
+
+.option.wrong {
+    background:#ffd1d1;
+    border-color:#e53935;
+    animation:wrongShake .35s ease;
+}
+
+@keyframes correctPop {
+    50% {transform:scale(1.04);}
+}
+
+@keyframes wrongShake {
+    25% {transform:translateX(-5px);}
+    75% {transform:translateX(5px);}
+}
+
+.option:disabled {
+    cursor:default;
+    opacity:1;
+}
+
+/* EXPLANATION */
+.explanation {
+    display:none;
+    margin-top:12px;
+    padding:12px;
+    background:#eaf2ff;
+    border-left:5px solid #2878e8;
+    border-radius:9px;
+    font-size:15px;
+    line-height:1.5;
+    animation:explanationAppear .4s ease;
+}
+
+@keyframes explanationAppear {
+    from {opacity:0;transform:translateY(8px);}
+    to {opacity:1;transform:translateY(0);}
+}
+
+/* NEW ANIMATED WHITE SPACE SECTION */
+.animation-area {
+    flex: 1;
+    min-height: 65px;
+    margin-top: 10px;
+    margin-bottom: 5px;
+    position: relative;
+    overflow: hidden;
+    border-radius: 13px;
+    background: linear-gradient(120deg,#101d38,#263e70,#47256b,#153c54);
+    background-size: 300% 300%;
+    animation: waveBackground 7s ease infinite;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+@keyframes waveBackground {
+    0% {background-position:0% 50%;}
+    50% {background-position:100% 50%;}
+    100% {background-position:0% 50%;}
+}
+
+.animation-text {
+    position: absolute;
+    z-index: 3;
+    color: white;
+    font-size: 19px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    text-align: center;
+    text-shadow: 0 0 12px #ffd166;
+    animation: textGlow 2s infinite alternate;
+}
+
+@keyframes textGlow {
+    from {opacity:.65;text-shadow:0 0 5px #fff;}
+    to {opacity:1;text-shadow:0 0 18px #ffd166;}
+}
+
+/* MUSIC BARS */
+.music-bars {
+    position: absolute;
+    bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    height: 35px;
+    opacity: .8;
+}
+
+.music-bars span {
+    width: 5px;
+    height: 12px;
+    border-radius: 10px;
+    background: #ffd166;
+    animation: barMove .8s ease-in-out infinite alternate;
+}
+
+.music-bars span:nth-child(2n) {animation-delay:.2s;}
+.music-bars span:nth-child(3n) {animation-delay:.4s;}
+.music-bars span:nth-child(4n) {animation-delay:.1s;}
+
+@keyframes barMove {
+    from {height:6px;}
+    to {height:32px;}
+}
+
+/* FLOATING STARS */
+.star {
+    position: absolute;
+    color: #fff;
+    font-size: 20px;
+    animation: starFloat 4s linear infinite;
+    opacity: .8;
+}
+
+.star:nth-child(2) {left:10%;animation-delay:.5s;}
+.star:nth-child(3) {left:25%;animation-delay:1.5s;}
+.star:nth-child(4) {left:75%;animation-delay:1s;}
+.star:nth-child(5) {left:90%;animation-delay:2s;}
+
+@keyframes starFloat {
+    0% {transform:translateY(50px) rotate(0deg);opacity:0;}
+    50% {opacity:1;}
+    100% {transform:translateY(-70px) rotate(180deg);opacity:0;}
+}
+
+/* ROTATING CIRCLES */
+.circle {
+    position: absolute;
+    width: 90px;
+    height: 90px;
+    border: 2px solid #ffffff55;
+    border-radius: 50%;
+    animation: rotateCircle 7s linear infinite;
+}
+
+.circle.one {
+    left: 8%;
+    top: 10%;
+}
+
+.circle.two {
+    right: 8%;
+    bottom: 5%;
+    width: 65px;
+    height: 65px;
+    animation-direction: reverse;
+}
+
+@keyframes rotateCircle {
+    to {transform:rotate(360deg) scale(1.2);}
+}
+
+/* BOTTOM */
+.bottom {
+    margin-top: 0;
+    padding-top: 5px;
+}
+
+.score {
+    font-size:17px;
+    font-weight:bold;
+    margin-bottom:10px;
+}
+
+.next-btn, .restart-btn {
+    width:100%;
+    border:none;
+    border-radius:11px;
+    background:linear-gradient(90deg,#ff8500,#ffb52e);
+    color:white;
+    padding:14px;
+    font-size:18px;
+    font-weight:bold;
+    cursor:pointer;
+    box-shadow:0 4px 12px #ff850055;
+    transition:.25s;
+}
+
+.next-btn:hover:not(:disabled), .restart-btn:hover {
+    transform:translateY(-3px);
+    box-shadow:0 7px 18px #ff850077;
+}
+
+.next-btn:disabled {
+    background:#aaa;
+    cursor:not-allowed;
+    box-shadow:none;
+}
+
+/* RESULT */
+.result {
+    text-align:center;
+    margin:auto;
+    animation:boxAppear .6s ease;
+}
+
+.result h2 {
+    color:#ff8500;
+    font-size:32px;
+}
+
+.result p {
+    font-size:22px;
+    font-weight:bold;
+}
+
+/* MOBILE */
+@media (max-width:600px) {
+    .main {
+        padding:6px;
+        gap:6px;
+    }
+
+    .header {
+        min-height:170px;
+        gap:12px;
+        padding:8px;
+    }
+
+    .header img {
+        width:150px;
+        height:150px;
+    }
+
+    .header h1 {
+        font-size:23px;
+    }
+
+    .quiz-box {
+        padding:11px;
+    }
+
+    .top-info {
+        font-size:13px;
+        margin-bottom:7px;
+    }
+
+    .progress-bg {
+        margin-bottom:10px;
+    }
+
+    .question {
+        font-size:19px;
+        margin-bottom:12px;
+    }
+
+    .options {
+        gap:8px;
+    }
+
+    .option {
+        min-height:48px;
+        font-size:14px;
+        padding:9px;
+    }
+
+    .explanation {
+        font-size:13px;
+        padding:9px;
+        margin-top:8px;
+    }
+
+    .animation-area {
+        min-height:65px;
+        margin-top:7px;
+    }
+
+    .animation-text {
+        font-size:15px;
+    }
+
+    .bottom {
+        padding-top:5px;
+    }
+
+    .score {
+        font-size:14px;
+        margin-bottom:7px;
+    }
+
+    .next-btn, .restart-btn {
+        padding:11px;
+        font-size:16px;
+    }
+}
+
+/* SHORT SCREEN */
+@media (max-height:650px) {
+    .header {
+        min-height:105px;
+    }
+
+    .header img {
+        width:90px;
+        height:90px;
+    }
+
+    .header h1 {
+        font-size:21px;
+    }
+
+    .quiz-box {
+        padding:9px;
+    }
+
+    .question {
+        font-size:16px;
+        margin-bottom:7px;
+    }
+
+    .option {
+        min-height:37px;
+        padding:7px;
+        font-size:13px;
+    }
+
+    .explanation {
+        font-size:11px;
+        padding:6px;
+        margin-top:5px;
+    }
+
+    .animation-area {
+        min-height:45px;
+        margin-top:5px;
+    }
+
+    .animation-text {
+        font-size:13px;
+    }
+
+    .bottom {
+        padding-top:4px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="main">
+
+    <div class="header">
+        <img src="https://i.supaimg.com/51a76a25-074e-4631-9720-8cab29dd7f02/8949c06d-50d5-43a7-a87e-d99f49ae4e7c.png" alt="ভূপেন হাজৰিকা">
+        <h1>ভূপেন হাজৰিকা কুইজ</h1>
+    </div>
+
+    <div class="quiz-box" id="quizBox"></div>
+
+</div>
+
+<script>
+const questions = [
+{
+q:"ভূপেন হাজৰিকাৰ জন্ম কেতিয়া হৈছিল?",
+options:["১৯২৬ চন","১৯৩০ চন","১৯২০ চন","১৯৪০ চন"],
+answer:0,
+explanation:"ভূপেন হাজৰিকাৰ জন্ম ১৯২৬ চনৰ ৮ ছেপ্টেম্বৰত হৈছিল।"
+},
+{
+q:"ভূপেন হাজৰিকাৰ জন্মস্থান ক'ত?",
+options:["গুৱাহাটী","শদিয়া","যোৰহাট","ডিব্ৰুগড়"],
+answer:1,
+explanation:"তেওঁৰ জন্ম অসমৰ শদিয়াত হৈছিল।"
+},
+{
+q:"ভূপেন হাজৰিকাক কি নামেৰে জনা যায়?",
+options:["সুৰৰ সম্ৰাট","সুধাকণ্ঠ","দেশবন্ধু","জননায়ক"],
+answer:1,
+explanation:"ভূপেন হাজৰিকাক সুধাকণ্ঠ নামেৰে জনা যায়।"
+},
+{
+q:"ভূপেন হাজৰিকা কোন ক্ষেত্ৰৰ সৈতে জড়িত আছিল?",
+options:["সংগীত","ক্ৰীড়া","বিজ্ঞান","চিকিৎসা"],
+answer:0,
+explanation:"তেওঁ এজন বিখ্যাত গায়ক, সংগীতকাৰ আৰু সাহিত্যিক আছিল।"
+},
+{
+q:"ভূপেন হাজৰিকাৰ পিতৃৰ নাম কি?",
+options:["নীলকান্ত হাজৰিকা","অমৃত হাজৰিকা","ৰাম হাজৰিকা","হৰিনাথ হাজৰিকা"],
+answer:0,
+explanation:"তেওঁৰ পিতৃৰ নাম আছিল নীলকান্ত হাজৰিকা।"
+},
+{
+q:"ভূপেন হাজৰিকাৰ মাতৃৰ নাম কি?",
+options:["শান্তিপ্ৰিয়া","সন্তিপ্ৰিয়া হাজৰিকা","লক্ষ্মী","কমলা"],
+answer:1,
+explanation:"তেওঁৰ মাতৃৰ নাম আছিল শান্তিপ্ৰিয়া হাজৰিকা।"
+},
+{
+q:"ভূপেন হাজৰিকাই কোন ভাষাত গান গাইছিল?",
+options:["কেৱল অসমীয়া","অসমীয়া, হিন্দী আৰু বাংলা","কেৱল ইংৰাজী","কেৱল বাংলা"],
+answer:1,
+explanation:"তেওঁ অসমীয়া, হিন্দী, বাংলা আদি বহু ভাষাত গান গাইছিল।"
+},
+{
+q:"ভূপেন হাজৰিকাই কোন বিশ্ববিদ্যালয়ত অধ্যয়ন কৰিছিল?",
+options:["গুৱাহাটী বিশ্ববিদ্যালয়","কলম্বিয়া বিশ্ববিদ্যালয়","দিল্লী বিশ্ববিদ্যালয়","কলিকতা বিশ্ববিদ্যালয়"],
+answer:1,
+explanation:"তেওঁ আমেৰিকাৰ কলম্বিয়া বিশ্ববিদ্যালয়ত অধ্যয়ন কৰিছিল।"
+},
+{
+q:"ভূপেন হাজৰিকাই ভাৰতৰত্ন কেতিয়া লাভ কৰিছিল?",
+options:["২০১৫","২০১৬","২০১৯","২০২০"],
+answer:2,
+explanation:"তেওঁক ২০১৯ চনত মৰণোত্তৰভাৱে ভাৰতৰত্ন প্ৰদান কৰা হৈছিল।"
+},
+{
+q:"ভূপেন হাজৰিকাৰ মৃত্যু কেতিয়া হৈছিল?",
+options:["২০১০","২০১১","২০১২","২০১৩"],
+answer:1,
+explanation:"তেওঁৰ মৃত্যু ২০১১ চনৰ ৫ নৱেম্বৰত হৈছিল।"
+}
+];
+
+let currentQuestion=0;
+let score=0;
+let answered=false;
+
+function animationHTML() {
+    return `
+    <div class="animation-area">
+        <div class="circle one"></div>
+        <div class="circle two"></div>
+
+        <span class="star">✦</span>
+        <span class="star">✧</span>
+        <span class="star">✦</span>
+        <span class="star">✧</span>
+
+        <div class="animation-text">♪ সংগীতৰ সুৰত অসম ♪</div>
+
+        <div class="music-bars">
+            ${Array.from({length:25},()=>"<span></span>").join("")}
+        </div>
+    </div>
+    `;
+}
+
+function renderQuiz() {
+    const box=document.getElementById("quizBox");
+
+    if(currentQuestion>=questions.length) {
+        showResult();
+        return;
+    }
+
+    const q=questions[currentQuestion];
+
+    box.innerHTML=`
+        <div class="top-info">
+            <span>প্ৰশ্ন ${currentQuestion+1} / ${questions.length}</span>
+            <span>স্কোৰ: ${score}</span>
+        </div>
+
+        <div class="progress-bg">
+            <div class="progress" style="width:${(currentQuestion/questions.length)*100}%"></div>
+        </div>
+
+        <div class="question">${q.q}</div>
+
+        <div class="options">
+            ${q.options.map((option,index)=>
+                `<button class="option" data-index="${index}">
+                ${String.fromCharCode(65+index)}. ${option}
+                </button>`
+            ).join("")}
+        </div>
+
+        <div class="explanation" id="explanation"></div>
+
+        ${animationHTML()}
+
+        <div class="bottom">
+            <div class="score">মুঠ স্কোৰ: ${score}</div>
+            <button class="next-btn" id="nextBtn" disabled>
+                পৰৱৰ্তী প্ৰশ্ন
+            </button>
+        </div>
+    `;
+
+    answered=false;
+
+    document.querySelectorAll(".option").forEach(button=>{
+        button.addEventListener("click",()=>{
+            checkAnswer(Number(button.dataset.index));
+        });
+    });
+
+    document.getElementById("nextBtn").addEventListener("click",nextQuestion);
+}
+
+function checkAnswer(selected) {
+    if(answered) return;
+
+    answered=true;
+
+    const q=questions[currentQuestion];
+    const buttons=document.querySelectorAll(".option");
+
+    buttons.forEach((button,index)=>{
+        button.disabled=true;
+
+        if(index===q.answer) {
+            button.classList.add("correct");
+        }
+
+        if(index===selected && selected!==q.answer) {
+            button.classList.add("wrong");
+        }
+    });
+
+    if(selected===q.answer) {
+        score++;
+    }
+
+    document.querySelector(".top-info span:last-child").textContent="স্কোৰ: "+score;
+    document.querySelector(".score").textContent="মুঠ স্কোৰ: "+score;
+
+    const explanation=document.getElementById("explanation");
+    explanation.style.display="block";
+    explanation.innerHTML=
+        (selected===q.answer?"সঠিক উত্তৰ! ":"ভুল উত্তৰ! ")+q.explanation;
+
+    document.getElementById("nextBtn").disabled=false;
+}
+
+function nextQuestion() {
+    currentQuestion++;
+    renderQuiz();
+}
+
+function showResult() {
+    const box=document.getElementById("quizBox");
+
+    box.innerHTML=`
+        <div class="result">
+            <h2>🎉 কুইজ সম্পূৰ্ণ! 🎉</h2>
+            <p>আপোনাৰ স্কোৰ: ${score} / ${questions.length}</p>
+            <p>${score>=8?"বৰ ভাল!":score>=5?"ভাল চেষ্টা!":"আৰু অনুশীলন কৰক!"}</p>
+            <button class="restart-btn" id="restartBtn">পুনৰ আৰম্ভ কৰক</button>
+        </div>
+    `;
+
+    document.getElementById("restartBtn").addEventListener("click",restartQuiz);
+}
+
+function restartQuiz() {
+    currentQuestion=0;
+    score=0;
+    answered=false;
+    renderQuiz();
+}
+
+renderQuiz();
+</script>
+
+</body>
+</html>
