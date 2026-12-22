@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="as">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Mahatma Gandhi MCQ Quiz</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
+body{font-family:"Noto Sans","Noto Sans Bengali",sans-serif;background:#10152d;color:#fff}
+.background{position:fixed;inset:0;z-index:-2;overflow:hidden;background:linear-gradient(135deg,#10152d,#30206e,#171c48,#10152d);background-size:400% 400%;animation:gradient 12s ease infinite}
+@keyframes gradient{0%{background-position:0 50%}50%{background-position:100% 50%}100%{background-position:0 50%}}
+.glow{position:absolute;width:280px;height:280px;border-radius:50%;filter:blur(85px);opacity:.45;animation:float 9s infinite alternate ease-in-out}
+.glow.one{background:#8b5cf6;top:5%;left:-100px}.glow.two{background:#06b6d4;right:-100px;bottom:5%;animation-delay:2s}.glow.three{background:#ec4899;left:40%;top:45%;animation-delay:4s}
+@keyframes float{from{transform:translate(0,0) scale(1)}to{transform:translate(70px,-60px) scale(1.3)}}
+.particle{position:absolute;bottom:-15px;width:4px;height:4px;border-radius:50%;background:#fff;box-shadow:0 0 12px #fff;animation:rise linear infinite}
+@keyframes rise{to{transform:translateY(-110vh);opacity:0}}
+.container{width:min(100%,700px);height:100vh;height:100dvh;margin:auto;padding:max(9px,env(safe-area-inset-top)) 14px max(9px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;overflow:hidden}
+.header{flex-shrink:0;display:flex;justify-content:space-between;align-items:center;min-height:34px;gap:8px}
+.logo{font-size:clamp(13px,3.8vw,19px);font-weight:900;letter-spacing:.5px}
+.score{background:#ffffff18;border:1px solid #ffffff30;padding:7px 13px;border-radius:30px;font-weight:bold;font-size:13px;white-space:nowrap}
+.progress-area{flex-shrink:0}
+.progress-info{display:flex;justify-content:space-between;color:#ddd6fe;font-size:12px;margin-bottom:6px}
+.progress{height:6px;width:100%;background:#ffffff25;border-radius:20px;overflow:hidden}
+.progress-bar{height:100%;width:0%;background:linear-gradient(90deg,#22d3ee,#a78bfa);transition:width .4s}
+#game{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px}
+.question-box{position:relative;isolation:isolate;flex:0 1 29%;min-height:88px;background:#17152b url("https://i.supaimg.com/51a76a25-074e-4631-9720-8cab29dd7f02/ce761457-7c4d-44ce-aefe-db555d267866.png") center/cover no-repeat;color:#fff;border:4px solid #593d34;border-radius:26px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:9px 13px;box-shadow:0 7px 0 #00000035;transition:background .3s,color .3s;overflow:hidden}.question-box::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(135deg,rgba(8,12,30,.72),rgba(20,12,45,.58))}.question-box.correct{background:#16a34a;color:#fff}.question-box.correct::before{background:rgba(22,163,74,.88)}.question-box>*{position:relative;z-index:1}
+.question-emoji{font-size:clamp(23px,5.5vw,38px);margin-bottom:5px;animation:emojiFloat 2s ease-in-out infinite}
+@keyframes emojiFloat{50%{transform:translateY(-4px) rotate(4deg)}}
+.question-box h2{display:block;width:100%;color:inherit;font-size:clamp(18px,4.8vw,29px);font-weight:900;line-height:1.4;overflow-wrap:anywhere;min-height:1.4em}
+.question-box.correct{background:#16a34a;color:#fff;border-color:#075b2c;animation:pop .35s}
+@keyframes pop{50%{transform:scale(1.018)}}
+.answers{flex:1;min-height:0;display:grid;grid-template-rows:repeat(4,minmax(0,1fr));gap:8px}
+.answer{width:100%;min-height:0;background:#fff;color:#151525;border:4px solid #594037;border-radius:20px;box-shadow:0 5px 0 #00000035;font-size:clamp(16px,4.2vw,23px);font-weight:900;padding:8px 12px;cursor:pointer;display:flex;align-items:center;gap:12px;text-align:left;transition:.22s;overflow:auto}
+.answer:hover:not(:disabled){transform:translateY(-2px);border-color:#8b5cf6}
+.option-number{flex-shrink:0;width:clamp(34px,8vw,44px);height:clamp(34px,8vw,44px);border-radius:9px;display:grid;place-items:center;background:#eeeaff;color:#673ab7;font-size:19px}
+.option-text{overflow-wrap:anywhere;line-height:1.35}
+.answer.correct{background:#16a34a;color:#fff;border-color:#075b2c}
+.answer.wrong{background:#dc2626;color:#fff;border-color:#7f1d1d}
+.answer.correct .option-number,.answer.wrong .option-number{background:#ffffff30;color:#fff}
+.answer:disabled{cursor:default}
+.next-btn{display:none;flex-shrink:0;width:100%;padding:12px;border:0;border-radius:15px;background:linear-gradient(100deg,#8b5cf6,#ec4899);color:#fff;font-size:16px;font-weight:900;cursor:pointer}
+.next-btn.show{display:block;animation:pop .35s}
+.result{display:none;flex:1;min-height:0;background:#fff;color:#17152b;border-radius:25px;padding:20px;text-align:center;flex-direction:column;justify-content:center;align-items:center}
+.result.show{display:flex;animation:pop .4s}
+.trophy{font-size:65px;margin-bottom:12px}.result h1{font-size:27px;margin-bottom:10px}.result p{font-size:18px;margin:7px}
+.restart{margin-top:18px;padding:13px 28px;border:0;border-radius:14px;background:#673ab7;color:#fff;font-size:16px;font-weight:bold;cursor:pointer}
+@media(max-height:650px){.container{gap:6px;padding-top:6px;padding-bottom:6px}#game{gap:6px}.question-box{flex-basis:27%;min-height:78px;border-radius:19px}.question-box h2{font-size:clamp(17px,4.4vw,25px)}.question-emoji{font-size:21px;margin-bottom:2px}.answers{gap:5px}.answer{font-size:clamp(15px,3.8vw,20px);border-radius:15px;padding:5px 8px}.next-btn{padding:9px}}
+</style>
+</head>
+<body>
+<div class="background"><div class="glow one"></div><div class="glow two"></div><div class="glow three"></div></div>
+<div class="container">
+  <div class="header"><div class="logo">📚 MAHATMA GANDHI QUIZ</div><div class="score">🏆 Score: <span id="score">0</span></div></div>
+  <div class="progress-area"><div class="progress-info"><span id="questionNumber">Question 1</span><span id="totalQuestions">Total: 100</span></div><div class="progress"><div class="progress-bar" id="progressBar"></div></div></div>
+  <div id="game">
+    <div class="question-box" id="questionBox"><div class="question-emoji" id="emoji">🕊️</div><h2 id="question"></h2></div>
+    <div class="answers" id="answers"></div>
+    <button class="next-btn" id="nextBtn" onclick="nextQuestion()">Next Question →</button>
+  </div>
+  <div class="result" id="result"><div class="trophy">🏆</div><h1>Quiz Completed!</h1><p id="finalScore"></p><p id="finalMessage"></p><button class="restart" onclick="restartQuiz()">🔄 Play Again</button></div>
+</div>
+<script>
+for(let i=0;i<32;i++){const p=document.createElement("div");p.className="particle";p.style.left=Math.random()*100+"%";p.style.animationDuration=(5+Math.random()*10)+"s";p.style.animationDelay=Math.random()*8+"s";p.style.opacity=Math.random();document.querySelector(".background").appendChild(p)}
+
+/* Questions and correct answers are taken from the user's supplied Assamese list.
+   The other three options are generated as distractors for each question. */
+const quiz = [
+{q:"মহাত্মা গান্ধীৰ জন্ম কেতিয়া হৈছিল?",e:"🎂",a:"১৮৬৯ চনৰ ২ অক্টোৱৰ তাৰিখে।",o:["১৮৮২ চনৰ ২ অক্টোবৰ তাৰিখে","১৮৭২ চনৰ ১৫ আগষ্ট তাৰিখে","১৮৮৫ চনৰ ২৬ জানুৱাৰী তাৰিখে"]},
+{q:"মহাত্মা গান্ধীৰ জন্ম হোৱা ঠাইখনৰ নাম কি?",e:"📍",a:"গুজৰাটৰ পোৰবন্দৰ।",o:["গুজৰাটৰ আহমেদাবাদ","দিল্লীৰ বিৰলা ভৱন","মুম্বাইৰ পোৰবন্দৰ"]},
+{q:"মহাত্মা গান্ধীৰ পিতৃৰ নাম কি আছিল?",e:"👨‍👦",a:"কৰমচাঁদ গান্ধী ওৰফে কাবা গান্ধী।",o:["গোপালকৃষ্ণ গোখলে","জৱাহৰলাল নেহৰু","কৰমচাঁদ পেটেল"]},
+{q:"মহাত্মা গান্ধীৰ মাকৰ নাম কি আছিল?",e:"👩",a:"পুতুলি বাঈ।",o:["কস্তুৰী বাঈ","মীৰা বাঈ","সৰোজিনী নাইডু"]},
+{q:"মহাত্মা গান্ধী কিমান চনত, ক'ৰ পৰা প্ৰৱেশিকা পৰীক্ষা পাছ কৰিছিল?",e:"🎓",a:"১৮৮৭ চনত গান্ধীয়ে আহমেদাবাদৰ পৰা প্ৰৱেশিকা পৰীক্ষা পাছ কৰিছিল।",o:["১৮৮৫ চনত পোৰবন্দৰৰ পৰা","১৮৯১ চনত লণ্ডনৰ পৰা","১৮৮২ চনত দিল্লীৰ পৰা"]},
+{q:"মহাত্মা গান্ধী কেতিয়া কাক বিবাহ কৰায়?",e:"💍",a:"১৮৮২ চনত কস্তুৰী বাঈ (কস্তুৰবা মাখনজী) নামৰ ছোৱালী এজনীক বিয়া কৰায়।",o:["১৮৮৭ চনত পুতুলি বাঈক","১৮৯১ চনত মীৰা বাঈক","১৮৬৯ চনত কস্তুৰী বাঈক"]},
+{q:"মহাত্মা গান্ধীৰ ককায়েক দুগৰাকীৰ নাম কি কি?",e:"👬",a:"লক্ষ্মীদাস আৰু কাঞ্চন দাস।",o:["হৰিলাল আৰু মণিলাল","ৰামদাস আৰু দেৱদাস","কৰমচাঁদ আৰু গোপালদাস"]},
+{q:"মহাত্মা গান্ধীৰ জীৱনত প্ৰভাৱ পেলোৱা নাটক দুখন কি কি?",e:"🎭",a:"“শ্ৰৱণৰ পিতৃ-ভক্তি” আৰু “ৰজা হৰিশ্চন্দ্ৰ”।",o:["“হিন্দু স্বৰাজ” আৰু “হৰিজন”","“হে ৰাম” আৰু “ৰোড টু সংগম”","“মনোহৰ অসম” আৰু “য়ং ইণ্ডিয়া”"]},
+{q:"মহাত্মা গান্ধী কেতিয়া বেৰিষ্টাৰী পৰীক্ষাত উত্তীৰ্ণ হয়?",e:"⚖️",a:"১৮৯১ চনৰ জুন মাহৰ ১০ তাৰিখে।",o:["১৮৮৭ চনৰ জুন মাহৰ ১০ তাৰিখে","১৯২১ চনৰ ১০ জুন তাৰিখে","১৮৮২ চনৰ ২২ ফেব্ৰুৱাৰীত"]},
+{q:"মহাত্মা গান্ধীক দক্ষিণ ভাৰতত ভাৰতীয় সকলে কি বুলি সম্বোধন কৰিছিল?",e:"🗣️",a:"“ভাই”।",o:["“বাপুজী”","“মহাত্মা”","“ৰাষ্ট্ৰপিতা”"]},
+{q:"মহাত্মা গান্ধী কেতিয়া অসমলৈ আহে?",e:"🚂",a:"১৯২১ চনত দক্ষিণ ভাৰত ভ্ৰমণ কৰা সময়ত অসমলৈ আহে।",o:["১৯২৬ চনত","১৯৩৪ চনত","১৯৪৬ চনত"]},
+{q:"মহাত্মা গান্ধীৰ পত্নী কস্তুৰী বাঈৰ কেতিয়া মৃত্যু হৈছিল?",e:"🕯️",a:"১৯৪৪ চনৰ ২২ ফেব্ৰুৱাৰীত।",o:["১৯৪৬ চনৰ ২২ ফেব্ৰুৱাৰীত","১৯২১ চনৰ ২ অক্টোবৰ তাৰিখে","১৮৯১ চনৰ ১০ জুন তাৰিখে"]},
+{q:"মহাত্মা গান্ধীক গুলি কৰা যুৱকজনৰ নাম কি আছিল?",e:"📖",a:"নাথুৰাম গড়ছে।",o:["ৰবীন্দ্ৰনাথ ঠাকুৰ","চৰ্দাৰ বল্লভ ভাই পেটেল","সুভাষ চন্দ্ৰ বসু"]},
+{q:"মহাত্মা গান্ধী মৃত্যুৰ সময়ত উচ্চাৰণ কৰা শব্দটো কি আছিল?",e:"🙏",a:"“হে ৰাম”।",o:["“জয় হিন্দ”","“বন্দে মাতৰম”","“সত্যমেৱ জয়তে”"]},
+{q:"মহাত্মা গান্ধীৰ জন্ম দিনটো আমাৰ দেশে কি ৰূপে পালন কৰে?",e:"🎉",a:"“গান্ধী জয়ন্তী”।",o:["ৰাষ্ট্ৰীয় শ্বহীদ দিৱস","স্বাধীনতা দিৱস","গণৰাজ্য দিৱস"]},
+{q:"মহাত্মা গান্ধীৰ মৃত্যু দিনটো কি দিৱস হিচাপে পালন কৰা হয়?",e:"🕊️",a:"ৰাষ্ট্ৰীয় শ্বহীদ দিৱস।",o:["গান্ধী জয়ন্তী","শিশু দিৱস","শিক্ষক দিৱস"]},
+{q:"মহাত্মা গান্ধী অসমলৈ কেইবাৰ আহিছিল?",e:"🚩",a:"৪ (চাৰি) বাৰ (১৯২১, ১৯২৬, ১৯৩৪, ১৯৪৬ চনত)।",o:["২ (দুবাৰ)","৩ (তিনি) বাৰ","৫ (পাঁচ) বাৰ"]},
+{q:"মহাত্মা গান্ধী অসমীয়া নাৰীক কি বুলি অভিহিত কৰিছিল?",e:"🌸",a:"“মহীয়সী”।",o:["“বাপুজী”","“ভাই”","“মহাত্মা”"]},
+{q:"মহাত্মা গান্ধীয়ে প্ৰকাশ কৰা কাকতখনৰ নাম কি আছিল?",e:"📰",a:"হৰিজন।",o:["য়ং ইণ্ডিয়া","মনোহৰ অসম","হিন্দু স্বৰাজ"]},
+{q:"মহাত্মা গান্ধী ৰচিত গুজৰাটী ভাষাৰ গুৰুত্বপূৰ্ণ পুথিখনৰ নাম কি?",e:"📕",a:"হিন্দু স্বৰাজ।",o:["হৰিজন","য়ং ইণ্ডিয়া","মোৰ সত্য অন্বেষণৰ কাহিনী"]},
+{q:"মহাত্মা গান্ধীৰ জীৱনৰ এখন গুৰুত্বপূৰ্ণ গ্ৰন্থৰ নাম কি?",e:"📚",a:"“মোৰ সত্য অন্বেষণৰ কাহিনী”।",o:["“হিন্দু স্বৰাজ”","“শ্ৰৱণৰ পিতৃ-ভক্তি”","“মনোহৰ অসম”"]},
+{q:"মহাত্মা গান্ধীৰ সম্পূৰ্ণ নামটো কি?",e:"🪪",a:"মোহনদাস কৰমচাঁদ গান্ধী।",o:["কৰমচাঁদ মোহনলাল গান্ধী","মোহনদাস গোপালকৃষ্ণ গান্ধী","মোহনলাল কৰমচাঁদ পেটেল"]},
+{q:"মহাত্মা গান্ধীয়ে কিমান বয়সত বিবাহ কৰাইছিল?",e:"💍",a:"১৩ বছৰ বয়সত।",o:["১৫ বছৰ বয়সত","১৮ বছৰ বয়সত","২১ বছৰ বয়সত"]},
+{q:"মহাত্মা গান্ধীৰ চাৰি পুত্ৰ সন্তান কোন কোন?",e:"👨‍👦‍👦",a:"হৰিলাল, মণিলাল, ৰামদাস আৰু দেৱদাস।",o:["লক্ষ্মীদাস, কাঞ্চন দাস, হৰিলাল আৰু মণিলাল","ৰামদাস, দেৱদাস, গোপালদাস আৰু লক্ষ্মীদাস","হৰিলাল, ৰবীন্দ্ৰনাথ, ৰামদাস আৰু পেটেল"]},
+{q:"পৰিদৰ্শক জাইলচ চাহাবে মহাত্মা গান্ধীক হাইস্কুলত লিখিবলৈ দিয়া ইংৰাজী শব্দটো কি আছিল?",e:"✏️",a:"“কেটল”।",o:["“স্কুল”","“বুক”","“টেবুল”"]},
+{q:"গান্ধীজী বিলাতৰ পৰা উভতি অহাৰ পিছত জাতত তুলি ল'বলৈ ঘৰৰ মানুহে কি কৰিছিল?",e:"🏠",a:"গংগাৰ পৱিত্ৰ পানীৰে গা ধুৱায় আৰু ভোজ-ভাত খুৱায়।",o:["তেওঁক বিদ্যালয়লৈ পঠিয়াইছিল","তেওঁক বিৰলা ভৱনলৈ লৈ গৈছিল","তেওঁক ৰাজনৈতিক সভালৈ লৈ গৈছিল"]},
+{q:"গান্ধীজীয়ে আইন উপদেষ্টাৰ কাম কৰা কোম্পানীটোৰ নাম কি আছিল?",e:"🏢",a:"দাদা আব্দুল্লা এণ্ড কোম্পানী।",o:["হৰিজন এণ্ড কোম্পানী","য়ং ইণ্ডিয়া কোম্পানী","বিৰলা এণ্ড কোম্পানী"]},
+{q:"মহাত্মা গান্ধীয়ে সম্পাদনা কৰা কাকতখনৰ নাম কি?",e:"📰",a:"য়ং ইণ্ডিয়া।",o:["হৰিজন","হিন্দু স্বৰাজ","মনোহৰ অসম"]},
+{q:"মহাত্মা গান্ধীয়ে বৃটিছৰ “লোণ আইন” ভংগ কৰিবলৈ কিমান কিঃ মিঃ বাট পদব্ৰজে গৈছিল?",e:"🚶",a:"৩৯০ কিঃ মিঃ।",o:["১৯০ কিঃ মিঃ","২৯০ কিঃ মিঃ","৪৯০ কিঃ মিঃ"]},
+{q:"গান্ধীজীয়ে নিতৌ প্ৰাৰ্থনা কৰিবলৈ যোৱা ভৱনটোৰ নাম কি?",e:"🛕",a:"দিল্লীৰ বিৰলা ভৱন।",o:["গুজৰাটৰ পোৰবন্দৰ","আহমেদাবাদৰ বিদ্যালয়","দাদা আব্দুল্লা ভৱন"]},
+{q:"স্বাধীন ভাৰতৰ প্ৰথম গৰাকী ৰাষ্ট্ৰীয় শ্বহীদ কোন?",e:"🇮🇳",a:"জাতিৰ পিতা মহাত্মা গান্ধী।",o:["সুভাষ চন্দ্ৰ বসু","জৱাহৰলাল নেহৰু","চৰ্দাৰ বল্লভ ভাই পেটেল"]},
+{q:"অসমৰ এগৰাকী কবিয়ে “মহাত্মা” শীৰ্ষক কবিতা লিখি মহাত্মাৰ গুণানুকীৰ্তন কৰে। তেওঁ কোন?",e:"✍️",a:"শেৱালি কবি ৰত্নকান্ত বৰকাকতি।",o:["লক্ষ্মীনাথ বেজবৰুৱা","জ্যোতিপ্ৰসাদ আগৰৱালা","হেমচন্দ্ৰ বৰুৱা"]},
+{q:"কোনজন বিশ্ব বিখ্যাত ব্যক্তিয়ে গান্ধীজীক “মহাত্মা” আখ্যা দিছিল?",e:"🌟",a:"নোবেল বঁটা বিজয়ী কবিগুৰু ৰবীন্দ্ৰনাথ ঠাকুৰে।",o:["জৱাহৰলাল নেহৰুৱে","সুভাষ চন্দ্ৰ বসুৱে","চৰ্দাৰ বল্লভ ভাই পেটেলে"]},
+{q:"মহাত্মা গান্ধীক আমাৰ দেশৰ এগৰাকী প্ৰখ্যাত ব্যক্তিয়ে “বাপুজী” আখ্যা দিছিল। তেওঁ কোন?",e:"🤝",a:"চৰ্দাৰ বল্লভ ভাই পেটেল।",o:["ৰবীন্দ্ৰনাথ ঠাকুৰ","জৱাহৰলাল নেহৰু","গোপালকৃষ্ণ গোখলে"]},
+{q:"“গান্ধী” নামৰ অস্কাৰ বঁটাপ্ৰাপ্ত বিখ্যাত কথাছবিখনৰ নিৰ্মাতা কোন?",e:"🎬",a:"ৰিছাৰ্ড এটেনবকো।",o:["কিংচলে","জৱাহৰলাল নেহৰু","ৰবীন্দ্ৰনাথ ঠাকুৰ"]},
+{q:"মহাত্মা গান্ধীৰ ভূমিকাত অভিনয় কৰা “গান্ধী” কথাছবিখনৰ অভিনেতাজনৰ নাম কি?",e:"🎥",a:"কিংচলে।",o:["ৰিছাৰ্ড এটেনবকো","সুভাষ চন্দ্ৰ বসু","চৰ্দাৰ বল্লভ ভাই পেটেল"]},
+{q:"মহাত্মা গান্ধীৰ নাতিনীয়েকে অভিনয় কৰা গান্ধী বিষয়ৰ কথাছবি দুখন কি কি?",e:"🍿",a:"“হে ৰাম” আৰু “ৰোড টু সংগম”।",o:["“গান্ধী” আৰু “হিন্দু স্বৰাজ”","“হৰিজন” আৰু “য়ং ইণ্ডিয়া”","“ৰজা হৰিশ্চন্দ্ৰ” আৰু “মনোহৰ অসম”"]},
+{q:"“অসমীয়া শিপিনীয়ে তাঁত শালত পৰীৰ দেশৰ সাধু ৰচনা কৰিব পাৰে।” এই বিখ্যাত উক্তিৰ বক্তাজন কোন?",e:"🧵",a:"মহাত্মা গান্ধী।",o:["ৰবীন্দ্ৰনাথ ঠাকুৰ","জৱাহৰলাল নেহৰু","ৰত্নকান্ত বৰকাকতি"]},
+{q:"ভাৰতৰ শিক্ষা জগতলৈ মহাত্মা গান্ধীৰ সৰ্বোত্তম অৰিহণা কি?",e:"🎓",a:"বুনিয়াদী শিক্ষা।",o:["ইংৰাজী শিক্ষা","কাৰিকৰী শিক্ষা","দূৰশিক্ষা"]},
+{q:"মহাত্মা গান্ধীৰ এগৰাকী ৰাজনৈতিক গুৰু আছিল। তেওঁৰ নাম কি?",e:"🧑‍🏫",a:"গোপালকৃষ্ণ গোখলে।",o:["জৱাহৰলাল নেহৰু","সুভাষ চন্দ্ৰ বসু","ৰবীন্দ্ৰনাথ ঠাকুৰ"]},
+{q:"মহাত্মা গান্ধীয়ে পঞ্চম আৰু ষষ্ঠমানত কেইটকীয়া জলপাণি পাইছিল?",e:"💰",a:"দহ টকীয়া।",o:["পাঁচ টকীয়া","পোন্ধৰ টকীয়া","বিশ টকীয়া"]},
+{q:"“প্ৰাৰ্থনা মোৰ ৰাতিপুৱাৰ চাকি আৰু সন্ধিয়াৰ তলা।” এই উক্তিৰ বক্তা কোন?",e:"🙏",a:"মহাত্মা গান্ধী।",o:["ৰবীন্দ্ৰনাথ ঠাকুৰ","গোপালকৃষ্ণ গোখলে","জৱাহৰলাল নেহৰু"]},
+{q:"“নম্ৰতাই মহিলাৰ একমাত্ৰ অলংকাৰ।” এই বিখ্যাত উক্তিটোৰ বক্তা কোন?",e:"💬",a:"মহাত্মা গান্ধী।",o:["চৰ্দাৰ বল্লভ ভাই পেটেল","ৰবীন্দ্ৰনাথ ঠাকুৰ","সুভাষ চন্দ্ৰ বসু"]},
+{q:"“যিজনে পৰিশ্ৰম নকৰাকৈ খায় তেওঁ চোৰ।” – এইষাৰ কাৰ উক্তি?",e:"⚒️",a:"মহাত্মা গান্ধী।",o:["জৱাহৰলাল নেহৰু","গোপালকৃষ্ণ গোখলে","ৰবীন্দ্ৰনাথ ঠাকুৰ"]},
+{q:"“শিক্ষা বুলিলে মই বুজো যে শিশুৱেই হওক বা প্ৰাপ্তবয়স্কই হওক মানুহৰ দেহ, মন আৰু আত্মাৰ সৰ্বাংগীন বিকাশৰ প্ৰক্ৰিয়াই শিক্ষা।” – শিক্ষা বিষয়ক এই গুৰুত্বপূৰ্ণ উক্তিটো কাৰ?",e:"📖",a:"মহাত্মা গান্ধী।",o:["ৰবীন্দ্ৰনাথ ঠাকুৰ","জৱাহৰলাল নেহৰু","গোপালকৃষ্ণ গোখলে"]},
+{q:"“অহিংসাই হৈছে একমাত্ৰ বস্তু, যাক আনৱিক বোমায়ো ধ্বংস কৰিব নোৱাৰে।” – এই বিখ্যাত উক্তিটোৰ বক্তা কোন?",e:"☮️",a:"মহাত্মা গান্ধী।",o:["সুভাষ চন্দ্ৰ বসু","ৰবীন্দ্ৰনাথ ঠাকুৰ","চৰ্দাৰ বল্লভ ভাই পেটেল"]},
+{q:"ইংলেণ্ডৰ পৰা এগৰাকী মহিলাই গান্ধীজীৰ বিচাৰ-বিবেচনাত প্ৰভাৱিত হৈ ঘৰ-সংসাৰ ত্যাগ কৰি ভাৰতলৈ আহিছিল। এই মহিলাগৰাকীৰ নাম কি?",e:"👩‍🦰",a:"মীৰা বাঈ।",o:["কস্তুৰী বাঈ","পুতুলি বাঈ","সৰোজিনী নাইডু"]},
+{q:"গান্ধীজীয়ে অসমক কেন্দ্ৰ কৰি এটা প্ৰৱন্ধ লিখিছিল। প্ৰৱন্ধটোৰ শিৰোনামা কি?",e:"📝",a:"মনোহৰ অসম।",o:["হিন্দু স্বৰাজ","য়ং ইণ্ডিয়া","মোৰ সত্য অন্বেষণৰ কাহিনী"]},
+{q:"বাইবেলত কোৱা এষাৰ কথাই গান্ধীজীক প্ৰভাৱিত কৰিছিল। কথাষাৰ কি?",e:"📜",a:"তোমাৰ কপালৰ ঘামেৰে তুমি খাদ্য যোগাৰ কৰা।",o:["সত্যই হৈছে সৰ্বোত্তম ধৰ্ম","অহিংসাই হৈছে শক্তি","প্ৰাৰ্থনা মোৰ ৰাতিপুৱাৰ চাকি"]},
+{q:"“ৰাষ্ট্ৰপিতা” বুলি গান্ধীজীক আখ্যা দিয়া ব্যক্তিগৰাকী কোন?",e:"🇮🇳",a:"সুভাষ চন্দ্ৰ বসু (১৯৪৪)।",o:["জৱাহৰলাল নেহৰু","ৰবীন্দ্ৰনাথ ঠাকুৰ","চৰ্দাৰ বল্লভ ভাই পেটেল"]},
+{q:"সীমান্ত গান্ধী ৰূপে খ্যাত ব্যক্তিগৰাকী কোন?",e:"🏅",a:"খাঁ আব্দুল গফুৰ খাঁ।",o:["গোপালকৃষ্ণ গোখলে","সুভাষ চন্দ্ৰ বসু","জৱাহৰলাল নেহৰু"]},
+{q:"“Gandhi is the thermometer of the Country.” গান্ধীজীৰ বিষয়ে এইদৰে কোৱা ব্যক্তিজন কোন আছিল?",e:"🌡️",a:"জৱাহৰলাল নেহৰু।",o:["ৰবীন্দ্ৰনাথ ঠাকুৰ","সুভাষ চন্দ্ৰ বসু","চৰ্দাৰ বল্লভ ভাই পেটেল"]},
+{q:"“মোৰ জীৱনেই মোৰ বাণী।” বুলি কোৱা মহাপুৰুষগৰাকী কোন?",e:"🕊️",a:"মহাত্মা গান্ধী।",o:["ৰবীন্দ্ৰনাথ ঠাকুৰ","জৱাহৰলাল নেহৰু","গোপালকৃষ্ণ গোখলে"]}
+,{q:"গান্ধীজী প্ৰথমবাৰৰ বাবে দক্ষিণ আফ্ৰিকালৈ কেতিয়া গৈছিল?",e:"🌍",a:"১৮৯৩ চনত।",o:["১৮৮৮ চনত","১৯০১ চনত","১৯১৫ চনত"]}
+,{q:"দক্ষিণ আফ্ৰিকালৈ গান্ধীজী কি কামত গৈছিল?",e:"⚖️",a:"এটা ভাৰতীয় ব্যৱসায়িক প্ৰতিষ্ঠানৰ আইনী গোচৰত অধিবক্তা হিচাপে।",o:["শিক্ষক হিচাপে","চিকিৎসক হিচাপে","সাংবাদিক হিচাপে"]}
+,{q:"দক্ষিণ আফ্ৰিকাত গান্ধীজীয়ে কি ধৰণৰ বৈষম্যৰ সন্মুখীন হৈছিল?",e:"🚉",a:"বৰ্ণবৈষম্যৰ।",o:["ভাষাগত বৈষম্যৰ","ধৰ্মীয় শিক্ষাৰ অভাৱৰ","কৃষি সংকটৰ"]}
+,{q:"গান্ধীজীয়ে নাটালত কোনটো সংগঠন প্ৰতিষ্ঠা কৰিছিল?",e:"🤝",a:"নাটাল ইণ্ডিয়ান কংগ্ৰেছ।",o:["ভাৰতীয় জাতীয় কংগ্ৰেছ","হৰিজন সেৱক সংঘ","সেৱাগ্ৰাম সমিতি"]}
+,{q:"নাটাল ইণ্ডিয়ান কংগ্ৰেছ কিমান চনত স্থাপিত হৈছিল?",e:"📅",a:"১৮৯৪ চনত।",o:["১৮৮৫ চনত","১৯০৫ চনত","১৯১৯ চনত"]}
+,{q:"দক্ষিণ আফ্ৰিকাত গান্ধীজীয়ে আৰম্ভ কৰা প্ৰথমখন বাতৰি কাকতৰ নাম কি?",e:"📰",a:"ইণ্ডিয়ান অপিনিয়ন।",o:["য়ং ইণ্ডিয়া","হৰিজন","নবজীৱন"]}
+,{q:"ইণ্ডিয়ান অপিনিয়ন কিমান চনত প্ৰকাশ আৰম্ভ হৈছিল?",e:"🗞️",a:"১৯০৪ চনত।",o:["১৮৯৪ চনত","১৯১৫ চনত","১৯২০ চনত"]}
+,{q:"ফিনিক্স বসতি (Phoenix Settlement) স্থাপনৰ মূল উদ্দেশ্য কি আছিল?",e:"🏡",a:"সমতা, সামূহিক জীৱন আৰু শাৰীৰিক শ্ৰমৰ আদৰ্শ অনুসৰণ কৰা।",o:["সামৰিক প্ৰশিক্ষণ দিয়া","ব্যৱসায়িক কেন্দ্ৰ স্থাপন কৰা","ব্ৰিটিছ প্ৰশাসনৰ কাৰ্যালয় খোলা"]}
+,{q:"টলষ্টয় ফাৰ্ম কিমান চনত স্থাপন কৰা হৈছিল?",e:"🌱",a:"১৯১০ চনত।",o:["১৯০৪ চনত","১৯১৫ চনত","১৯২০ চনত"]}
+,{q:"গান্ধীজী দক্ষিণ আফ্ৰিকাৰ পৰা স্থায়ীভাৱে ভাৰতলৈ কেতিয়া উভতি আহিছিল?",e:"🚢",a:"১৯১৫ চনত।",o:["১৯০৫ চনত","১৯২০ চনত","১৯৩০ চনত"]}
+,{q:"গান্ধীজী ভাৰতলৈ উভতি অহাৰ তাৰিখটো কি?",e:"📆",a:"৯ জানুৱাৰী ১৯১৫।",o:["২৬ জানুৱাৰী ১৯১৫","১৫ আগষ্ট ১৯১৫","২ অক্টোবৰ ১৯১৫"]}
+,{q:"ভাৰতলৈ উভতি অহাৰ পিছত গোপালকৃষ্ণ গোখলেই গান্ধীজীক কি পৰামৰ্শ দিছিল?",e:"🧭",a:"এবছৰ ধৰি ভাৰত ভ্ৰমণ কৰি দেশৰ অৱস্থা জানিবলৈ।",o:["লগে লগে নিৰ্বাচনত প্ৰতিদ্বন্দ্বিতা কৰিবলৈ","লণ্ডনলৈ পুনৰ যাবলৈ","সেনাবাহিনীত যোগ দিবলৈ"]}
+,{q:"ভাৰতত গান্ধীজীৰ প্ৰথম সত্যাগ্ৰহ ক'ত হৈছিল?",e:"📍",a:"বিহাৰৰ চম্পাৰণত।",o:["গুজৰাটৰ খেডাত","মুম্বাইত","দিল্লীত"]}
+,{q:"চম্পাৰণ সত্যাগ্ৰহ কিমান চনত হৈছিল?",e:"✊",a:"১৯১৭ চনত।",o:["১৯১৫ চনত","১৯১৮ চনত","১৯২০ চনত"]}
+,{q:"চম্পাৰণত কৃষকসকলক কি খেতি কৰিবলৈ বাধ্য কৰা হৈছিল?",e:"🌿",a:"নীল খেতি।",o:["চাহ খেতি","কপাহ খেতি","ধান খেতি"]}
+,{q:"চম্পাৰণ সত্যাগ্ৰহৰ মূল লক্ষ্য কি আছিল?",e:"⚖️",a:"নীল খেতিয়কসকলৰ ওপৰত হোৱা শোষণৰ পৰা মুক্তি দিয়া।",o:["লৱণ কৰ বৃদ্ধি কৰা","বিদেশী কাপোৰ বিক্ৰী কৰা","ৰেলপথ নিৰ্মাণ কৰা"]}
+,{q:"১৯১৮ চনত গান্ধীজীয়ে কোনখন ঠাইৰ বস্ত্ৰকলৰ শ্ৰমিকসকলৰ আন্দোলনত সহায় কৰিছিল?",e:"🏭",a:"আহমেদাবাদৰ।",o:["কলকাতাৰ","মাদ্ৰাজৰ","লাহোৰৰ"]}
+,{q:"আহমেদাবাদৰ বস্ত্ৰকলৰ শ্ৰমিক ধৰ্মঘট কিমান চনত হৈছিল?",e:"📅",a:"১৯১৮ চনত।",o:["১৯১৬ চনত","১৯২১ চনত","১৯৩০ চনত"]}
+,{q:"খেডা সত্যাগ্ৰহ গুজৰাটৰ কোনখন ঠাইত হৈছিল?",e:"🗺️",a:"খেডাত।",o:["চম্পাৰণত","আহমেদাবাদত","বৰোদাত"]}
+,{q:"খেডা সত্যাগ্ৰহত কৃষকসকলে কি দাবী কৰিছিল?",e:"🌾",a:"শস্য নষ্ট হোৱাৰ বাবে ভূমি ৰাজহৰ পৰা ৰেহাই।",o:["নতুন বিদ্যালয় স্থাপন","লৱণ কৰ বৃদ্ধি","বিদেশী সামগ্ৰী আমদানি"]}
+,{q:"খেডা সত্যাগ্ৰহ কিমান চনত হৈছিল?",e:"✊",a:"১৯১৮ চনত।",o:["১৯১৭ চনত","১৯২২ চনত","১৯৩১ চনত"]}
+,{q:"গান্ধীজীয়ে কোনখন আইনবিৰোধী আন্দোলন ১৯১৯ চনত কৰিছিল?",e:"📜",a:"ৰাওলাট আইনৰ বিৰুদ্ধে আন্দোলন।",o:["ভাৰত চৰকাৰ আইন","লৱণ আইন","শিক্ষা আইন"]}
+,{q:"ৰাওলাট আইনক আন কি নামেৰে জনা গৈছিল?",e:"⚠️",a:"ক’লা আইন।",o:["সেউজীয়া আইন","স্বৰাজ আইন","শিক্ষা আইন"]}
+,{q:"অসহযোগ আন্দোলনৰ এটা মুখ্য কাৰ্যসূচী কি আছিল?",e:"🚫",a:"বিদেশী সামগ্ৰী বৰ্জন কৰা।",o:["বিদেশী সামগ্ৰী অধিক কিনা","ব্ৰিটিছ সেনাত যোগ দিয়া","কৰ বৃদ্ধি কৰা"]}
+,{q:"অসহযোগ আন্দোলন কিমান চনত আৰম্ভ হৈছিল?",e:"📅",a:"১৯২০ চনত।",o:["১৯১৭ চনত","১৯২৫ চনত","১৯৩০ চনত"]}
+,{q:"গান্ধীজীয়ে অসহযোগ আন্দোলন কিয় প্ৰত্যাহাৰ কৰিছিল?",e:"🛑",a:"চৌৰী-চৌৰাৰ হিংসাত্মক ঘটনাৰ বাবে।",o:["লৱণ আইন বাতিল হোৱাৰ বাবে","গোলমেজ বৈঠক অনুষ্ঠিত হোৱাৰ বাবে","ভাৰত স্বাধীন হোৱাৰ বাবে"]}
+,{q:"চৌৰী-চৌৰাৰ ঘটনা কিমান চনত সংঘটিত হৈছিল?",e:"🔥",a:"১৯২২ চনত।",o:["১৯১৯ চনত","১৯২০ চনত","১৯৩০ চনত"]}
+,{q:"গান্ধীজীয়ে কোনখন কংগ্ৰেছ অধিৱেশনত সভাপতিত্ব কৰিছিল?",e:"🏛️",a:"বেলগাঁও কংগ্ৰেছ অধিৱেশনত।",o:["লাহোৰ অধিৱেশনত","সুৰাট অধিৱেশনত","কলকাতা অধিৱেশনত"]}
+,{q:"বেলগাঁও কংগ্ৰেছ অধিৱেশন কিমান চনত অনুষ্ঠিত হৈছিল?",e:"📆",a:"১৯২৪ চনত।",o:["১৯১৯ চনত","১৯২৮ চনত","১৯৩১ চনত"]}
+,{q:"দাণ্ডী যাত্ৰা গান্ধীজীয়ে ক'ৰ পৰা আৰম্ভ কৰিছিল?",e:"🚶",a:"চাবৰমতী আশ্ৰমৰ পৰা।",o:["সেৱাগ্ৰাম আশ্ৰমৰ পৰা","ফিনিক্স বসতিৰ পৰা","বিৰলা ভৱনৰ পৰা"]}
+,{q:"দাণ্ডী যাত্ৰা কেতিয়া আৰম্ভ হৈছিল?",e:"🗓️",a:"১২ মাৰ্চ ১৯৩০।",o:["২৬ জানুৱাৰী ১৯৩০","৬ এপ্ৰিল ১৯৩১","৯ আগষ্ট ১৯৪২"]}
+,{q:"দাণ্ডী যাত্ৰাৰ উদ্দেশ্য কি আছিল?",e:"🧂",a:"ব্ৰিটিছৰ লৱণ আইন ভংগ কৰা।",o:["ভূমি ৰাজহ বৃদ্ধি কৰা","বিদেশী কাপোৰ আমদানি কৰা","ৰাওলাট আইন সমৰ্থন কৰা"]}
+,{q:"দাণ্ডী যাত্ৰা ক'ত সমাপ্ত হৈছিল?",e:"🏖️",a:"দাণ্ডী সাগৰ উপকূলত।",o:["চম্পাৰণত","দিল্লীত","আহমেদাবাদত"]}
+,{q:"দাণ্ডী যাত্ৰাত গান্ধীজীৰ সৈতে আৰম্ভণিতে কিমানজন স্বেচ্ছাসেৱক আছিল?",e:"👥",a:"৭৮ জন।",o:["৫০ জন","১০০ জন","১৫০ জন"]}
+,{q:"গান্ধী-আৰউইন চুক্তি কেতিয়া স্বাক্ষৰিত হৈছিল?",e:"🤝",a:"৫ মাৰ্চ ১৯৩১।",o:["১২ মাৰ্চ ১৯৩০","৯ জানুৱাৰী ১৯১৫","৮ আগষ্ট ১৯৪২"]}
+,{q:"গান্ধীজীয়ে কোনখন গোলমেজ সন্মিলনত অংশ লৈছিল?",e:"🏛️",a:"দ্বিতীয় গোলমেজ সন্মিলনত।",o:["প্ৰথম গোলমেজ সন্মিলনত","তৃতীয় গোলমেজ সন্মিলনত","কোনোখনতে নহয়"]}
+,{q:"দ্বিতীয় গোলমেজ সন্মিলনত অংশ ল'বলৈ গান্ধীজী কিমান চনত লণ্ডনলৈ গৈছিল?",e:"🇬🇧",a:"১৯৩১ চনত।",o:["১৯২৯ চনত","১৯৩৫ চনত","১৯৪২ চনত"]}
+,{q:"পুনা চুক্তি কিমান চনত সম্পন্ন হৈছিল?",e:"📜",a:"১৯৩২ চনত।",o:["১৯২৮ চনত","১৯৩১ চনত","১৯৪২ চনত"]}
+,{q:"পুনা চুক্তি গান্ধীজীয়ে কাৰ সৈতে কৰিছিল?",e:"🤝",a:"ড° বি. আৰ. আম্বেদকাৰৰ সৈতে।",o:["জৱাহৰলাল নেহৰুৰ সৈতে","সুভাষ চন্দ্ৰ বসুৰ সৈতে","ৰবীন্দ্ৰনাথ ঠাকুৰৰ সৈতে"]}
+,{q:"গান্ধীজীয়ে প্ৰকাশ কৰা হৰিজন নামৰ আলোচনীখনৰ নাম কি?",e:"📰",a:"হৰিজন।",o:["ইণ্ডিয়ান অপিনিয়ন","নবজীৱন","মনোহৰ অসম"]}
+,{q:"সেৱাগ্ৰাম আশ্ৰম ক'ত অৱস্থিত?",e:"🏡",a:"মহাৰাষ্ট্ৰৰ ৱাৰ্ধাত।",o:["গুজৰাটৰ পোৰবন্দৰত","বিহাৰৰ চম্পাৰণত","দিল্লীত"]}
+,{q:"সেৱাগ্ৰাম আশ্ৰম কিমান চনত স্থাপন কৰা হৈছিল?",e:"🌿",a:"১৯৩৬ চনত।",o:["১৯২০ চনত","১৯৩০ চনত","১৯৪২ চনত"]}
+,{q:"ৱাৰ্ধা শিক্ষা আঁচনি কিমান চনত প্ৰৱৰ্তন কৰা হৈছিল?",e:"🎓",a:"১৯৩৭ চনত।",o:["১৯২৭ চনত","১৯৩১ চনত","১৯৪৭ চনত"]}
+,{q:"ভাৰত ত্যাগ আন্দোলন কিমান চনত আৰম্ভ হৈছিল?",e:"🇮🇳",a:"১৯৪২ চনত।",o:["১৯৩০ চনত","১৯৩৫ চনত","১৯৪৭ চনত"]}
+,{q:"ভাৰত ত্যাগ আন্দোলনৰ সময়ত গান্ধীজীৰ বিখ্যাত আহ্বান কি আছিল?",e:"✊",a:"“কৰিম বা মৰিম” (Do or Die)।",o:["“জয় হিন্দ”","“দিল্লী চলো”","“বন্দে মাতৰম”"]}
+,{q:"ভাৰত ত্যাগ আন্দোলনৰ সময়ত গান্ধীজীক ক'ত বন্দী কৰি ৰখা হৈছিল?",e:"🏛️",a:"পুনেৰ আগা খান প্ৰাসাদত।",o:["দিল্লীৰ লালকিল্লাত","চাবৰমতী আশ্ৰমত","কলকাতাৰ ভিক্টোৰিয়া মেম’ৰিয়েলত"]}
+,{q:"গান্ধীজীৰ আত্মজীৱনীৰ ইংৰাজী নাম কি?",e:"📖",a:"The Story of My Experiments with Truth।",o:["Hind Swaraj","Indian Opinion","Young India"]}
+];
+
+let current=0,score=0,answered=false;
+const questionBox=document.getElementById("questionBox");
+const question=document.getElementById("question");
+const emoji=document.getElementById("emoji");
+const answers=document.getElementById("answers");
+const nextBtn=document.getElementById("nextBtn");
+
+function shuffleOptions(q){
+  const all=[{text:q.a,correct:true},...q.o.map(text=>({text,correct:false}))];
+  // Shuffle answer positions so the correct option isn't always A.
+  for(let i=all.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[all[i],all[j]]=[all[j],all[i]]}
+  return all;
+}
+let currentOptions=[];
+
+function loadQuestion(){
+  answered=false;
+  const q=quiz[current];
+  questionBox.className="question-box";
+  question.textContent=q.q;
+  emoji.textContent=q.e;
+  nextBtn.className="next-btn";
+  document.getElementById("questionNumber").textContent=`Question ${current+1}`;
+  document.getElementById("totalQuestions").textContent=`Total: ${quiz.length}`;
+  document.getElementById("progressBar").style.width=(current/quiz.length*100)+"%";
+  answers.innerHTML="";
+  currentOptions=shuffleOptions(q);
+  currentOptions.forEach((option,index)=>{
+    const button=document.createElement("button");
+    button.className="answer";
+    const number=document.createElement("span");
+    number.className="option-number";
+    number.textContent=String.fromCharCode(65+index);
+    const text=document.createElement("span");
+    text.className="option-text";
+    text.textContent=option.text;
+    button.append(number,text);
+    button.onclick=()=>checkAnswer(index);
+    answers.appendChild(button);
+  });
+}
+function checkAnswer(selected){
+  if(answered)return;
+  answered=true;
+  const correctIndex=currentOptions.findIndex(x=>x.correct);
+  const buttons=document.querySelectorAll(".answer");
+  buttons.forEach((btn,index)=>{
+    btn.disabled=true;
+    if(index===correctIndex)btn.classList.add("correct");
+    else if(index===selected && selected!==correctIndex)btn.classList.add("wrong");
+  });
+  if(selected===correctIndex){
+    score++;
+    questionBox.classList.add("correct");
+  }
+  document.getElementById("score").textContent=score;
+  nextBtn.classList.add("show");
+  nextBtn.textContent=current===quiz.length-1?"🏆 See Final Result":"Next Question →";
+}
+function nextQuestion(){
+  current++;
+  if(current<quiz.length)loadQuestion();
+  else showResult();
+}
+function showResult(){
+  document.getElementById("game").style.display="none";
+  document.getElementById("result").classList.add("show");
+  document.getElementById("progressBar").style.width="100%";
+  document.getElementById("finalScore").textContent=`Your Score: ${score} / ${quiz.length}`;
+  const percentage=score/quiz.length*100;
+  document.getElementById("finalMessage").textContent=
+    percentage===100?"🌟 Outstanding! Perfect Score!":
+    percentage>=60?"👏 Great Job! Keep Learning!":"💪 Keep Practicing!";
+}
+function restartQuiz(){
+  current=0;score=0;
+  document.getElementById("score").textContent="0";
+  document.getElementById("result").classList.remove("show");
+  document.getElementById("game").style.display="flex";
+  loadQuestion();
+}
+// Make functions available to SPCK preview and inline HTML buttons.
+window.nextQuestion = nextQuestion;
+window.restartQuiz = restartQuiz;
+window.checkAnswer = checkAnswer;
+
+// Start after the HTML elements are available.
+loadQuestion();
+</script>
+</body>
+</html>
