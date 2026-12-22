@@ -1,0 +1,566 @@
+
+<!DOCTYPE html>
+<html lang="as">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Zubeen Garg Quiz</title>
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+}
+
+html,body{
+  width:100%;
+  height:100%;
+  overflow:hidden;
+  overscroll-behavior:none;
+}
+
+body{
+  font-family:Arial,sans-serif;
+  color:white;
+  background:linear-gradient(135deg,#100b2d,#24105a,#111b46);
+  background-size:300% 300%;
+  animation:bg 12s infinite alternate;
+  padding:10px;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+
+@keyframes bg{
+  0%{background-position:0% 50%}
+  100%{background-position:100% 50%}
+}
+
+.blob{
+  position:fixed;
+  width:180px;
+  height:180px;
+  border-radius:50%;
+  filter:blur(65px);
+  opacity:.35;
+  z-index:-1;
+  pointer-events:none;
+}
+.one{background:#a855f7;top:0;left:-70px}
+.two{background:#06b6d4;bottom:0;right:-70px}
+
+.container{
+  width:100%;
+  max-width:600px;
+  height:calc(100dvh - 20px);
+  max-height:850px;
+  padding:clamp(10px,2.5vh,20px);
+  border:1px solid #ffffff25;
+  border-radius:22px;
+  background:#ffffff12;
+  backdrop-filter:blur(15px);
+  box-shadow:0 15px 50px #0005;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+}
+
+header{
+  text-align:center;
+  flex-shrink:0;
+  margin-bottom:clamp(8px,2vh,16px);
+}
+
+header h1{
+  font-size:clamp(18px,5vw,25px);
+  color:#facc15;
+}
+
+header p{
+  font-size:12px;
+  color:#ddd;
+  margin-top:5px;
+}
+
+.top-info{
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  flex-shrink:0;
+  margin-bottom:10px;
+}
+
+.info{
+  background:#ffffff17;
+  border:1px solid #ffffff20;
+  padding:8px 12px;
+  border-radius:12px;
+  font-size:13px;
+}
+
+.progress-bg{
+  height:7px;
+  background:#ffffff20;
+  border-radius:20px;
+  overflow:hidden;
+  margin-bottom:12px;
+  flex-shrink:0;
+}
+
+.progress{
+  width:0%;
+  height:100%;
+  background:linear-gradient(90deg,#22d3ee,#a78bfa);
+  transition:.3s;
+}
+
+/* BIG QUESTION BOX */
+.question-box{
+  text-align:center;
+  background:#ffffff13;
+  border:2px solid #a78bfa;
+  border-radius:20px;
+  padding:clamp(15px,3vh,25px) 12px;
+  margin-bottom:16px;
+  flex-shrink:0;
+  transition:.3s;
+  min-height:230px;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+}
+
+/* BIG PHOTO */
+.artist-photo{
+  width:clamp(135px,23vh,190px);
+  height:clamp(135px,23vh,190px);
+  object-fit:cover;
+  border-radius:50%;
+  border:5px solid #facc15;
+  box-shadow:0 0 25px #facc1580;
+  margin-bottom:13px;
+}
+
+.question-number{
+  color:#facc15;
+  font-size:12px;
+  margin-bottom:9px;
+}
+
+#question{
+  font-size:clamp(15px,4vw,19px);
+  line-height:1.5;
+}
+
+.options{
+  display:grid;
+  grid-template-columns:1fr;
+  gap:9px;
+  flex-shrink:1;
+  min-height:0;
+}
+
+.option{
+  width:100%;
+  min-height:0;
+  padding:clamp(10px,1.7vh,14px);
+  text-align:left;
+  color:white;
+  background:#ffffff13;
+  border:1px solid #ffffff35;
+  border-radius:12px;
+  font-size:clamp(13px,3.5vw,15px);
+  cursor:pointer;
+  overflow:hidden;
+  transition:.2s;
+}
+
+.option:disabled{cursor:default}
+
+.option.correct{
+  background:#15803d!important;
+  border-color:#4ade80!important;
+}
+
+.option.wrong{
+  background:#b91c1c!important;
+  border-color:#f87171!important;
+}
+
+/* QUESTION BOX COLOR */
+.question-box.correct-box{
+  border-color:#4ade80;
+  background:#14532d55;
+}
+
+.question-box.wrong-box{
+  border-color:#f87171;
+}
+
+/* NO MESSAGE TEXT */
+.feedback{
+  display:none;
+}
+
+/* NEXT BUTTON LOWER */
+.next-btn,.restart-btn{
+  width:100%;
+  padding:14px;
+  margin-top:18px;
+  border:0;
+  border-radius:12px;
+  color:#17102c;
+  font-size:16px;
+  font-weight:bold;
+  background:linear-gradient(90deg,#facc15,#fb923c);
+  cursor:pointer;
+  flex-shrink:0;
+}
+
+.next-btn:disabled{
+  opacity:.4;
+  cursor:not-allowed;
+}
+
+#result{
+  display:none;
+  text-align:center;
+  margin:auto 0;
+}
+
+#result h2{
+  font-size:26px;
+  color:#facc15;
+}
+
+.result-score{
+  font-size:45px;
+  font-weight:bold;
+  color:#4ade80;
+  margin:20px 0;
+}
+
+.result-message{
+  font-size:17px;
+  line-height:1.6;
+}
+
+footer{
+  text-align:center;
+  margin-top:auto;
+  padding-top:8px;
+  color:#aaa;
+  font-size:10px;
+  flex-shrink:0;
+}
+
+@media(max-height:700px){
+  .container{padding:8px}
+  header{margin-bottom:5px}
+  .question-box{
+    min-height:180px;
+    padding:9px;
+    margin-bottom:8px;
+  }
+  .artist-photo{
+    width:110px;
+    height:110px;
+    margin-bottom:7px;
+  }
+  .options{gap:6px}
+  .option{padding:8px}
+  .next-btn{margin-top:12px;padding:10px}
+}
+
+@media(max-height:550px){
+  .artist-photo{
+    width:75px;
+    height:75px;
+  }
+  .question-box{min-height:130px}
+  .next-btn{margin-top:7px}
+}
+</style>
+</head>
+
+<body>
+<div class="blob one"></div>
+<div class="blob two"></div>
+
+<div class="container">
+
+<header>
+<h1>🎵 ZUBEEN GARG QUIZ 🎵</h1>
+<p>100 MCQ Questions Challenge</p>
+</header>
+
+<div id="quizArea">
+
+<div class="top-info">
+<div class="info">Question: <span id="qCount">1/100</span></div>
+<div class="info">Score: <span id="score">0</span></div>
+</div>
+
+<div class="progress-bg">
+<div class="progress" id="progress"></div>
+</div>
+
+<div class="question-box" id="questionBox">
+
+<img
+class="artist-photo"
+src="https://i.supaimg.com/51a76a25-074e-4631-9720-8cab29dd7f02/8f61adf7-bb5e-4f18-a614-5c3f10edd351.png"
+alt="Zubeen Garg"
+onerror="this.style.display='none'">
+
+<div class="question-number" id="questionNumber">QUESTION 1</div>
+<div id="question"></div>
+
+</div>
+
+<div class="options" id="options"></div>
+
+<div class="feedback" id="feedback"></div>
+
+<button class="next-btn" id="nextBtn" disabled onclick="nextQuestion()">
+Next Question ➜
+</button>
+
+</div>
+
+<div id="result">
+<h2>🎉 Quiz Complete! 🎉</h2>
+<p>You completed all questions.</p>
+<div class="result-score" id="finalScore">0/100</div>
+<div class="result-message" id="resultMessage"></div>
+<button class="restart-btn" onclick="restartQuiz()">Play Again 🔄</button>
+</div>
+
+<footer>Made with ❤️ for Zubeen Da</footer>
+
+</div>
+
+<script>
+const quiz = [
+["জুবিন গাৰ্গৰ জন্ম কেতিয়া হৈছিল?","১৮ নৱেম্বৰ ১৯৭২","১৮ জানুৱাৰী ১৯৭৫","১৫ আগষ্ট ১৯৭০","২ অক্টোবৰ ১৯৭৪",0],
+["জুবিন গাৰ্গৰ জন্মস্থান ক'ত?","গুৱাহাটী","তেজপুৰ","তুৰা","যোৰহাট",2],
+["তুৰা কোনখন ৰাজ্যত অৱস্থিত?","অসম","মেঘালয়","নাগালেণ্ড","মণিপুৰ",1],
+["জুবিন গাৰ্গৰ জন্মৰ সময়ৰ নাম কি আছিল?","জুবিন বৰঠাকুৰ","জুবিন দাস","জুবিন শৰ্মা","জুবিন কলিতা",0],
+["জুবিনে কোনটো উপাধি ব্যৱহাৰ কৰিছিল?","শৰ্মা","দাস","গাৰ্গ","বৰা",2],
+["জুবিনৰ পিতৃৰ নাম কি?","মহিনী মোহন বৰঠাকুৰ","হেমন্ত বৰঠাকুৰ","নৱীন বৰঠাকুৰ","ৰমেন বৰঠাকুৰ",0],
+["জুবিনৰ মাতৃৰ নাম কি?","ইন্দিৰা বৰঠাকুৰ","ইলী বৰঠাকুৰ","মীনা বৰঠাকুৰ","জোনালী বৰঠাকুৰ",1],
+["জুবিনৰ পিতৃ কি কামৰ সৈতে জড়িত আছিল?","ব্যৱসায়","মেজিষ্ট্ৰেট, কবি আৰু গীতিকাৰ","অভিনেতা","ক্ৰিকেটাৰ",1],
+["জুবিনৰ মাতৃৰ সৈতে কোনটো কলাৰ সম্পৰ্ক আছিল?","চিত্ৰকলা","নৃত্য","গান","ভাস্কৰ্য",2],
+["জুবিনৰ পত্নীৰ নাম কি?","গৰিমা শইকীয়া","বৰষা দাস","মৌচুমী গগৈ","ৰিম্পী বৰা",0],
+["জুবিনে কিমান চনত বিবাহ কৰিছিল?","১৯৯৮","২০০০","২০০২","২০০৫",2],
+["জুবিন গাৰ্গৰ পেছা কি আছিল?","কেৱল অভিনেতা","গায়ক, সুৰকাৰ আৰু অভিনেতা","কেৱল লেখক","কেৱল পৰিচালক",1],
+["জুবিনে ১৯৯২ চনত কোন প্ৰতিযোগিতাত সোণৰ পদক লাভ কৰিছিল?","ক্ৰিকেট","Western Solo Singing","দৌৰ","চিত্ৰাংকন",1],
+["জুবিনৰ প্ৰথম অসমীয়া এলবামৰ নাম কি?","মায়া","অনামিকা","আশা","জুনাকী মন",1],
+["অনামিকা এলবাম কিমান চনত মুক্তি পাইছিল?","১৯৯০","১৯৯১","১৯৯২","১৯৯৫",2],
+["অনামিকা কোন ভাষাৰ এলবাম?","হিন্দী","বাংলা","অসমীয়া","ইংৰাজী",2],
+["জুবিনৰ প্ৰথম ৰেকৰ্ড কৰা গান দুটা কোনটো এলবামৰ বাবে আছিল?","ৰিতু","মায়া","আশা","চান্দনী ৰাত",0],
+["ৰিতু এলবাম কিমান চনত মুক্তি পাইছিল?","১৯৯১","১৯৯৩","১৯৯৫","১৯৯৮",1],
+["তলৰ কোনটো জুবিনৰ প্ৰথম ৰেকৰ্ড কৰা গানৰ নাম?","তুমি জুনু পাৰিবা হুন","য়া আলী","দিল তু হি বতা","জিয়া ৰে",0],
+["জুবিনৰ প্ৰথম বিহু এলবামৰ নাম কি?","অনামিকা","উজান পিৰীতি","জিন্দেগী","স্পৰ্শ",1],
+["উজান পিৰীতি কেনে ধৰণৰ এলবাম?","বিহু গীতৰ","ভজনৰ","ৰক সংগীতৰ","হিন্দী গীতৰ",0],
+["জুবিনে ১৯৯৫ চনত কোনখন চহৰলৈ গৈছিল?","দিল্লী","কলকাতা","মুম্বাই","চেন্নাই",2],
+["জুবিনৰ প্ৰথম Indipop solo album কোনটো?","চান্দনী ৰাত","জালৱা","স্পৰ্শ","জিন্দেগী",0],
+["চান্দনী ৰাত কোন ভাষাৰ এলবাম?","অসমীয়া","হিন্দী","বাংলা","তামিল",1],
+["তলৰ কোনটো জুবিনৰ অসমীয়া এলবাম?","মায়া","চান্দনী ৰাত","জালৱা","স্পৰ্শ",0],
+["মায়া এলবাম কিমান চনত মুক্তি পাইছিল?","১৯৯২","১৯৯৪","১৯৯৭","২০০০",1],
+["তলৰ কোনটো জুবিনৰ আৰম্ভণিৰ অসমীয়া এলবাম?","জুনাকী মন","কাঁটে","ফিজা","গেংষ্টাৰ",0],
+["তলৰ কোনটো জুবিনৰ হিন্দী এলবাম?","জালৱা","উজান পিৰীতি","অনামিকা","জুনাকী মন",0],
+["জুবিনৰ হিন্দী এলবাম স্পৰ্শ কিমান চনত মুক্তি পাইছিল?","১৯৯৫","১৯৯৭","২০০০","২০০৫",2],
+["য়া আলী গানটো কোনখন চিনেমাৰ?","ফিজা","গেংষ্টাৰ","কাঁটে","দিল ছে",1],
+["য়া আলী গানটো কোন ভাষাৰ?","অসমীয়া","বাংলা","হিন্দী","তামিল",2],
+["য়া আলী গানটোৰ বাবে জুবিনে কোন পুৰস্কাৰ লাভ কৰিছিল?","GIFA Best Playback Singer","অস্কাৰ","গ্ৰেমী","বুকাৰ",0],
+["য়া আলী গানটো কোন বছৰত জনপ্ৰিয় হৈছিল?","২০০১","২০০৩","২০০৬","২০১০",2],
+["গেংষ্টাৰ চিনেমাখন কোন উদ্যোগৰ?","অসমীয়া","হিন্দী","বাংলা","মাৰাঠী",1],
+["জুবিনে বলিউডত বিশেষ পৰিচিতি লাভ কৰাত কোনটো গানৰ ভূমিকা আছিল?","মায়াবিনী","য়া আলী","পাকী পাকী","জুনাকী মন",1],
+["য়া আলী গানটোৰ সৈতে কোনজন গায়কৰ নাম জড়িত?","জুবিন গাৰ্গ","ভূপেন হাজৰিকা","কুমাৰ চানু","সোনু নিগম",0],
+["তলৰ কোনখন হিন্দী চিনেমাত জুবিনে গান গাইছিল?","দিল ছে","শ্বোলে","লগান","দঙ্গল",0],
+["তলৰ কোনখন চিনেমাত জুবিনৰ গান আছিল?","ফিজা","পুষ্পা","বাহুবলী","৩ ইডিয়টছ",0],
+["তলৰ কোনখন হিন্দী চিনেমাৰ সৈতে জুবিন জড়িত আছিল?","কাঁটে","দেৱদাস","জৱান","পাঠান",0],
+["জুবিনে ৪০টাতকৈ অধিক কি ভাষাত গান গাইছিল?","ভাষা আৰু উপভাষা","কেৱল ইংৰাজী","কেৱল অসমীয়া","কেৱল হিন্দী",0],
+["তলৰ কোনটো ভাষাত জুবিনে গান গাইছিল?","বাংলা","জাপানী","ৰাছিয়ান","লেটিন",0],
+["তলৰ কোনটো ভাষাতো জুবিনে গান গাইছিল?","নেপালী","কোৰিয়ান","ইটালিয়ান","স্পেনিছ",0],
+["তলৰ কোনটো ভাষা জুবিনৰ গীতৰ তালিকাত আছে?","তামিল","ডাচ","পৰ্তুগীজ","গ্ৰীক",0],
+["তলৰ কোনটো ভাষাত জুবিনে গান গাইছিল?","তেলুগু","আইচলেণ্ডিক","আৰবী","হিব্ৰু",0],
+["জুবিনে কোনটো অসমীয়া লোকসংগীতৰ ধাৰাৰ সৈতে কাম কৰিছিল?","বিহু","ফ্লেমেংকো","অপেৰা","জাজ",0],
+["বিহু গীত কোনখন ৰাজ্যৰ সংস্কৃতিৰ সৈতে জড়িত?","অসম","পঞ্জাব","গোৱা","কেৰালা",0],
+["জুবিনৰ সংগীতত কোনটো ধাৰা দেখা যায়?","লোকসংগীত","ৰক","পপ","ওপৰৰ সকলো",3],
+["জুবিনে কেৱল গায়ক হিচাপেই কাম কৰিছিল নেকি?","হয়","নহয়, সুৰকাৰ আৰু অভিনেতাও আছিল","কেৱল নৃত্যশিল্পী","কেৱল লেখক",1],
+["তলৰ কোনটো বাদ্যযন্ত্ৰ জুবিনে বজাব পাৰিছিল?","ঢোল","দোতৰা","মেণ্ডোলিন","ওপৰৰ সকলো",3],
+["দোতৰা কি?","বাদ্যযন্ত্ৰ","খেল","খাদ্য","নৃত্য",0],
+["তলৰ কোনটো বাদ্যযন্ত্ৰ জুবিনৰ সৈতে জড়িত?","গীটাৰ","তবলা","কীব'ৰ্ড","ওপৰৰ সকলো",3],
+["জুবিনে কোনটো বাদ্যযন্ত্ৰ বজাব পাৰিছিল?","হাৰমনিয়াম","বাঁহী কেৱল","চেলো কেৱল","পিয়ানো কেৱল",0],
+["জুবিনৰ সংগীতত কোনটো বাদ্যযন্ত্ৰৰ ব্যৱহাৰ দেখা যায়?","ঢোল","দোতৰা","গীটাৰ","ওপৰৰ সকলো",3],
+["জুবিনৰ কামৰ এটা গুৰুত্বপূৰ্ণ ক্ষেত্ৰ কি আছিল?","সংগীত পৰিচালনা","কেৱল ক্ৰিকেট","কেৱল ৰাজনীতি","কেৱল ব্যৱসায়",0],
+["জুবিনে চিনেমাত কি কি ভূমিকা পালন কৰিছিল?","অভিনেতা","সুৰকাৰ","পৰিচালক","ওপৰৰ সকলো",3],
+["তলৰ কোনটো জুবিনৰ পৰিচয়?","গায়ক","সুৰকাৰ","অভিনেতা","ওপৰৰ সকলো",3],
+["জুবিনৰ সংগীতৰ সৈতে কোনটো বিষয় জড়িত?","অসমীয়া সংস্কৃতি","মহাকাশ বিজ্ঞান","ফুটবল প্ৰশিক্ষণ","চিকিৎসা",0],
+["জুবিনৰ অনুৰাগীসকলে তেওঁক কি বুলি মাতিছিল?","জুবিন দা","মাষ্টাৰ ব্লাষ্টাৰ","কিং খান","থালাইভা",0],
+["জুবিনে কোনখন অসমীয়া চিনেমা পৰিচালনা কৰিছিল?","মিছন চাইনা","শ্বোলে","দঙ্গল","পুষ্পা",0],
+["মিছন চাইনা কিমান চনত মুক্তি পাইছিল?","২০১২","২০১৫","২০১৭","২০২০",2],
+["মিছন চাইনা কোন ভাষাৰ চিনেমা?","অসমীয়া","হিন্দী","তামিল","মাৰাঠী",0],
+["মিছন চাইনা চিনেমাত জুবিনে কি ভূমিকা পালন কৰিছিল?","অভিনয় আৰু পৰিচালনা","কেৱল নৃত্য","কেৱল সম্পাদনা","কেৱল কেমেৰা",0],
+["জুবিনে পৰিচালনা কৰা আন এখন অসমীয়া চিনেমা কোনখন?","কাঞ্চনজংঘা","দিলৱালে","লগান","ফিজা",0],
+["জুবিনৰ পৰিচালনাৰ সৈতে জড়িত চিনেমা কোনখন?","তুমি মোৰ মাথোঁ মোৰ","শ্বোলে","জৱান","দঙ্গল",0],
+["তলৰ কোনখন চিনেমাত জুবিনে অভিনয় কৰিছিল?","ডাঃ বেজবৰুৱা ২","দঙ্গল","পাঠান","বাহুবলী",0],
+["জুবিনে কোনখন অসমীয়া টিভি ছিৰিয়েলত অভিনয় কৰিছিল?","অনুৰাধা","তাৰক মেহতা","CID","বালিকা বধূ",0],
+["অনুৰাধা টিভি ছিৰিয়েলৰ সৈতে জুবিনৰ সম্পৰ্ক কি?","অভিনয়","ক্ৰিকেট","বিদেশী প্ৰযোজনা","কোনো সম্পৰ্ক নাই",0],
+["জুবিনে কোনটো ক্ষেত্ৰত অসমীয়া চিনেমালৈ অৱদান আগবঢ়াইছিল?","অভিনয়","সংগীত","পৰিচালনা","ওপৰৰ সকলো",3],
+["জুবিনে কোনখন ছবিৰ সংগীত পৰিচালনাৰ বাবে National Film Award লাভ কৰিছিল?","Echoes of Silence","Gangster","Mission China","Anamika",0],
+["Echoes of Silence কি ধৰণৰ ছবি?","Non-Feature Film","বাণিজ্যিক হিন্দী ছবি","এনিমেচন ছবি","টিভি বিজ্ঞাপন",0],
+["জুবিনে ২০২৪ চনত কোন সন্মানীয় ডিগ্ৰী লাভ কৰিছিল?","D.Litt.","B.Tech","MBBS","LLB",0],
+["জুবিনে D.Litt. ডিগ্ৰী কোন বিশ্ববিদ্যালয়ৰ পৰা লাভ কৰিছিল?","University of Science and Technology Meghalaya","দিল্লী বিশ্ববিদ্যালয়","গুৱাহাটী বিশ্ববিদ্যালয়","কলকাতা বিশ্ববিদ্যালয়",0],
+["জুবিনে ২০০৬ চনত কোনটো পুৰস্কাৰ লাভ কৰিছিল?","GIFA Best Playback Singer","অস্কাৰ","গ্ৰেমী","পদ্মবিভূষণ",0],
+["GIFA পুৰস্কাৰ কোন ক্ষেত্ৰৰ সৈতে জড়িত?","চলচ্চিত্ৰ আৰু সংগীত","ক্ৰিকেট","বিজ্ঞান","সাহিত্য কেৱল",0],
+["জুবিনৰ সংগীতৰ এটা বিশেষ বৈশিষ্ট্য কি?","বহু ভাষাত গান গোৱা","কেৱল এটা ভাষাত গান গোৱা","কেৱল বাদ্যযন্ত্ৰ বজোৱা","কেৱল নৃত্য কৰা",0],
+["জুবিনে কোনখন ৰাজ্যৰ সংগীত জগতত বিশেষ প্ৰভাৱ পেলাইছিল?","অসম","গুজৰাট","ৰাজস্থান","হাৰিয়ানা",0],
+["জুবিনৰ সংগীতৰ প্ৰভাৱ কোন প্ৰজন্মৰ মাজত আছিল?","কেৱল শিশুৰ মাজত","কেৱল বৃদ্ধৰ মাজত","বিভিন্ন প্ৰজন্মৰ মাজত","কেৱল বিদেশীসকলৰ মাজত",2],
+["জুবিনৰ ভগ্নীৰ নাম কি আছিল?","জংকি বৰঠাকুৰ","গৰিমা বৰঠাকুৰ","ইলী বৰঠাকুৰ","পামেলা দাস",0],
+["জুবিনৰ পিতৃয়ে কোনটো ছদ্মনামত লিখিছিল?","কপিল ঠাকুৰ","জুবিন গাৰ্গ","ভূপেন হাজৰিকা","লক্ষ্মীনাথ",0],
+["জুবিনৰ পিতৃ কি আছিল?","কবি","গীতিকাৰ","মেজিষ্ট্ৰেট","ওপৰৰ সকলো",3],
+["জুবিনে কিয় মুম্বাইলৈ গৈছিল?","সংগীতৰ কামৰ বাবে","ক্ৰিকেট খেলিবলৈ","চিকিৎসা কৰিবলৈ","পঢ়া এৰিবলৈ",0],
+["জুবিনে কোন কলেজত B.Sc. পঢ়িবলৈ নামভৰ্তি কৰিছিল?","B. Borooah College","Cotton College","Handique College","J.B. College",0],
+["জুবিনৰ জন্মদিন কোন মাহত?","জানুৱাৰী","মাৰ্চ","নৱেম্বৰ","ডিচেম্বৰ",2],
+["জুবিন গাৰ্গৰ জন্ম তাৰিখ কিমান?","১৮","১৯","২০","২১",0],
+["জুবিন গাৰ্গৰ জন্ম বছৰ কিমান?","১৯৬৫","১৯৭২","১৯৮০","১৯৮৫",1],
+["জুবিন গাৰ্গৰ মৃত্যু কেতিয়া হৈছিল?","১৯ ছেপ্টেম্বৰ ২০২৫","১৮ নৱেম্বৰ ২০২৪","১৫ আগষ্ট ২০২৫","১ জানুৱাৰী ২০২৫",0],
+["জুবিন গাৰ্গৰ মৃত্যু কোন দেশত হৈছিল?","ভাৰত","ছিংগাপুৰ","বাংলাদেশ","নেপাল",1],
+["জুবিন গাৰ্গৰ মৃত্যুৰ সময়ত বয়স কিমান আছিল?","৪৫","৫০","৫২","৬০",2],
+["জুবিন ছিংগাপুৰলৈ কিয় গৈছিল?","Northeast Festival-ৰ সৈতে জড়িত অনুষ্ঠানৰ বাবে","ক্ৰিকেট খেলিবলৈ","পঢ়িবলৈ","চাকৰি কৰিবলৈ",0],
+["জুবিনৰ সংগীত যাত্ৰাৰ এক গুৰুত্বপূৰ্ণ বছৰ কোনটো?","১৯৮০","১৯৯২","২০০০","২০১০",1],
+["জুবিনৰ প্ৰথম অসমীয়া এলবামৰ নাম কি আছিল?","অনামিকা","জিন্দেগী","জালৱা","চান্দনী ৰাত",0],
+["জুবিনৰ প্ৰথম বিহু এলবামৰ নাম কি আছিল?","উজান পিৰীতি","মায়া","স্পৰ্শ","জালৱা",0],
+["জুবিনৰ হিন্দী সংগীতৰ জনপ্ৰিয় গান কোনটো?","য়া আলী","তুমি জুনু পাৰিবা হুন","মায়াবিনী","উজান পিৰীতি",0],
+["য়া আলী গানটো কোনখন ছবিৰ পৰা?","গেংষ্টাৰ","ফিজা","কাঁটে","দিল ছে",0],
+["জুবিন গাৰ্গক অসমীয়া সংগীত জগতত কেনে শিল্পী হিচাপে স্মৰণ কৰা হয়?","গায়ক আৰু সুৰকাৰ","কেৱল খেলুৱৈ","কেৱল বিজ্ঞানী","কেৱল ৰাজনীতিবিদ",0]
+];
+
+let currentQuestion = 0;
+let score = 0;
+let answered = false;
+
+const questionEl = document.getElementById("question");
+const optionsEl = document.getElementById("options");
+const nextBtn = document.getElementById("nextBtn");
+const scoreEl = document.getElementById("score");
+const qCountEl = document.getElementById("qCount");
+const progressEl = document.getElementById("progress");
+const questionBox = document.getElementById("questionBox");
+
+function loadQuestion(){
+  answered = false;
+  nextBtn.disabled = true;
+
+  const q = quiz[currentQuestion];
+
+  questionEl.textContent = q[0];
+
+  document.getElementById("questionNumber").textContent =
+    "QUESTION " + (currentQuestion + 1);
+
+  qCountEl.textContent =
+    (currentQuestion + 1) + "/" + quiz.length;
+
+  progressEl.style.width =
+    (currentQuestion / quiz.length * 100) + "%";
+
+  questionBox.classList.remove("correct-box","wrong-box");
+  optionsEl.innerHTML = "";
+
+  for(let i=1;i<=4;i++){
+    const btn = document.createElement("button");
+    btn.className = "option";
+    btn.textContent = String.fromCharCode(64+i) + ". " + q[i];
+    btn.onclick = () => selectAnswer(i-1,btn);
+    optionsEl.appendChild(btn);
+  }
+}
+
+function selectAnswer(selected,selectedBtn){
+  if(answered) return;
+  answered = true;
+
+  const correct = quiz[currentQuestion][5];
+  const buttons = document.querySelectorAll(".option");
+
+  buttons.forEach((btn,index)=>{
+    btn.disabled = true;
+    if(index === correct){
+      btn.classList.add("correct");
+    }
+  });
+
+  if(selected === correct){
+    score++;
+    scoreEl.textContent = score;
+    questionBox.classList.add("correct-box");
+  }else{
+    selectedBtn.classList.add("wrong");
+    questionBox.classList.add("wrong-box");
+  }
+
+  nextBtn.disabled = false;
+  nextBtn.textContent =
+    currentQuestion === quiz.length-1
+    ? "Show Result 🏆"
+    : "Next Question ➜";
+}
+
+function nextQuestion(){
+  if(!answered) return;
+
+  currentQuestion++;
+
+  if(currentQuestion < quiz.length){
+    loadQuestion();
+  }else{
+    showResult();
+  }
+}
+
+function showResult(){
+  document.getElementById("quizArea").style.display = "none";
+  document.getElementById("result").style.display = "block";
+
+  document.getElementById("finalScore").textContent =
+    score + "/" + quiz.length;
+
+  const percentage = score / quiz.length * 100;
+  let message = "";
+
+  if(percentage >= 90){
+    message = "🏆 Excellent! Amazing Performance!";
+  }else if(percentage >= 70){
+    message = "🌟 Very Good! Great Job!";
+  }else if(percentage >= 50){
+    message = "👏 Good Try! Keep Practicing!";
+  }else{
+    message = "💪 Keep Trying! Play Again!";
+  }
+
+  document.getElementById("resultMessage").textContent = message;
+  progressEl.style.width = "100%";
+}
+
+function restartQuiz(){
+  currentQuestion = 0;
+  score = 0;
+  scoreEl.textContent = "0";
+
+  document.getElementById("result").style.display = "none";
+  document.getElementById("quizArea").style.display = "block";
+
+  nextBtn.textContent = "Next Question ➜";
+  loadQuestion();
+}
+
+loadQuestion();
+</script>
+</body>
+</html>
