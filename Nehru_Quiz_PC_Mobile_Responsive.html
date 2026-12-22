@@ -1,0 +1,906 @@
+```
+<!DOCTYPE html>
+<html lang="as">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nehru Quiz</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;min-height:100%;font-family:Arial,sans-serif}
+html{overflow-x:hidden}
+body{
+  min-height:100vh;
+  min-height:100dvh;
+  padding:clamp(10px,2vw,28px);
+  background:linear-gradient(135deg,#172554,#6d28d9,#db2777);
+  overflow-x:hidden;
+}
+.quiz-container{
+  width:100%;
+  max-width:1100px;
+  min-height:calc(100vh - 40px);
+  min-height:calc(100dvh - 40px);
+  margin:0 auto;
+  background:#fff;
+  border-radius:20px;
+  padding:clamp(12px,2vw,24px);
+  display:flex;
+  flex-direction:column;
+  gap:clamp(9px,1.2vw,15px);
+  overflow:visible;
+  box-shadow:0 15px 45px rgba(0,0,0,.22);
+}
+.header{
+  background:#172554;color:white;border-radius:12px;
+  padding:14px 18px;display:flex;justify-content:space-between;
+  align-items:center;gap:12px;flex-shrink:0
+}
+.header h2{font-size:clamp(17px,2vw,25px)}
+#question-number{font-size:clamp(12px,1.2vw,16px);text-align:right}
+.progress-area{height:9px;background:#e5e7eb;border-radius:20px;overflow:hidden;flex-shrink:0}
+.progress{height:100%;background:#16a34a;width:0%;transition:width .3s}
+.photo{
+  display:block;width:100%;height:clamp(180px,32vh,340px);
+  min-height:160px;object-fit:contain;background:#f1f5f9;
+  border-radius:14px;flex-shrink:0
+}
+.question-box{
+  background:#eef2ff;border-left:6px solid #7c3aed;
+  border-radius:12px;padding:clamp(14px,2vw,22px);flex-shrink:0
+}
+.question-box h3{
+  font-size:clamp(17px,2vw,25px);line-height:1.55;
+  color:#172554;overflow-wrap:anywhere
+}
+.options{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;flex-shrink:0
+}
+.option{
+  min-height:clamp(52px,7vh,76px);padding:13px 15px;
+  border:2px solid #dbeafe;background:#f8fafc;color:#172554;
+  border-radius:12px;font-size:clamp(14px,1.45vw,19px);
+  font-weight:bold;text-align:left;overflow-wrap:anywhere;
+  cursor:pointer;transition:background .2s,border-color .2s,transform .2s
+}
+.option:not(:disabled):hover{background:#e0e7ff;border-color:#818cf8;transform:translateY(-1px)}
+.option.correct{background:#16a34a;color:white;border-color:#15803d}
+.option.wrong{background:#dc2626;color:white;border-color:#b91c1c}
+.option:disabled{cursor:default}
+.explanation{
+  flex:0 0 auto;min-height:58px;max-height:130px;
+  background:linear-gradient(135deg,#eff6ff,#f5f3ff);
+  border:2px dashed #a78bfa;border-radius:12px;padding:10px 14px;
+  display:flex;flex-direction:column;justify-content:center;gap:5px;
+  overflow:auto
+}
+.explanation h3{color:#6d28d9;font-size:clamp(13px,1.3vw,17px)}
+.explanation p{color:#334155;font-size:clamp(12px,1.2vw,16px);line-height:1.5;overflow-wrap:anywhere}
+.feedback{font-weight:bold;font-size:clamp(13px,1.3vw,17px);min-height:22px;text-align:center;flex-shrink:0}
+.footer{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-shrink:0;padding:5px 0}
+.score{color:#172554;font-weight:bold;font-size:clamp(15px,1.5vw,20px)}
+.next-btn,.restart-btn{
+  border:none;background:#7c3aed;color:white;padding:13px 24px;
+  border-radius:10px;font-size:clamp(14px,1.3vw,17px);
+  font-weight:bold;cursor:pointer
+}
+.next-btn:disabled{opacity:.4;cursor:not-allowed}
+.result{
+  min-height:60vh;display:flex;flex-direction:column;
+  justify-content:center;align-items:center;gap:20px;
+  text-align:center;color:#172554;padding:24px
+}
+.result h1{color:#7c3aed;font-size:clamp(26px,4vw,42px)}
+.result h2{font-size:clamp(19px,2.5vw,28px)}
+.result p{font-size:clamp(14px,1.5vw,18px)}
+/* Desktop: spacious centered quiz layout */
+@media(min-width:900px){
+  .quiz-container{max-width:1120px;padding:24px 32px;gap:16px}
+  .photo{height:clamp(260px,38vh,390px)}
+  .question-box{padding:22px 26px}
+  .options{gap:14px}
+  .option{padding:16px 20px}
+}
+/* Tablet */
+@media(min-width:600px) and (max-width:899px){
+  body{padding:14px}
+  .quiz-container{min-height:calc(100vh - 28px);padding:16px}
+  .photo{height:clamp(190px,30vh,280px)}
+}
+/* Mobile */
+@media(max-width:599px){
+  body{padding:7px}
+  .quiz-container{min-height:calc(100vh - 14px);min-height:calc(100dvh - 14px);padding:9px;border-radius:13px;gap:9px}
+  .header{padding:10px 11px;border-radius:9px}
+  .header h2{font-size:16px}
+  .photo{height:clamp(150px,25vh,220px);min-height:135px;border-radius:9px}
+  .question-box{padding:11px;border-left-width:4px}
+  .question-box h3{font-size:clamp(15px,4.2vw,19px);line-height:1.45}
+  .options{gap:7px}
+  .option{min-height:48px;padding:9px 8px;font-size:clamp(12px,3.4vw,15px);border-radius:9px}
+  .explanation{min-height:48px;max-height:115px;padding:7px 9px}
+  .explanation h3{font-size:12px}
+  .explanation p{font-size:11px;line-height:1.4}
+  .feedback{font-size:12px;min-height:18px}
+  .footer{padding:2px 0}
+  .score{font-size:14px}
+  .next-btn,.restart-btn{padding:10px 15px;font-size:13px}
+}
+@media(max-width:360px){
+  .options{gap:5px}
+  .option{padding:7px 6px;font-size:11px}
+  .header h2{font-size:14px}
+}
+</style>
+</head>
+
+<body>
+
+<div class="quiz-container" id="quiz">
+
+    <div class="header">
+        <h2>🌟 NEHRU QUIZ</h2>
+        <span id="question-number"></span>
+    </div>
+
+    <div class="progress-area">
+        <div class="progress" id="progress"></div>
+    </div>
+
+    <img
+        class="photo"
+        src="https://i.supaimg.com/51a76a25-074e-4631-9720-8cab29dd7f02/ce272153-43ca-4d14-8ad9-1240c90aec17.png"
+        alt="Jawaharlal Nehru"
+    >
+
+    <div class="question-box">
+        <h3 id="question"></h3>
+    </div>
+
+    <div class="options" id="options"></div>
+
+    <div class="explanation">
+        <h3>📘 Answer Explanation</h3>
+        <p id="explanation">
+            উত্তৰ বাছনি কৰক। তাৰ পিছত ইয়াত উত্তৰৰ ব্যাখ্যা দেখা যাব।
+        </p>
+    </div>
+
+    <div class="feedback" id="feedback"></div>
+
+    <div class="footer">
+        <div class="score">
+            ⭐ Score: <span id="score">0</span>
+        </div>
+
+        <button class="next-btn" id="next-btn" disabled>
+            Next →
+        </button>
+    </div>
+
+</div>
+
+<script>
+const questions = [
+{
+q:"ভাৰতৰ প্ৰথম প্ৰধানমন্ত্ৰী কোন আছিল?",
+options:["মহাত্মা গান্ধী","জৱাহৰলাল নেহৰু","সুভাষ চন্দ্ৰ বসু","চৰ্দাৰ পেটেল"],
+answer:1,
+explanation:"জৱাহৰলাল নেহৰু স্বাধীন ভাৰতৰ প্ৰথম প্ৰধানমন্ত্ৰী আছিল।"
+},
+{
+q:"জৱাহৰলাল নেহৰুৰ জন্ম কেতিয়া হৈছিল?",
+options:["১৪ নৱেম্বৰ ১৮৮৯","২ অক্টোবৰ ১৮৬৯","১৫ আগষ্ট ১৯৪৭","২৬ জানুৱাৰী ১৯৫০"],
+answer:0,
+explanation:"জৱাহৰলাল নেহৰুৰ জন্ম ১৪ নৱেম্বৰ ১৮৮৯ তাৰিখে হৈছিল।"
+},
+{
+q:"জৱাহৰলাল নেহৰুৰ জন্মস্থান ক'ত?",
+options:["দিল্লী","মুম্বাই","এলাহাবাদ","কলকাতা"],
+answer:2,
+explanation:"তেওঁৰ জন্ম উত্তৰ প্ৰদেশৰ এলাহাবাদত হৈছিল।"
+},
+{
+q:"শিশুসকলে নেহৰুক কি নামেৰে মাতিছিল?",
+options:["বাপুজী","চাচা নেহৰু","নেতাজী","গুৰুজী"],
+answer:1,
+explanation:"শিশুসকলৰ মাজত তেওঁ চাচা নেহৰু নামেৰে জনপ্ৰিয় আছিল।"
+},
+{
+q:"নেহৰুৰ পিতৃৰ নাম কি আছিল?",
+options:["মতিলাল নেহৰু","মহাত্মা গান্ধী","গোপাল কৃষ্ণ","ৰাজেন্দ্ৰ প্ৰসাদ"],
+answer:0,
+explanation:"মতিলাল নেহৰু আছিল জৱাহৰলাল নেহৰুৰ পিতৃ।"
+},
+{
+q:"ভাৰতত শিশু দিৱস কেতিয়া পালন কৰা হয়?",
+options:["৫ ছেপ্টেম্বৰ","১৪ নৱেম্বৰ","১৫ আগষ্ট","২৬ জানুৱাৰী"],
+answer:1,
+explanation:"নেহৰুৰ জন্মদিন ১৪ নৱেম্বৰত ভাৰতত শিশু দিৱস পালন কৰা হয়।"
+},
+{
+q:"নেহৰুৱে কোনটো ৰাজনৈতিক দলৰ সৈতে কাম কৰিছিল?",
+options:["ভাৰতীয় জাতীয় কংগ্ৰেছ","মুছলিম লীগ","জনতা পাৰ্টি","আন কোনো দল"],
+answer:0,
+explanation:"নেহৰু ভাৰতীয় জাতীয় কংগ্ৰেছৰ এজন গুৰুত্বপূৰ্ণ নেতা আছিল।"
+},
+{
+q:"নেহৰুৰ আত্মজীৱনীৰ নাম কি?",
+options:["ডিস্কভাৰী অৱ ইণ্ডিয়া","মাই এক্সপেৰিমেণ্টছ","এন অটোবায়'গ্ৰাফী","গীতাঞ্জলি"],
+answer:2,
+explanation:"An Autobiography নেহৰুৰ আত্মজীৱনী। The Discovery of India তেওঁৰ আন এখন বিখ্যাত গ্ৰন্থ।"
+},
+{
+q:"নেহৰুৰ কন্যাৰ নাম কি আছিল?",
+options:["সৰোজিনী নাইডু","ইন্দিৰা গান্ধী","বিজয়লক্ষ্মী পণ্ডিত","কমলা নেহৰু"],
+answer:1,
+explanation:"ইন্দিৰা গান্ধী আছিল জৱাহৰলাল নেহৰুৰ কন্যা।"
+},
+{
+q:"নেহৰুৰ মৃত্যু কেতিয়া হৈছিল?",
+options:["২৭ মে' ১৯৬৪","১৫ আগষ্ট ১৯৪৭","৩০ জানুৱাৰী ১৯৪৮","২৬ জানুৱাৰী ১৯৫০"],
+answer:0,
+explanation:"জৱাহৰলাল নেহৰুৰ মৃত্যু ২৭ মে' ১৯৬৪ তাৰিখে হৈছিল।"
+},
+{
+ q:"জৱাহৰলাল নেহৰুৰ সম্পূৰ্ণ নাম কি আছিল?",
+ options:["জৱাহৰলাল নেহৰু","মোহনদাস কৰমচাঁদ গান্ধী","সুভাষচন্দ্ৰ বসু","বল্লভভাই পেটেল"],
+ answer:0,
+ explanation:"তেওঁৰ নাম জৱাহৰলাল নেহৰু আছিল।"
+},
+{
+ q:"নেহৰু কোন দেশৰ নেতা আছিল?",
+ options:["নেপাল","ভাৰত","শ্ৰীলংকা","ভূটান"],
+ answer:1,
+ explanation:"জৱাহৰলাল নেহৰু ভাৰতৰ স্বাধীনতা আন্দোলনৰ নেতা আৰু প্ৰথম প্ৰধানমন্ত্ৰী আছিল।"
+},
+{
+ q:"নেহৰুৰ মাতৃৰ নাম কি আছিল?",
+ options:["কমলা নেহৰু","স্বৰূপ ৰাণী নেহৰু","ইন্দিৰা গান্ধী","বিজয়লক্ষ্মী পণ্ডিত"],
+ answer:1,
+ explanation:"নেহৰুৰ মাতৃৰ নাম স্বৰূপ ৰাণী নেহৰু আছিল।"
+},
+{
+ q:"নেহৰুৰ পত্নীৰ নাম কি আছিল?",
+ options:["কমলা নেহৰু","সৰোজিনী নাইডু","এনি বেছাণ্ট","কস্তুৰবা গান্ধী"],
+ answer:0,
+ explanation:"কমলা নেহৰু আছিল জৱাহৰলাল নেহৰুৰ পত্নী।"
+},
+{
+ q:"নেহৰুৰ কন্যা ইন্দিৰা গান্ধীৰ জন্ম কেতিয়া হৈছিল?",
+ options:["১৯১৭","১৯২০","১৯১০","১৯২৫"],
+ answer:0,
+ explanation:"ইন্দিৰা গান্ধীৰ জন্ম ১৯১৭ চনৰ ১৯ নৱেম্বৰত হৈছিল।"
+},
+{
+ q:"নেহৰুৱে উচ্চ শিক্ষা লাভ কৰিবলৈ কোন দেশলৈ গৈছিল?",
+ options:["ফ্ৰান্স","ইংলেণ্ড","আমেৰিকা","জাৰ্মানী"],
+ answer:1,
+ explanation:"নেহৰুৱে উচ্চ শিক্ষাৰ বাবে ইংলেণ্ডলৈ গৈছিল।"
+},
+{
+ q:"নেহৰুৱে কোনখন বিশ্ববিদ্যালয়ত অধ্যয়ন কৰিছিল?",
+ options:["অক্সফৰ্ড বিশ্ববিদ্যালয়","কেমব্ৰিজ বিশ্ববিদ্যালয়","হাৰ্ভাৰ্ড বিশ্ববিদ্যালয়","কলম্বিয়া বিশ্ববিদ্যালয়"],
+ answer:1,
+ explanation:"নেহৰুৱে কেমব্ৰিজৰ ট্ৰিনিটি কলেজত অধ্যয়ন কৰিছিল।"
+},
+{
+ q:"নেহৰুৱে ইংলেণ্ডৰ কোনখন আইন শিক্ষাৰ প্ৰতিষ্ঠানত অধ্যয়ন কৰিছিল?",
+ options:["লিংকনছ ইন","ইটন কলেজ","অক্সফৰ্ড ইউনিয়ন","ৰয়েল কলেজ"],
+ answer:0,
+ explanation:"নেহৰুৱে লণ্ডনৰ লিংকনছ ইনত আইন অধ্যয়ন কৰিছিল।"
+},
+{
+ q:"নেহৰু ভাৰতলৈ ঘূৰি আহি প্ৰথমে কোন পেছাত কাম কৰিছিল?",
+ options:["চিকিৎসক","আইনজীৱী","শিক্ষক","সাংবাদিক"],
+ answer:1,
+ explanation:"ইংলেণ্ডৰ পৰা উভতি আহি নেহৰুৱে আইনজীৱী হিচাপে কাম আৰম্ভ কৰিছিল।"
+},
+{
+ q:"নেহৰুৰ পিতৃ মতিলাল নেহৰু কি পেছাৰ ব্যক্তি আছিল?",
+ options:["আইনজীৱী","কৃষক","সৈনিক","বিজ্ঞানী"],
+ answer:0,
+ explanation:"মতিলাল নেহৰু এজন প্ৰখ্যাত আইনজীৱী আছিল।"
+},
+{
+ q:"নেহৰুৱে কোনজন নেতাৰ নেতৃত্বত স্বাধীনতা আন্দোলনত অধিক সক্ৰিয় হৈছিল?",
+ options:["মহাত্মা গান্ধী","লৰ্ড কাৰ্জন","লৰ্ড মাউণ্টবেটেন","ৰবাৰ্ট ক্লাইভ"],
+ answer:0,
+ explanation:"মহাত্মা গান্ধীৰ নেতৃত্বত নেহৰু স্বাধীনতা আন্দোলনত সক্ৰিয় হৈছিল।"
+},
+{
+ q:"নেহৰু কেতিয়া ভাৰতীয় জাতীয় কংগ্ৰেছৰ সভাপতি হৈছিল প্ৰথমবাৰৰ বাবে?",
+ options:["১৯২৯","১৯১৫","১৯৪২","১৯৪৭"],
+ answer:0,
+ explanation:"নেহৰু ১৯২৯ চনত লাহোৰ অধিৱেশনত কংগ্ৰেছৰ সভাপতি হৈছিল।"
+},
+{
+ q:"১৯২৯ চনৰ কংগ্ৰেছ অধিৱেশন ক'ত অনুষ্ঠিত হৈছিল?",
+ options:["লাহোৰ","কলকাতা","মাদ্ৰাজ","বোম্বাই"],
+ answer:0,
+ explanation:"১৯২৯ চনৰ ঐতিহাসিক কংগ্ৰেছ অধিৱেশন লাহোৰত অনুষ্ঠিত হৈছিল।"
+},
+{
+ q:"লাহোৰ অধিৱেশনত কংগ্ৰেছে কোনটো লক্ষ্য ঘোষণা কৰিছিল?",
+ options:["পূৰ্ণ স্বৰাজ","ডমিনিয়ন শাসন","সামৰিক শাসন","বিভাজন"],
+ answer:0,
+ explanation:"লাহোৰ অধিৱেশনত পূৰ্ণ স্বৰাজক লক্ষ্য হিচাপে গ্ৰহণ কৰা হৈছিল।"
+},
+{
+ q:"ভাৰতৰ স্বাধীনতা দিৱসৰ প্ৰথম উদযাপনৰ সৈতে কোন তাৰিখ জড়িত?",
+ options:["২৬ জানুৱাৰী ১৯৩০","১৫ আগষ্ট ১৯৪৭","২ অক্টোবৰ ১৯৩৫","১৪ নৱেম্বৰ ১৯২৯"],
+ answer:0,
+ explanation:"পূৰ্ণ স্বৰাজৰ সংকল্পৰ পিছত ২৬ জানুৱাৰী ১৯৩০ তাৰিখে স্বাধীনতা দিৱস পালন কৰা হৈছিল।"
+},
+{
+ q:"নেহৰুৱে কোন আন্দোলনত অংশ লৈছিল?",
+ options:["অসহযোগ আন্দোলন","নীল বিদ্ৰোহ","চিপাহী বিদ্ৰোহ","তেভাগা আন্দোলন"],
+ answer:0,
+ explanation:"নেহৰুৱে গান্ধীৰ অসহযোগ আন্দোলনত অংশগ্ৰহণ কৰিছিল।"
+},
+{
+ q:"নেহৰু কোন বছৰৰ ভাৰত ত্যাগ আন্দোলনৰ সময়ত কংগ্ৰেছৰ এজন শীৰ্ষ নেতা আছিল?",
+ options:["১৯৪২","১৯১৯","১৯৩০","১৯৪৬"],
+ answer:0,
+ explanation:"১৯৪২ চনত ভাৰত ত্যাগ আন্দোলন আৰম্ভ হৈছিল আৰু নেহৰু ইয়াৰ অন্যতম নেতা আছিল।"
+},
+{
+ q:"ভাৰত ত্যাগ আন্দোলনৰ আহ্বান কোনে দিছিল?",
+ options:["মহাত্মা গান্ধী","জৱাহৰলাল নেহৰু","ভগত সিং","দাদাভাই নৌৰজী"],
+ answer:0,
+ explanation:"১৯৪২ চনত মহাত্মা গান্ধীয়ে ভাৰত ত্যাগ আন্দোলনৰ আহ্বান জনাইছিল।"
+},
+{
+ q:"নেহৰুৱে স্বাধীনতা আন্দোলনৰ বাবে কেইবাবাৰো কি ভোগ কৰিছিল?",
+ options:["কাৰাবাস","নিৰ্বাসন","সামৰিক পদ","বিদেশী চাকৰি"],
+ answer:0,
+ explanation:"স্বাধীনতা আন্দোলনৰ বাবে নেহৰুৱে ব্ৰিটিছ শাসনকালত বহুবার কাৰাবাস ভোগ কৰিছিল।"
+},
+{
+ q:"নেহৰুৱে কাৰাগাৰত লিখা এখন বিখ্যাত গ্ৰন্থৰ নাম কি?",
+ options:["দ্য ডিছকভাৰী অৱ ইণ্ডিয়া","গীতাঞ্জলি","আনন্দমঠ","গডান"],
+ answer:0,
+ explanation:"The Discovery of India নেহৰুৱে কাৰাগাৰত থকা সময়ত লিখিছিল।"
+},
+{
+ q:"The Discovery of India গ্ৰন্থখন কোন ভাষাত প্ৰথমে লিখা হৈছিল?",
+ options:["ইংৰাজী","হিন্দী","অসমীয়া","বাংলা"],
+ answer:0,
+ explanation:"নেহৰুৱে The Discovery of India ইংৰাজী ভাষাত লিখিছিল।"
+},
+{
+ q:"নেহৰুৰ 'Glimpses of World History' মূলতঃ কি ধৰণৰ গ্ৰন্থ?",
+ options:["বিশ্ব ইতিহাসৰ চিঠিৰ সংকলন","কবিতাৰ সংকলন","উপন্যাস","নাটক"],
+ answer:0,
+ explanation:"Glimpses of World History হৈছে বিশ্ব ইতিহাসৰ বিষয়ে কন্যালৈ লিখা চিঠিৰ সংকলন।"
+},
+{
+ q:"Glimpses of World History নেহৰুৱে কাক উদ্দেশ্য কৰি লিখিছিল?",
+ options:["ইন্দিৰা গান্ধী","কমলা নেহৰু","মতিলাল নেহৰু","সৰোজিনী নাইডু"],
+ answer:0,
+ explanation:"এই চিঠিবোৰ নেহৰুৱে তেওঁৰ কন্যা ইন্দিৰালৈ লিখিছিল।"
+},
+{
+ q:"নেহৰুৰ আত্মজীৱনী কোন বছৰত প্ৰকাশ পাইছিল?",
+ options:["১৯৩৬","১৯৪৭","১৯৫৫","১৯৬৪"],
+ answer:0,
+ explanation:"নেহৰুৰ আত্মজীৱনী ১৯৩৬ চনত প্ৰকাশ পাইছিল।"
+},
+{
+ q:"নেহৰুৰ আত্মজীৱনীৰ ইংৰাজী নাম কি?",
+ options:["An Autobiography","My Experiments with Truth","India Wins Freedom","The Story of My Life"],
+ answer:0,
+ explanation:"নেহৰুৰ আত্মজীৱনী An Autobiography নামেৰে প্ৰকাশ পাইছিল।"
+},
+{
+ q:"নেহৰুৱে কোনখন গ্ৰন্থত ভাৰতৰ ইতিহাস আৰু সংস্কৃতিৰ বিষয়ে আলোচনা কৰিছে?",
+ options:["The Discovery of India","The Jungle Book","A Passage to India","Kim"],
+ answer:0,
+ explanation:"The Discovery of India-ত নেহৰুৱে ভাৰতৰ ইতিহাস, সংস্কৃতি আৰু সভ্যতাৰ বিষয়ে লিখিছে।"
+},
+{
+ q:"নেহৰুৰ চিঠিৰ সংকলন 'Letters from a Father to His Daughter' কাক লিখা হৈছিল?",
+ options:["ইন্দিৰা","কমলা","বিজয়লক্ষ্মী","সৰোজিনী"],
+ answer:0,
+ explanation:"এই চিঠিবোৰ নেহৰুৱে তেওঁৰ কন্যা ইন্দিৰালৈ লিখিছিল।"
+},
+{
+ q:"নেহৰুৰ ৰাজনৈতিক চিন্তাত কোনটো আদৰ্শৰ প্ৰভাৱ আছিল?",
+ options:["ধৰ্মনিৰপেক্ষতা","ঔপনিৱেশিকতাবাদ","ৰাজতন্ত্ৰ","বৰ্ণবৈষম্য"],
+ answer:0,
+ explanation:"নেহৰুৱে ধৰ্মনিৰপেক্ষ গণতান্ত্ৰিক ভাৰতৰ পক্ষে মত প্ৰকাশ কৰিছিল।"
+},
+{
+ q:"নেহৰুৰ মতে ভাৰত কেনেধৰণৰ ৰাষ্ট্ৰ হ'ব লাগে?",
+ options:["গণতান্ত্ৰিক আৰু ধৰ্মনিৰপেক্ষ","ৰাজতান্ত্ৰিক","সামৰিক","ঔপনিৱেশিক"],
+ answer:0,
+ explanation:"নেহৰুৱে গণতান্ত্ৰিক আৰু ধৰ্মনিৰপেক্ষ ৰাষ্ট্ৰৰ পক্ষে কাম কৰিছিল।"
+},
+{
+ q:"স্বাধীন ভাৰতৰ প্ৰথম চৰকাৰত নেহৰুৰ পদ কি আছিল?",
+ options:["প্ৰধানমন্ত্ৰী","ৰাষ্ট্ৰপতি","গৃহমন্ত্ৰী","ৰাজ্যপাল"],
+ answer:0,
+ explanation:"১৫ আগষ্ট ১৯৪৭-ত নেহৰু স্বাধীন ভাৰতৰ প্ৰথম প্ৰধানমন্ত্ৰী হয়।"
+},
+{
+ q:"স্বাধীন ভাৰতৰ প্ৰথম ৰাষ্ট্ৰপতি কোন আছিল?",
+ options:["ড° ৰাজেন্দ্ৰ প্ৰসাদ","জৱাহৰলাল নেহৰু","সৰ্বপল্লী ৰাধাকৃষ্ণণ","জাকিৰ হুছেইন"],
+ answer:0,
+ explanation:"ড° ৰাজেন্দ্ৰ প্ৰসাদ স্বাধীন ভাৰতৰ প্ৰথম ৰাষ্ট্ৰপতি আছিল।"
+},
+{
+ q:"নেহৰুৰ প্ৰধানমন্ত্ৰিত্বৰ সময়ত ভাৰতৰ প্ৰথম উপ-প্ৰধানমন্ত্ৰী কোন আছিল?",
+ options:["বল্লভভাই পেটেল","লাল বাহাদুৰ শাস্ত্ৰী","মোৰাৰজী দেশাই","গুলজাৰীলাল নন্দা"],
+ answer:0,
+ explanation:"বল্লভভাই পেটেল স্বাধীন ভাৰতৰ প্ৰথম উপ-প্ৰধানমন্ত্ৰী আছিল।"
+},
+{
+ q:"নেহৰুৰ মন্ত্ৰীসভাত প্ৰথম শিক্ষামন্ত্ৰী কোন আছিল?",
+ options:["মৌলানা আবুল কালাম আজাদ","ড° বি. আৰ. আম্বেদকাৰ","চি. ৰাজাগোপালাচাৰী","জগজীৱন ৰাম"],
+ answer:0,
+ explanation:"মৌলানা আবুল কালাম আজাদ স্বাধীন ভাৰতৰ প্ৰথম শিক্ষামন্ত্ৰী আছিল।"
+},
+{
+ q:"ভাৰতৰ সংবিধান কেতিয়া কাৰ্যকৰী হৈছিল?",
+ options:["২৬ জানুৱাৰী ১৯৫০","১৫ আগষ্ট ১৯৪৭","২৬ নৱেম্বৰ ১৯৪৯","২ অক্টোবৰ ১৯৫০"],
+ answer:0,
+ explanation:"ভাৰতৰ সংবিধান ২৬ জানুৱাৰী ১৯৫০ তাৰিখে কাৰ্যকৰী হৈছিল।"
+},
+{
+ q:"নেহৰুৰ নেতৃত্বত ভাৰতত কোন ধৰণৰ শাসন ব্যৱস্থা গঢ়ি উঠিছিল?",
+ options:["সংসদীয় গণতন্ত্ৰ","ৰাজতন্ত্ৰ","সামৰিক একনায়কত্ব","ঔপনিৱেশিক শাসন"],
+ answer:0,
+ explanation:"স্বাধীন ভাৰতত সংসদীয় গণতন্ত্ৰৰ বিকাশত নেহৰুৰ গুৰুত্বপূৰ্ণ ভূমিকা আছিল।"
+},
+{
+ q:"নেহৰুৱে কোনটো প্ৰতিষ্ঠানৰ জৰিয়তে পৰিকল্পিত অৰ্থনীতিৰ ওপৰত গুৰুত্ব দিছিল?",
+ options:["পৰিকল্পনা আয়োগ","নিৰ্বাচন আয়োগ","লোকসেৱা আয়োগ","বিশ্ব বেংক"],
+ answer:0,
+ explanation:"১৯৫০ চনত পৰিকল্পনা আয়োগ গঠন কৰা হৈছিল, যিয়ে অৰ্থনৈতিক পৰিকল্পনাত ভূমিকা লৈছিল।"
+},
+{
+ q:"ভাৰতৰ পৰিকল্পনা আয়োগ কেতিয়া গঠন কৰা হৈছিল?",
+ options:["১৯৫০","১৯৪৭","১৯৬২","১৯৬৫"],
+ answer:0,
+ explanation:"ভাৰতৰ পৰিকল্পনা আয়োগ ১৯৫০ চনৰ মাৰ্চ মাহত গঠন কৰা হৈছিল।"
+},
+{
+ q:"ভাৰতৰ প্ৰথম পঞ্চবাৰ্ষিক পৰিকল্পনা কেতিয়া আৰম্ভ হৈছিল?",
+ options:["১৯৫১","১৯৪৭","১৯৬১","১৯৭১"],
+ answer:0,
+ explanation:"প্ৰথম পঞ্চবাৰ্ষিক পৰিকল্পনা ১৯৫১ চনত আৰম্ভ হৈছিল।"
+},
+{
+ q:"প্ৰথম পঞ্চবাৰ্ষিক পৰিকল্পনাত কোন খণ্ডত বিশেষ গুৰুত্ব দিয়া হৈছিল?",
+ options:["কৃষি","মহাকাশ","তথ্য প্ৰযুক্তি","বিমান উদ্যোগ"],
+ answer:0,
+ explanation:"প্ৰথম পঞ্চবাৰ্ষিক পৰিকল্পনাত কৃষি আৰু জলসিঞ্চনক বিশেষ গুৰুত্ব দিয়া হৈছিল।"
+},
+{
+ q:"নেহৰুৰ সময়ত ভাৰতত কোনটো উদ্যোগৰ বিকাশত বিশেষ গুৰুত্ব দিয়া হৈছিল?",
+ options:["গধুৰ উদ্যোগ","কেৱল খেলনা উদ্যোগ","কেৱল চলচ্চিত্ৰ","কেৱল পৰ্যটন"],
+ answer:0,
+ explanation:"নেহৰুৰ সময়ত গধুৰ উদ্যোগ আৰু ৰাজহুৱা খণ্ডৰ বিকাশত গুৰুত্ব দিয়া হৈছিল।"
+},
+{
+ q:"ভিলাই তীখা উদ্যোগ কোনখন ৰাজ্যত অৱস্থিত?",
+ options:["ছত্তীশগড়","অসম","পঞ্জাব","কেৰালা"],
+ answer:0,
+ explanation:"ভিলাই তীখা উদ্যোগ বৰ্তমানৰ ছত্তীশগড়ত অৱস্থিত।"
+},
+{
+ q:"ৰৌৰকেলা তীখা উদ্যোগ কোনখন ৰাজ্যত অৱস্থিত?",
+ options:["ওড়িশা","গুজৰাট","অসম","বিহাৰ"],
+ answer:0,
+ explanation:"ৰৌৰকেলা তীখা উদ্যোগ ওড়িশাত অৱস্থিত।"
+},
+{
+ q:"দুৰ্গাপুৰ তীখা উদ্যোগ কোনখন ৰাজ্যত অৱস্থিত?",
+ options:["পশ্চিমবংগ","মহাৰাষ্ট্ৰ","ৰাজস্থান","তামিলনাডু"],
+ answer:0,
+ explanation:"দুৰ্গাপুৰ তীখা উদ্যোগ পশ্চিমবংগত অৱস্থিত।"
+},
+{
+ q:"নেহৰুৰ সময়ত স্থাপিত IIT-ৰ সম্পূৰ্ণ ৰূপ কি?",
+ options:["Indian Institute of Technology","Indian International Trade","Institute of Indian Textiles","International Institute of Tourism"],
+ answer:0,
+ explanation:"IIT-ৰ সম্পূৰ্ণ ৰূপ Indian Institute of Technology।"
+},
+{
+ q:"প্ৰথম IIT ক'ত স্থাপন কৰা হৈছিল?",
+ options:["খড়গপুৰ","দিল্লী","মুম্বাই","গুৱাহাটী"],
+ answer:0,
+ explanation:"ভাৰতৰ প্ৰথম IIT ১৯৫১ চনত খড়গপুৰত স্থাপন কৰা হৈছিল।"
+},
+{
+ q:"AIIMS-ৰ সম্পূৰ্ণ ৰূপ কি?",
+ options:["All India Institute of Medical Sciences","All Indian Institute of Modern Studies","Asian Institute of Medical Science","Advanced Indian Medical School"],
+ answer:0,
+ explanation:"AIIMS-ৰ সম্পূৰ্ণ ৰূপ All India Institute of Medical Sciences।"
+},
+{
+ q:"AIIMS নতুন দিল্লী কেতিয়া স্থাপন কৰা হৈছিল?",
+ options:["১৯৫৬","১৯৪৭","১৯৬৫","১৯৭২"],
+ answer:0,
+ explanation:"AIIMS নতুন দিল্লী ১৯৫৬ চনত স্থাপন কৰা হৈছিল।"
+},
+{
+ q:"নেহৰুৰ সময়ত বিজ্ঞান আৰু গৱেষণাৰ বিকাশৰ বাবে কোনটো প্ৰতিষ্ঠান গুৰুত্বপূৰ্ণ আছিল?",
+ options:["CSIR","FIFA","ICC","UNESCO"],
+ answer:0,
+ explanation:"CSIR-এ ভাৰতত বিজ্ঞান আৰু ঔদ্যোগিক গৱেষণাৰ বিকাশত ভূমিকা লৈছিল।"
+},
+{
+ q:"CSIR-ৰ সম্পূৰ্ণ ৰূপ কি?",
+ options:["Council of Scientific and Industrial Research","Central School of Indian Research","Council of Social and International Relations","Centre for Science in Rural India"],
+ answer:0,
+ explanation:"CSIR-ৰ সম্পূৰ্ণ ৰূপ Council of Scientific and Industrial Research।"
+},
+{
+ q:"নেহৰুৱে বিজ্ঞানক সমাজৰ উন্নতিৰ বাবে কিয় গুৰুত্ব দিছিল?",
+ options:["বৈজ্ঞানিক মনোভাৱ গঢ়িবলৈ","কুসংস্কাৰ বঢ়াবলৈ","শিক্ষা বন্ধ কৰিবলৈ","গৱেষণা কমাবলৈ"],
+ answer:0,
+ explanation:"নেহৰুৱে বৈজ্ঞানিক মনোভাৱ আৰু গৱেষণাক দেশৰ উন্নতিৰ বাবে প্ৰয়োজনীয় বুলি ভাবিছিল।"
+},
+{
+ q:"নেহৰুৰ এটা বিখ্যাত ধাৰণা 'scientific temper'ৰ অৰ্থ কি?",
+ options:["বৈজ্ঞানিক মনোভাৱ","সামৰিক শক্তি","ধৰ্মীয় আচাৰ","ৰাজকীয় পৰম্পৰা"],
+ answer:0,
+ explanation:"Scientific temper মানে যুক্তি, প্ৰমাণ আৰু অনুসন্ধানৰ ওপৰত ভিত্তি কৰা মনোভাৱ।"
+},
+{
+ q:"নেহৰুৰ সময়ত ভাৰতৰ মহাকাশ গৱেষণাৰ পথ প্ৰস্তুত কৰাত কোনজন বিজ্ঞানীৰ ভূমিকা আছিল?",
+ options:["বিক্ৰম সাৰাভাই","চি. ভি. ৰমন","হোমি জে. ভাভা","এ. পি. জে. আব্দুল কালাম"],
+ answer:0,
+ explanation:"বিক্ৰম সাৰাভাইক ভাৰতীয় মহাকাশ কাৰ্যসূচীৰ অন্যতম প্ৰতিষ্ঠাপক হিচাপে গণ্য কৰা হয়।"
+},
+{
+ q:"ভাৰতৰ পাৰমাণৱিক শক্তি কাৰ্যসূচীৰ সৈতে কোনজন বিজ্ঞানী বিশেষভাৱে জড়িত?",
+ options:["হোমি জে. ভাভা","বিক্ৰম সাৰাভাই","জগদীশ চন্দ্ৰ বসু","মেঘনাদ সাহা"],
+ answer:0,
+ explanation:"হোমি জে. ভাভাই ভাৰতৰ পাৰমাণৱিক বিজ্ঞান কাৰ্যসূচীৰ বিকাশত মুখ্য ভূমিকা লৈছিল।"
+},
+{
+ q:"নেহৰুৰ সময়ত স্থাপিত ভাকৰা-নাংগল প্ৰকল্প কোন নদীৰ ওপৰত?",
+ options:["সতলজ","গংগা","ব্ৰহ্মপুত্ৰ","গোদাৱৰী"],
+ answer:0,
+ explanation:"ভাকৰা-নাংগল বান্ধ প্ৰকল্প সতলজ নদীৰ ওপৰত অৱস্থিত।"
+},
+{
+ q:"নেহৰুৱে বৃহৎ বান্ধসমূহক কি বুলি অভিহিত কৰিছিল?",
+ options:["আধুনিক ভাৰতৰ মন্দিৰ","প্ৰাচীন দুৰ্গ","শিক্ষাৰ মন্দিৰ","বাণিজ্যৰ কেন্দ্ৰ"],
+ answer:0,
+ explanation:"নেহৰুৱে বৃহৎ বান্ধ আৰু উন্নয়ন প্ৰকল্পক 'আধুনিক ভাৰতৰ মন্দিৰ' বুলি কৈছিল।"
+},
+{
+ q:"হীৰাকুদ বান্ধ কোন নদীৰ ওপৰত নিৰ্মাণ কৰা হৈছে?",
+ options:["মহানদী","যমুনা","নর্মদা","কাবেৰী"],
+ answer:0,
+ explanation:"হীৰাকুদ বান্ধ ওড়িশাৰ মহানদী নদীৰ ওপৰত নিৰ্মাণ কৰা হৈছে।"
+},
+{
+ q:"নেহৰুৰ বৈদেশিক নীতিৰ এটা মূল নীতি কি আছিল?",
+ options:["অ-জোঁট নীতি","উপনিৱেশ বিস্তাৰ","সামৰিক জোঁট বাধ্যতামূলক কৰা","বাণিজ্য বন্ধ কৰা"],
+ answer:0,
+ explanation:"নেহৰুৱে শীতল যুদ্ধৰ সময়ত অ-জোঁট নীতিৰ পক্ষে কাম কৰিছিল।"
+},
+{
+ q:"অ-জোঁট আন্দোলনৰ ইংৰাজী নাম কি?",
+ options:["Non-Aligned Movement","National Allied Mission","New Asian Movement","Non-Atomic Mission"],
+ answer:0,
+ explanation:"অ-জোঁট আন্দোলনৰ ইংৰাজী নাম Non-Aligned Movement।"
+},
+{
+ q:"অ-জোঁট আন্দোলনৰ প্ৰথম শীৰ্ষ সন্মিলন ক'ত অনুষ্ঠিত হৈছিল?",
+ options:["বেলগ্ৰেড","দিল্লী","কায়ৰো","জাকাৰ্তা"],
+ answer:0,
+ explanation:"অ-জোঁট আন্দোলনৰ প্ৰথম শীৰ্ষ সন্মিলন ১৯৬১ চনত বেলগ্ৰেডত অনুষ্ঠিত হৈছিল।"
+},
+{
+ q:"অ-জোঁট আন্দোলনৰ গঠনত নেহৰুৰ সৈতে কোনজন যুগোশ্লাভ নেতাই ভূমিকা লৈছিল?",
+ options:["জোচিপ ব্ৰজ টিটো","উইনষ্টন চাৰ্চিল","চাৰ্লছ ডি গ'ল","জোছেফ ষ্টেলিন"],
+ answer:0,
+ explanation:"যুগোশ্লাভিয়াৰ নেতা জোচিপ ব্ৰজ টিটো অ-জোঁট আন্দোলনৰ অন্যতম প্ৰতিষ্ঠাপক নেতা আছিল।"
+},
+{
+ q:"অ-জোঁট আন্দোলনৰ সৈতে জড়িত মিচৰৰ নেতা কোন আছিল?",
+ options:["গামাল আব্দেল নাছেৰ","আনোৱাৰ ছাদাত","হোছনি মুবারক","মুহাম্মদ আলী"],
+ answer:0,
+ explanation:"মিচৰৰ নেতা গামাল আব্দেল নাছেৰ অ-জোঁট আন্দোলনৰ অন্যতম মুখ্য নেতা আছিল।"
+},
+{
+ q:"অ-জোঁট আন্দোলনৰ সৈতে জড়িত ইণ্ডোনেছিয়াৰ নেতা কোন আছিল?",
+ options:["ছুকাৰ্ণো","ছুহাৰ্টো","জোকো উইডোডো","হাবিবি"],
+ answer:0,
+ explanation:"ইণ্ডোনেছিয়াৰ নেতা ছুকাৰ্ণো অ-জোঁট আন্দোলনৰ গঠনত জড়িত আছিল।"
+},
+{
+ q:"নেহৰুৰ পঞ্চশীল নীতি কোন দেশৰ সৈতে ১৯৫৪ চনত চুক্তিৰ জৰিয়তে প্ৰকাশ পাইছিল?",
+ options:["চীন","জাপান","ফ্ৰান্স","অষ্ট্ৰেলিয়া"],
+ answer:0,
+ explanation:"১৯৫৪ চনত ভাৰত আৰু চীনৰ মাজৰ চুক্তিত পঞ্চশীল নীতি উল্লেখ কৰা হৈছিল।"
+},
+{
+ q:"পঞ্চশীল নীতিৰ মূল ভাব কি?",
+ options:["শান্তিপূৰ্ণ সহাৱস্থান","সামৰিক আক্ৰমণ","উপনিৱেশ স্থাপন","অৰ্থনৈতিক অৱৰোধ"],
+ answer:0,
+ explanation:"পঞ্চশীল নীতিয়ে ৰাষ্ট্ৰসমূহৰ মাজত শান্তিপূৰ্ণ সহাৱস্থানৰ কথা কয়।"
+},
+{
+ q:"১৯৫৫ চনৰ বান্দুং সন্মিলন কোন মহাদেশত হৈছিল?",
+ options:["এছিয়া","ইউৰোপ","আফ্ৰিকা","দক্ষিণ আমেৰিকা"],
+ answer:0,
+ explanation:"বান্দুং সন্মিলন ইণ্ডোনেছিয়াত, এছিয়া মহাদেশত অনুষ্ঠিত হৈছিল।"
+},
+{
+ q:"নেহৰুৰ সময়ত ভাৰত আৰু চীনৰ মাজত যুদ্ধ কেতিয়া হৈছিল?",
+ options:["১৯৬২","১৯৪৭","১৯৫০","১৯৬৫"],
+ answer:0,
+ explanation:"ভাৰত-চীন যুদ্ধ ১৯৬২ চনত হৈছিল।"
+},
+{
+ q:"নেহৰুৰ সময়ত ভাৰত আৰু পাকিস্তানৰ মাজত প্ৰথম যুদ্ধ কোন সময়ত হৈছিল?",
+ options:["১৯৪৭–৪৮","১৯৬৫–৬৬","১৯৭১–৭২","১৯৯৯–২০০০"],
+ answer:0,
+ explanation:"স্বাধীনতাৰ পিছত কাশ্মীৰক লৈ ১৯৪৭–৪৮ চনত ভাৰত-পাকিস্তানৰ প্ৰথম যুদ্ধ হৈছিল।"
+},
+{
+ q:"নেহৰুৰ সময়ত ভাৰতৰ কোন অঞ্চল ১৯৬১ চনত পৰ্তুগীজ শাসনৰ পৰা মুক্ত হৈছিল?",
+ options:["গোৱা","পুডুচেৰী","দমন","দিউ"],
+ answer:0,
+ explanation:"১৯৬১ চনত গোৱা ভাৰতৰ সৈতে সংযুক্ত হৈছিল।"
+},
+{
+ q:"গোৱা ভাৰতৰ সৈতে কেতিয়া সংযুক্ত হৈছিল?",
+ options:["১৯৬১","১৯৪৭","১৯৫০","১৯৬৪"],
+ answer:0,
+ explanation:"গোৱা ১৯৬১ চনত পৰ্তুগীজ শাসনৰ পৰা মুক্ত হৈ ভাৰতৰ সৈতে সংযুক্ত হৈছিল।"
+},
+{
+ q:"নেহৰুৰ সময়ত ভাষাৰ ভিত্তিত গঠিত প্ৰথম ৰাজ্য কোনখন আছিল?",
+ options:["আন্ধ্ৰ ৰাজ্য","গুজৰাট","হাৰিয়ানা","মেঘালয়"],
+ answer:0,
+ explanation:"১৯৫৩ চনত তেলুগুভাষী অঞ্চল লৈ আন্ধ্ৰ ৰাজ্য গঠন কৰা হৈছিল।"
+},
+{
+ q:"আন্ধ্ৰ ৰাজ্য কেতিয়া গঠন কৰা হৈছিল?",
+ options:["১৯৫৩","১৯৫০","১৯৫৬","১৯৬০"],
+ answer:0,
+ explanation:"আন্ধ্ৰ ৰাজ্য ১৯৫৩ চনত গঠন কৰা হৈছিল।"
+},
+{
+ q:"ভাষাৰ ভিত্তিত ৰাজ্য পুনৰ্গঠন আইন কেতিয়া কাৰ্যকৰী হৈছিল?",
+ options:["১৯৫৬","১৯৪৭","১৯৬২","১৯৭১"],
+ answer:0,
+ explanation:"ৰাজ্য পুনৰ্গঠন আইন ১৯৫৬ চনত কাৰ্যকৰী হৈছিল।"
+},
+{
+ q:"নেহৰুৰ সময়ত ভাৰতৰ প্ৰথম সাধাৰণ নিৰ্বাচন কেতিয়া অনুষ্ঠিত হৈছিল?",
+ options:["১৯৫১–৫২","১৯৪৭–৪৮","১৯৫৬–৫৭","১৯৬১–৬২"],
+ answer:0,
+ explanation:"স্বাধীন ভাৰতৰ প্ৰথম সাধাৰণ নিৰ্বাচন ১৯৫১–৫২ চনত অনুষ্ঠিত হৈছিল।"
+},
+{
+ q:"প্ৰথম সাধাৰণ নিৰ্বাচনত কোন দলে কেন্দ্ৰত সংখ্যাগৰিষ্ঠতা লাভ কৰিছিল?",
+ options:["ভাৰতীয় জাতীয় কংগ্ৰেছ","ভাৰতীয় জনসংঘ","কমিউনিষ্ট পাৰ্টি","স্বতন্ত্ৰ পাৰ্টি"],
+ answer:0,
+ explanation:"প্ৰথম সাধাৰণ নিৰ্বাচনত ভাৰতীয় জাতীয় কংগ্ৰেছে সংখ্যাগৰিষ্ঠতা লাভ কৰিছিল।"
+},
+{
+ q:"নেহৰুৱে ভাৰতৰ প্ৰথম সাধাৰণ নিৰ্বাচনত কোন পদৰ বাবে নিৰ্বাচনত অংশ লৈছিল?",
+ options:["লোকসভাৰ সদস্য","ৰাষ্ট্ৰপতি","ৰাজ্যপাল","মুখ্য ন্যায়াধীশ"],
+ answer:0,
+ explanation:"নেহৰুৱে লোকসভাৰ নিৰ্বাচনত অংশ লৈছিল আৰু সংসদীয় গণতন্ত্ৰৰ নেতৃত্ব দিছিল।"
+},
+{
+ q:"নেহৰু কোন লোকসভা সমষ্টিৰ পৰা ১৯৫২ চনত নিৰ্বাচিত হৈছিল?",
+ options:["ফুলপুৰ","আমেঠি","ৰায়বৰেলী","লখনৌ"],
+ answer:0,
+ explanation:"নেহৰু উত্তৰ প্ৰদেশৰ ফুলপুৰ সমষ্টিৰ পৰা লোকসভালৈ নিৰ্বাচিত হৈছিল।"
+},
+{
+ q:"নেহৰুৰ সময়ত ভাৰতৰ প্ৰথম মুখ্য নিৰ্বাচন আয়ুক্ত কোন আছিল?",
+ options:["সুকুমাৰ সেন","টি. এন. শেষন","কে. ভি. কে. সুন্দৰম","এম. এছ. গিল"],
+ answer:0,
+ explanation:"সুকুমাৰ সেন ভাৰতৰ প্ৰথম মুখ্য নিৰ্বাচন আয়ুক্ত আছিল।"
+},
+{
+ q:"নেহৰুৰ চৰকাৰৰ সময়ত কোনটো অধিকাৰ সংবিধানত মৌলিক অধিকাৰ হিচাপে অন্তৰ্ভুক্ত হৈছিল?",
+ options:["সমতাৰ অধিকাৰ","ৰাজত্বৰ অধিকাৰ","উপনিৱেশৰ অধিকাৰ","সামৰিক শাসনৰ অধিকাৰ"],
+ answer:0,
+ explanation:"ভাৰতীয় সংবিধানে সমতাৰ অধিকাৰসহ বিভিন্ন মৌলিক অধিকাৰ প্ৰদান কৰিছে।"
+},
+{
+ q:"নেহৰুৱে কোনটো সামাজিক লক্ষ্যত গুৰুত্ব দিছিল?",
+ options:["সামাজিক ন্যায়","বৰ্ণবৈষম্য বৃদ্ধি","শিক্ষা নিষিদ্ধকৰণ","ৰাজতন্ত্ৰ পুনঃস্থাপন"],
+ answer:0,
+ explanation:"নেহৰুৱে সামাজিক ন্যায়, সমতা আৰু আধুনিকীকৰণৰ পক্ষে মত প্ৰকাশ কৰিছিল।"
+},
+{
+ q:"নেহৰুৰ জন্মদিন ভাৰতত কোন দিৱস হিচাপে পালন কৰা হয়?",
+ options:["শিশু দিৱস","শিক্ষক দিৱস","গণতন্ত্ৰ দিৱস","শ্ৰমিক দিৱস"],
+ answer:0,
+ explanation:"১৪ নৱেম্বৰ নেহৰুৰ জন্মদিন আৰু ভাৰতত শিশু দিৱস হিচাপে পালন কৰা হয়।"
+},
+{
+ q:"বিশ্ব শিশু দিৱস সাধাৰণতে কোন তাৰিখে পালন কৰা হয়?",
+ options:["২০ নৱেম্বৰ","১৪ নৱেম্বৰ","৫ ছেপ্টেম্বৰ","১ জুন"],
+ answer:0,
+ explanation:"ৰাষ্ট্ৰসংঘৰ বিশ্ব শিশু দিৱস ২০ নৱেম্বৰত পালন কৰা হয়।"
+},
+{
+ q:"নেহৰুৰ কন্যা ইন্দিৰা গান্ধী ভাৰতৰ কি হৈছিল?",
+ options:["প্ৰধানমন্ত্ৰী","প্ৰথম ৰাষ্ট্ৰপতি","মুখ্য ন্যায়াধীশ","প্ৰথম ৰাজ্যপাল"],
+ answer:0,
+ explanation:"ইন্দিৰা গান্ধী পিছলৈ ভাৰতৰ প্ৰধানমন্ত্ৰী হৈছিল।"
+},
+{
+ q:"নেহৰুৰ ভগ্নী বিজয়লক্ষ্মী পণ্ডিত কোন ক্ষেত্ৰত পৰিচিত আছিল?",
+ options:["কূটনীতি","ক্ৰিকেট","চলচ্চিত্ৰ","চিকিৎসা"],
+ answer:0,
+ explanation:"বিজয়লক্ষ্মী পণ্ডিত এগৰাকী বিশিষ্ট কূটনীতিবিদ আৰু ৰাজনীতিবিদ আছিল।"
+},
+{
+ q:"বিজয়লক্ষ্মী পণ্ডিত কোন আন্তঃৰাষ্ট্ৰীয় সংস্থাৰ সাধাৰণ সভাৰ সভাপতি হৈছিল?",
+ options:["ৰাষ্ট্ৰসংঘ","বিশ্ব বেংক","WHO","FIFA"],
+ answer:0,
+ explanation:"বিজয়লক্ষ্মী পণ্ডিত ১৯৫৩ চনত ৰাষ্ট্ৰসংঘৰ সাধাৰণ সভাৰ সভাপতি হৈছিল।"
+},
+{
+ q:"নেহৰুৰ পিতৃৰ নামৰ সৈতে কোনখন ৰাজনৈতিক প্ৰতিবেদন জড়িত?",
+ options:["নেহৰু প্ৰতিবেদন","কেবিনেট মিছন","মাউণ্টবেটেন পৰিকল্পনা","ক্ৰিপছ প্ৰস্তাৱ"],
+ answer:0,
+ explanation:"১৯২৮ চনৰ নেহৰু প্ৰতিবেদন মতিলাল নেহৰুৰ নেতৃত্বত প্ৰস্তুত কৰা হৈছিল।"
+},
+{
+ q:"নেহৰু প্ৰতিবেদন কোন বছৰত প্ৰকাশ পাইছিল?",
+ options:["১৯২৮","১৯১৯","১৯৩৫","১৯৪২"],
+ answer:0,
+ explanation:"মতিলাল নেহৰুৰ নেতৃত্বত প্ৰস্তুত নেহৰু প্ৰতিবেদন ১৯২৮ চনত প্ৰকাশ পাইছিল।"
+},
+{
+ q:"নেহৰুৰ পিতৃ মতিলাল নেহৰু কোন আন্দোলনৰ সময়ত বিশিষ্ট নেতা আছিল?",
+ options:["ভাৰতৰ স্বাধীনতা আন্দোলন","চিপাহী বিদ্ৰোহৰ নেতা","আজাদ হিন্দ ফৌজ","খিলাফত আন্দোলনৰ প্ৰতিষ্ঠাপক"],
+ answer:0,
+ explanation:"মতিলাল নেহৰু ভাৰতীয় জাতীয় কংগ্ৰেছ আৰু স্বাধীনতা আন্দোলনৰ এজন বিশিষ্ট নেতা আছিল।"
+},
+{
+ q:"নেহৰুৱে কোনটো উপাধিৰে শিশুসকলৰ মাজত জনপ্ৰিয়তা লাভ কৰিছিল?",
+ options:["চাচা নেহৰু","নেতাজী","লোকমান্য","দেশবন্ধু"],
+ answer:0,
+ explanation:"শিশুসকলে মৰমেৰে তেওঁক চাচা নেহৰু বুলি মাতিছিল।"
+},
+{
+ q:"নেহৰুৰ প্ৰিয় ফুল বুলি সাধাৰণতে কোনটো ফুলৰ কথা উল্লেখ কৰা হয়?",
+ options:["ৰঙা গোলাপ","পদুম","সূৰ্যমুখী","জবা"],
+ answer:0,
+ explanation:"নেহৰুৰ পোছাকত ৰঙা গোলাপ লগাই থকাৰ ছবি প্ৰায়ে দেখা যায়।"
+},
+{
+ q:"নেহৰুৰ বিখ্যাত ভাষণ 'Tryst with Destiny' কেতিয়া দিয়া হৈছিল?",
+ options:["১৪–১৫ আগষ্ট ১৯৪৭-ৰ মাজনিশা","২৬ জানুৱাৰী ১৯৫০","২ অক্টোবৰ ১৯৪৭","১৪ নৱেম্বৰ ১৯৪৭"],
+ answer:0,
+ explanation:"স্বাধীনতাৰ প্ৰাকক্ষণত ১৪–১৫ আগষ্ট ১৯৪৭-ৰ মাজনিশা নেহৰুৱে এই ভাষণ দিছিল।"
+}
+];
+
+let currentQuestion = 0;
+let score = 0;
+let answered = false;
+
+const questionEl = document.getElementById("question");
+const optionsEl = document.getElementById("options");
+const explanationEl = document.getElementById("explanation");
+const feedbackEl = document.getElementById("feedback");
+const scoreEl = document.getElementById("score");
+const numberEl = document.getElementById("question-number");
+const progressEl = document.getElementById("progress");
+const nextBtn = document.getElementById("next-btn");
+
+function showQuestion() {
+    answered = false;
+
+    const data = questions[currentQuestion];
+
+    questionEl.textContent = data.q;
+
+    numberEl.textContent =
+        `প্ৰশ্ন ${currentQuestion + 1} / ${questions.length}`;
+
+    progressEl.style.width =
+        `${(currentQuestion / questions.length) * 100}%`;
+
+    explanationEl.textContent =
+        "উত্তৰ বাছনি কৰক। তাৰ পিছত ইয়াত উত্তৰৰ ব্যাখ্যা দেখা যাব।";
+
+    feedbackEl.textContent = "";
+    optionsEl.innerHTML = "";
+    nextBtn.disabled = true;
+
+    data.options.forEach((option,index) => {
+        const btn = document.createElement("button");
+
+        btn.className = "option";
+        btn.textContent =
+            String.fromCharCode(65 + index) + ". " + option;
+
+        btn.addEventListener("click", () => {
+            selectAnswer(index);
+        });
+
+        optionsEl.appendChild(btn);
+    });
+}
+
+function selectAnswer(selected) {
+    if(answered) return;
+
+    answered = true;
+
+    const data = questions[currentQuestion];
+    const correct = data.answer;
+
+    const buttons = optionsEl.querySelectorAll(".option");
+
+    buttons.forEach((btn,index) => {
+        btn.disabled = true;
+
+        if(index === correct) {
+            btn.classList.add("correct");
+        }
+
+        if(index === selected && selected !== correct) {
+            btn.classList.add("wrong");
+        }
+    });
+
+    if(selected === correct) {
+        score++;
+        scoreEl.textContent = score;
+        feedbackEl.textContent = "✅ শুদ্ধ উত্তৰ!";
+        feedbackEl.style.color = "#16a34a";
+    } else {
+        feedbackEl.textContent = "❌ ভুল উত্তৰ!";
+        feedbackEl.style.color = "#dc2626";
+    }
+
+    explanationEl.textContent = data.explanation;
+    nextBtn.disabled = false;
+}
+
+nextBtn.addEventListener("click", () => {
+    currentQuestion++;
+
+    if(currentQuestion < questions.length) {
+        showQuestion();
+    } else {
+        showResult();
+    }
+});
+
+function showResult() {
+    progressEl.style.width = "100%";
+
+    document.getElementById("quiz").innerHTML = `
+        <div class="result">
+            <h1>🎉 Quiz Completed!</h1>
+            <h2>আপোনাৰ Score: ${score} / ${questions.length}</h2>
+            <p>অংশগ্ৰহণ কৰাৰ বাবে ধন্যবাদ!</p>
+            <button class="restart-btn" onclick="restartQuiz()">
+                🔄 Restart Quiz
+            </button>
+        </div>
+    `;
+}
+
+function restartQuiz() {
+    location.reload();
+}
+
+showQuestion();
+</script>
+
+</body>
+</html>
