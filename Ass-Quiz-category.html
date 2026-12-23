@@ -914,8 +914,8 @@ body {
             <small>সাধাৰণ কুইজ পঢ়ক</small>
         </button>
 
-        <button class="bh-quiz-btn bh-quiz-test"
-        onclick="selectBhQuiz('Quiz Test')">
+        <button class=" popup-option popup-test"
+        onclick="openQuizTest('Quiz Test')">
             📝 Quiz Test
             <small>নিজৰ জ্ঞান পৰীক্ষা কৰক</small>
         </button>
@@ -960,7 +960,7 @@ function selectQuiz(option) {
 
 // BAPUJI POPUP
 function openQuiz1() {
-  document.getElementById("quizPopup").style.display = "flex";
+   window.location.href="ভূপেন-হাজৰিকাtest.html";
 }
 
 function closeQuizPopup() {
