@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Computer Quiz</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden}
+body{
+  font-family:"Arial","Helvetica",sans-serif;
+  color:#172033;
+  background:radial-gradient(circle at 15% 10%,#52677c 0,#182b42 48%,#0d1728 100%);
+  display:flex;align-items:center;justify-content:center;
+  padding:clamp(6px,1.5vw,18px);
+}
+.app{
+  width:min(100%,1050px);height:100%;max-height:950px;
+  display:flex;flex-direction:column;gap:clamp(7px,1.2vh,13px);
+}
+.hero{
+  flex:0 0 clamp(112px,25vh,260px);min-height:0;
+  border-radius:clamp(18px,3vw,34px);
+  background:linear-gradient(110deg,#ff9d21,#ffd16a 55%,#ff9d21);
+  box-shadow:0 7px 24px #ffb33d55,inset 0 0 0 2px #ffffff55;
+  display:flex;align-items:center;justify-content:center;
+  padding:14px;text-align:center;position:relative;overflow:hidden;
+}
+.hero:before,.hero:after{content:"";position:absolute;border:2px solid #fff7;border-radius:50%;width:150px;height:150px}
+.hero:before{left:-65px;top:-80px}.hero:after{right:-70px;bottom:-100px}
+.hero h1{
+  font-size:clamp(27px,5vw,55px);font-weight:900;line-height:1.35;
+  color:#182033;text-shadow:0 2px 0 #fff8,0 4px 10px #6c3b1740;
+  position:relative;z-index:1;
+}
+.quiz{
+  flex:1;min-height:0;background:#fff;border-radius:clamp(20px,3vw,34px);
+  padding:clamp(13px,2.4vw,25px);display:flex;flex-direction:column;
+  gap:clamp(8px,1.35vh,14px);box-shadow:0 8px 30px #0003;overflow:hidden;
+}
+.topline{display:flex;align-items:center;justify-content:space-between;font-size:clamp(14px,2.1vw,22px);font-weight:800}
+.progress{height:clamp(10px,1.7vh,17px);background:#dedfe3;border-radius:99px;overflow:hidden;flex-shrink:0}
+.progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff9b20,#ffca55);border-radius:99px;transition:width .3s}
+.question{
+  font-size:clamp(19px,3.2vw,34px);font-weight:900;line-height:1.35;
+  min-height:2.3em;display:flex;align-items:center;
+}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:clamp(7px,1.3vw,14px);flex-shrink:0}
+.answer{
+  min-height:clamp(48px,8.5vh,84px);border:3px solid #dce1eb;border-radius:clamp(13px,2vw,22px);
+  background:#f2f5fb;color:#1d293b;text-align:left;padding:8px clamp(10px,2vw,22px);
+  font-size:clamp(14px,2.3vw,23px);font-weight:750;cursor:pointer;
+  transition:transform .15s,border-color .15s,background .15s;
+}
+.answer:active{transform:scale(.98)}
+.answer:disabled{cursor:default}
+.answer.correct{background:#d9f7e5;border-color:#20a65a;color:#126b37}
+.answer.wrong{background:#ffe0e0;border-color:#e24b4b;color:#a51e1e}
+.media{
+  flex:1;min-height:70px;border-radius:clamp(14px,2vw,24px);overflow:hidden;
+  background:linear-gradient(135deg,#302e68,#48256b);position:relative;
+  display:flex;align-items:center;justify-content:center;
+}
+.media img{width:100%;height:100%;object-fit:contain;display:block}
+.media:after{content:"";position:absolute;inset:0;pointer-events:none;border:1px solid #ffffff22;border-radius:inherit}
+.bottom{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-shrink:0}
+.score{font-size:clamp(15px,2.4vw,23px);font-weight:850}
+.next{
+  min-height:clamp(48px,7.5vh,72px);border:0;border-radius:18px;
+  background:#a9a9a9;color:#fff;font-size:clamp(17px,2.8vw,26px);font-weight:900;
+  width:100%;cursor:not-allowed;flex-shrink:0;
+}
+.next.ready{background:linear-gradient(100deg,#ff9b20,#f6b83c);cursor:pointer;box-shadow:0 5px 14px #ffae3645}
+.result{display:none;text-align:center;flex:1;align-items:center;justify-content:center;flex-direction:column;gap:14px}
+.result h2{font-size:clamp(25px,5vw,46px)}
+.result p{font-size:clamp(19px,3vw,28px);font-weight:800}
+.restart{border:0;border-radius:14px;padding:13px 30px;background:#ff9f26;color:#172033;font-size:20px;font-weight:900}
+@media (max-width:600px){
+  body{padding:6px}
+  .app{gap:7px}
+  .hero{flex-basis:clamp(105px,22vh,205px);border-radius:24px}
+  .quiz{padding:12px;gap:8px;border-radius:24px}
+  .question{min-height:2.25em}
+  .answer{min-height:clamp(46px,7.5vh,66px);border-width:2px}
+  .media{min-height:65px}
+  .next{min-height:48px}
+}
+@media (max-height:650px){
+  .hero{flex-basis:19vh}
+  .quiz{gap:6px;padding:10px}
+  .answer{min-height:42px}
+  .question{font-size:clamp(17px,2.7vw,25px);min-height:1.8em}
+  .media{min-height:55px}
+  .next{min-height:42px}
+}
+
+.hero{justify-content:flex-start;text-align:left;gap:clamp(14px,3vw,34px)}
+.hero h1{text-align:left}
+.portrait-wrap{height:100%;max-height:220px;aspect-ratio:1;flex:0 0 auto;position:relative;display:grid;place-items:center}
+.portrait-wrap:before{content:"";position:absolute;inset:-7px;border-radius:30px;border:4px solid #fff;box-shadow:0 0 10px #fff,0 0 20px #ff8a00;animation:photoRing 2.5s linear infinite}
+.portrait-wrap:after{content:"";position:absolute;inset:-12px;border-radius:35px;border:2px dashed #fff9;animation:photoSpin 9s linear infinite}
+.portrait{width:100%;height:100%;max-height:none;aspect-ratio:1;border:0;position:relative;z-index:1;object-fit:cover;border-radius:20px}
+@keyframes photoRing{0%,100%{box-shadow:0 0 8px #fff,0 0 15px #ff8a00}50%{box-shadow:0 0 18px #fff,0 0 32px #ff5a00}}
+@keyframes photoSpin{to{transform:rotate(360deg)}}
+.level-menu{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;overflow:auto;min-height:0;padding:3px}
+.level-btn{border:2px solid #d8deea;border-radius:14px;background:#f3f5fa;padding:10px 4px;font-weight:900;font-size:clamp(13px,2vw,19px);color:#273449}
+.level-btn.done{background:#d9f7e5;border-color:#1eaa58;color:#087b38}
+.level-btn:disabled{opacity:.48;cursor:not-allowed;filter:grayscale(.5)}
+.level-btn.locked{background:#e8ebf1;color:#7b8494;border-color:#d4d9e2}
+.unlock-note{font-size:clamp(12px,1.8vw,16px);font-weight:800;color:#a15b08;text-align:center}
+.level-btn.current{border-color:#ff9f26;box-shadow:0 0 0 3px #ffbd6540}
+.game-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-shrink:0;font-weight:900;font-size:clamp(13px,2vw,21px)}
+.level-tag{color:#07833d;background:#dcf8e7;border-radius:9px;padding:4px 9px;white-space:nowrap}
+.back-btn{border:0;background:#e9edf5;color:#273449;border-radius:10px;padding:7px 12px;font-weight:800}
+#levelScreen{display:flex;flex-direction:column;gap:12px;min-height:0;flex:1}
+#gameScreen{display:none;flex-direction:column;gap:clamp(8px,1.2vh,13px);min-height:0;flex:1}
+.level-heading{text-align:center;font-size:clamp(18px,3vw,28px);font-weight:900}
+.level-note{text-align:center;color:#64748b;font-size:clamp(12px,1.8vw,16px)}
+.quiz{gap:clamp(8px,1.2vh,13px)}
+@media(max-width:600px){.hero{gap:12px}.portrait-wrap{max-width:42%;height:100%}.level-menu{gap:7px}.level-btn{padding:9px 2px}}
+@media(max-height:650px){.hero{flex-basis:19vh}.level-menu{gap:6px}.level-btn{padding:6px 2px}}
+
+.media{flex:1;min-height:58px;border-radius:18px;overflow:hidden;position:relative;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#252d68,#54266d);isolation:isolate}
+.media:before,.media:after{content:"";position:absolute;border:2px solid #ffffff55;border-radius:50%;z-index:-1;width:clamp(90px,20vw,180px);height:clamp(90px,20vw,180px);animation:orbitGlow 4s ease-in-out infinite}
+.media:before{left:7%;top:5%}.media:after{right:8%;bottom:-40%}
+.media-content{text-align:center;color:#fff;z-index:1;padding:8px}
+.media-title{font-size:clamp(17px,2.8vw,28px);font-weight:900;animation:softPulse 2s ease-in-out infinite}
+.media-subtitle{font-size:clamp(11px,1.5vw,15px);opacity:.85;margin-top:4px}
+.spark{position:absolute;color:#fff;opacity:.8;font-size:22px;animation:twinkle 2.4s ease-in-out infinite}
+.spark.s1{left:22%;top:18%}.spark.s2{right:20%;top:18%;animation-delay:.7s}.spark.s3{right:10%;bottom:20%;animation-delay:1.2s}
+.equalizer{position:absolute;left:10%;right:10%;bottom:9%;height:20px;display:flex;align-items:center;justify-content:center;gap:5px}
+.equalizer i{display:block;width:5px;height:var(--h,12px);border-radius:20px;background:#f3c66b;animation:bars .8s ease-in-out infinite alternate;animation-delay:var(--d,0s)}
+.equalizer i:nth-child(3n){--h:18px;--d:.2s}.equalizer i:nth-child(3n+1){--h:10px;--d:.4s}.equalizer i:nth-child(3n+2){--h:23px;--d:.1s}
+@keyframes bars{from{transform:scaleY(.35);opacity:.65}to{transform:scaleY(1.15);opacity:1}}
+@keyframes softPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
+@keyframes twinkle{0%,100%{transform:scale(.7);opacity:.35}50%{transform:scale(1.2);opacity:1}}
+@keyframes orbitGlow{0%,100%{transform:scale(.94);opacity:.4}50%{transform:scale(1.06);opacity:.9}}
+</style>
+</head>
+<body>
+<main class="app">
+<header class="hero"><div class="portrait-wrap"><img class="portrait" src="https://i.supaimg.com/ad054955-8497-4a46-a57a-d32ab8732ea1/75064bdc-b7fb-469a-9a25-4297825b81d0.png" alt="Computer"></div><h1>Computer<br>Quiz</h1></header>
+<section class="quiz">
+<div id="levelScreen"><div class="level-heading">10 Quiz Levels</div><div class="level-note">Each level contains 10 questions. Answer at least 1, 2, 3... questions correctly to unlock the next level.</div><div class="unlock-note" id="unlockNote">Level 1 is unlocked</div><div class="level-menu" id="levelMenu"></div>
+<div class="media"><div class="media-content"><div class="media-title">💻 A Digital Journey of Knowledge 💻</div><div class="media-subtitle">The Joy of Computer Learning</div></div><span class="spark s1">✦</span><span class="spark s2">✧</span><span class="spark s3">✦</span><div class="equalizer"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div>
+<div id="gameScreen">
+<div class="game-head"><button class="back-btn" id="backBtn">← Levels</button><span class="level-tag" id="levelLabel">1</span><span id="counter">Question 1 / 10</span></div>
+<div class="topline"><span>Score: <b id="scoreTop">0</b></span><span id="totalProgress">Total 0 / 100</span></div><div class="progress"><span id="progressBar"></span></div>
+<h2 class="question" id="question"></h2><div class="answers" id="answers"></div>
+<div class="media"><span class="spark s1">✦</span><span class="spark s2">✧</span><span class="spark s3">✦</span><div class="media-content"><div class="media-title">💻 A Digital Journey of Knowledge 💻</div><div class="media-subtitle">The Joy of Computer Learning</div></div><div class="equalizer"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+<div class="bottom"><div class="score">Total Score: <span id="scoreBottom">0</span></div></div><button class="next" id="next" disabled>Next Question</button>
+<div class="result" id="result"><h2 id="resultTitle">Level Completed!</h2><p id="finalScore"></p><p id="resultMessage"></p><button class="restart" id="retryLevel">Try Again</button><button class="restart" id="toLevels">Choose Level</button></div>
+</div></section></main>
+<script>
+const quiz = [
+{q:"Who is known as the Father of the Computer?",e:"💻",a:"Charles Babbage",o:["Alan Turing", "Bill Gates", "Steve Jobs"]},
+{q:"What is known as the brain of a computer?",e:"💻",a:"CPU",o:["RAM", "Hard disk", "Monitor"]},
+{q:"What is the full form of CPU?",e:"💻",a:"Central Processing Unit",o:["Computer Personal Unit", "Central Personal Unit", "Control Processing Unit"]},
+{q:"Which of these is an input device?",e:"💻",a:"Keyboard",o:["Monitor", "Printer", "Speaker"]},
+{q:"Which of these is an output device?",e:"💻",a:"Printer",o:["Mouse", "Keyboard", "Scanner"]},
+{q:"What type of memory is RAM?",e:"💻",a:"Volatile memory",o:["Non-volatile memory", "Permanent memory", "External memory"]},
+{q:"What is the full form of ROM?",e:"💻",a:"Read Only Memory",o:["Random Only Memory", "Read Open Memory", "Run Only Memory"]},
+{q:"What is the smallest unit of computer data?",e:"💻",a:"Bit",o:["Byte", "Kilobyte", "Megabyte"]},
+{q:"How many bits are in one byte?",e:"💻",a:"8 bits",o:["4 bits", "16 bits", "32 bits"]},
+{q:"What is computer hardware?",e:"💻",a:"The physical parts of a computer",o:["Software programs", "An operating system", "An application"]},
+{q:"What is software?",e:"💻",a:"Programs and instructions that run on a computer",o:["Keyboard and mouse", "Monitor", "CPU"]},
+{q:"Which of these is an operating system?",e:"💻",a:"Windows",o:["Microsoft Word", "Google Chrome", "Excel"]},
+{q:"What type of software is Microsoft Word?",e:"💻",a:"Word-processing software",o:["Spreadsheet software", "Presentation software", "Database software"]},
+{q:"What is Microsoft Excel used for?",e:"💻",a:"Spreadsheets and calculations",o:["Writing documents", "Creating slides", "Sending email"]},
+{q:"What is PowerPoint used for?",e:"💻",a:"Creating presentations",o:["Doing calculations", "Editing photos", "Playing games"]},
+{q:"What is the Internet?",e:"💻",a:"A worldwide network of connected computers",o:["A software program", "A hardware device", "An operating system"]},
+{q:"What is the full form of WWW?",e:"💻",a:"World Wide Web",o:["World Wide Work", "Web World Wide", "Wide World Web"]},
+{q:"What is the full form of email?",e:"💻",a:"Electronic Mail",o:["Electric Mail", "Easy Mail", "Extra Mail"]},
+{q:"What is the full form of URL?",e:"💻",a:"Uniform Resource Locator",o:["Universal Resource Link", "Uniform Resource Link", "Unique Resource Locator"]},
+{q:"What is the full form of HTTP?",e:"💻",a:"HyperText Transfer Protocol",o:["Hyper Transfer Text Protocol", "High Text Transfer Protocol", "Hyper Tool Transfer Protocol"]},
+{q:"What is an IP address?",e:"💻",a:"A unique address of a device on a network",o:["An email address", "A website name", "A file name"]},
+{q:"Which of these is a web browser?",e:"💻",a:"Google Chrome",o:["Microsoft Word", "Excel", "Notepad"]},
+{q:"What does a firewall do?",e:"💻",a:"Prevents unauthorized access",o:["Stores files", "Runs games", "Edits photos"]},
+{q:"What is a computer virus?",e:"💻",a:"A harmful software program",o:["A hardware device", "An operating system", "A web browser"]},
+{q:"Which is an example of antivirus software?",e:"💻",a:"Avast",o:["Word", "Excel", "PowerPoint"]},
+{q:"What does the Enter key do?",e:"💻",a:"Executes a command or starts a new line",o:["Deletes a file", "Turns off the computer", "Takes a photo"]},
+{q:"What is the right mouse button commonly used for?",e:"💻",a:"Opening the context menu",o:["Opening a file", "Printing", "Opening the Internet"]},
+{q:"Which shortcut is used to copy?",e:"💻",a:"Ctrl + C",o:["Ctrl + V", "Ctrl + X", "Ctrl + Z"]},
+{q:"Which shortcut is used to paste?",e:"💻",a:"Ctrl + V",o:["Ctrl + C", "Ctrl + A", "Ctrl + S"]},
+{q:"Which shortcut is used to undo?",e:"💻",a:"Ctrl + Z",o:["Ctrl + Y", "Ctrl + X", "Ctrl + S"]},
+{q:"Which shortcut selects everything?",e:"💻",a:"Ctrl + A",o:["Ctrl + C", "Ctrl + V", "Ctrl + S"]},
+{q:"Which shortcut saves a file?",e:"💻",a:"Ctrl + S",o:["Ctrl + P", "Ctrl + N", "Ctrl + O"]},
+{q:"Which shortcut is used to print?",e:"💻",a:"Ctrl + P",o:["Ctrl + S", "Ctrl + C", "Ctrl + V"]},
+{q:"Which shortcut creates a new document?",e:"💻",a:"Ctrl + N",o:["Ctrl + O", "Ctrl + S", "Ctrl + W"]},
+{q:"Which shortcut opens a file?",e:"💻",a:"Ctrl + O",o:["Ctrl + N", "Ctrl + S", "Ctrl + P"]},
+{q:"Which of these is a storage device?",e:"💻",a:"Hard disk",o:["Monitor", "Keyboard", "Mouse"]},
+{q:"What is a pen drive?",e:"💻",a:"A portable storage device",o:["An input device", "An output device", "A processing unit"]},
+{q:"What type of storage devices are CDs and DVDs?",e:"💻",a:"Optical storage devices",o:["Magnetic storage", "Solid-state storage", "Primary memory"]},
+{q:"What does SSD stand for?",e:"💻",a:"Solid State Drive",o:["Super Speed Disk", "System Storage Device", "Secure Software Drive"]},
+{q:"What is Google?",e:"💻",a:"A search engine",o:["An operating system", "A word processor", "An antivirus program"]},
+{q:"What is YouTube?",e:"💻",a:"A video-sharing platform",o:["A search engine", "An email service", "An operating system"]},
+{q:"What is WhatsApp?",e:"💻",a:"A messaging application",o:["A web browser", "A storage device", "A printer"]},
+{q:"What is Facebook?",e:"💻",a:"A social media platform",o:["An operating system", "An antivirus program", "A search engine"]},
+{q:"Which key is used to delete a file?",e:"💻",a:"Delete key",o:["Enter key", "Space key", "Shift key"]},
+{q:"Where is the taskbar usually located?",e:"💻",a:"At the bottom of the screen",o:["At the top of the screen", "In the middle of the screen", "At the side of the screen"]},
+{q:"What is the desktop?",e:"💻",a:"The main screen where computer icons appear",o:["A file", "A folder", "A program"]},
+{q:"What is a folder?",e:"💻",a:"A container used to store files",o:["A program", "Hardware", "A virus"]},
+{q:"What does the .doc file extension indicate?",e:"💻",a:"A Microsoft Word document",o:["An Excel file", "A PowerPoint file", "An image file"]},
+{q:"What does the .xlsx file extension indicate?",e:"💻",a:"A Microsoft Excel file",o:["A Word file", "A PowerPoint file", "A text file"]},
+{q:"What does the .pptx file extension indicate?",e:"💻",a:"A Microsoft PowerPoint file",o:["A Word file", "An Excel file", "A PDF file"]},
+{q:"What is the full form of PDF?",e:"💻",a:"Portable Document Format",o:["Personal Data File", "Print Document Format", "Public Document File"]},
+{q:"Which of these is graphics software?",e:"💻",a:"Adobe Photoshop",o:["Microsoft Word", "Excel", "Notepad"]},
+{q:"How many digits are used in the binary number system?",e:"💻",a:"2 (0 and 1)",o:["10", "8", "16"]},
+{q:"In what form is data stored in a computer?",e:"💻",a:"Binary form",o:["Decimal form", "Hexadecimal form", "Octal form"]},
+{q:"What is a motherboard?",e:"💻",a:"The main circuit board of a computer",o:["A storage device", "A monitor", "A keyboard"]},
+{q:"What does the Power Supply Unit (PSU) do?",e:"💻",a:"Supplies electrical power to the computer",o:["Processes data", "Displays images", "Produces sound"]},
+{q:"What is a graphics card used for?",e:"💻",a:"Visual output and graphics processing",o:["Producing sound", "Connecting to the Internet", "Storing files"]},
+{q:"What type of device is a loudspeaker?",e:"💻",a:"Output device",o:["Input device", "Storage device", "Processing device"]},
+{q:"What type of device is a microphone?",e:"💻",a:"Input device",o:["Output device", "Storage device", "Processing device"]},
+{q:"What does a scanner do?",e:"💻",a:"Converts paper documents into digital images",o:["Prints documents", "Records sound", "Plays videos"]},
+{q:"What is a webcam used for?",e:"💻",a:"Video calls and taking pictures",o:["Printing", "Deleting files", "Doing calculations"]},
+{q:"What is the full form of USB?",e:"💻",a:"Universal Serial Bus",o:["United System Bus", "Universal System Board", "Unique Serial Bus"]},
+{q:"What is Wi-Fi?",e:"💻",a:"A wireless networking technology",o:["A cable", "A software program", "A virus"]},
+{q:"What is Bluetooth used for?",e:"💻",a:"Wireless data transfer over short distances",o:["Long-distance Internet access", "Printing", "Deleting files"]},
+{q:"Which is an example of cloud storage?",e:"💻",a:"Google Drive",o:["Hard disk", "Pen drive", "CD"]},
+{q:"Which app is commonly used for online meetings?",e:"💻",a:"Zoom",o:["Notepad", "Calculator", "Paint"]},
+{q:"Which of these is a programming language?",e:"💻",a:"Python",o:["Microsoft Word", "Google Chrome", "Windows"]},
+{q:"What is HTML?",e:"💻",a:"A markup language used to create web pages",o:["An operating system", "A database", "An antivirus program"]},
+{q:"What is CSS used for?",e:"💻",a:"Designing and styling web pages",o:["Creating databases", "Doing calculations", "Storing files"]},
+{q:"What is JavaScript?",e:"💻",a:"A programming language that makes web pages interactive",o:["A hardware device", "A storage device", "A printer"]},
+{q:"Which is an example of a database system?",e:"💻",a:"MySQL",o:["Microsoft Word", "Google Chrome", "Windows"]},
+{q:"What is the full form of SQL?",e:"💻",a:"Structured Query Language",o:["Simple Query Language", "System Query Link", "Standard Question Language"]},
+{q:"What does LAN stand for?",e:"💻",a:"Local Area Network",o:["Large Area Network", "Long Access Network", "Local Access Node"]},
+{q:"What does WAN stand for?",e:"💻",a:"Wide Area Network",o:["Wireless Area Network", "Web Access Network", "Wide Access Node"]},
+{q:"What does a router do?",e:"💻",a:"Routes data packets between networks",o:["Deletes files", "Edits photos", "Runs games"]},
+{q:"What does a modem do?",e:"💻",a:"Converts signals for communication between digital and analog systems",o:["Prints documents", "Stores files", "Plays videos"]},
+{q:"What is a server?",e:"💻",a:"A computer that provides services to other computers",o:["A client", "A printer", "A keyboard"]},
+{q:"What is a client?",e:"💻",a:"A computer that receives services from a server",o:["A server", "A router", "A modem"]},
+{q:"What are website cookies?",e:"💻",a:"Small data files stored by websites",o:["A virus", "An operating system", "A web browser"]},
+{q:"What is cache memory?",e:"💻",a:"Small, fast memory used for quick access to data",o:["A hard disk", "A pen drive", "A CD"]},
+{q:"What is the correct order of byte, kilobyte and megabyte?",e:"💻",a:"Byte < Kilobyte < Megabyte",o:["Megabyte < Kilobyte < Byte", "Kilobyte < Byte < Megabyte", "Byte < Megabyte < Kilobyte"]},
+{q:"Approximately how many bytes are in one kilobyte?",e:"💻",a:"1024 bytes",o:["1000 bytes", "100 bytes", "1048 bytes"]},
+{q:"Approximately how many kilobytes are in one megabyte?",e:"💻",a:"1024 kilobytes",o:["1000 kilobytes", "100 kilobytes", "512 kilobytes"]},
+{q:"How many megabytes are in one gigabyte?",e:"💻",a:"1024 megabytes",o:["1000 megabytes", "512 megabytes", "2048 megabytes"]},
+{q:"How many gigabytes are in one terabyte?",e:"💻",a:"1024 gigabytes",o:["1000 gigabytes", "512 gigabytes", "2048 gigabytes"]},
+{q:"Which of these is a mobile operating system?",e:"💻",a:"Android",o:["Windows XP", "MS-DOS", "Linux for desktop only"]},
+{q:"Which company develops iOS?",e:"💻",a:"Apple",o:["Google", "Microsoft", "Samsung"]},
+{q:"What is Linux?",e:"💻",a:"An open-source operating system",o:["Paid software", "Hardware", "A virus"]},
+{q:"What is Ubuntu?",e:"💻",a:"A Linux-based operating system",o:["A web browser", "An antivirus program", "A word processor"]},
+{q:"What does restarting a computer mean?",e:"💻",a:"Turning it off and starting it again",o:["Deleting files", "Opening the Internet", "Printing"]},
+{q:"What is shutdown?",e:"💻",a:"Completely turning off the computer",o:["Restarting", "Sleep mode", "Hibernate"]},
+{q:"What is sleep mode?",e:"💻",a:"A low-power standby state",o:["Completely turning off", "Restarting", "Deleting files"]},
+{q:"What is hibernate mode?",e:"💻",a:"Saving the memory state to disk and then powering off",o:["Sleep mode", "Restarting", "Shutdown"]},
+{q:"Which shortcut opens Task Manager?",e:"💻",a:"Ctrl + Shift + Esc",o:["Ctrl + Alt + Del only", "Ctrl + C", "Alt + F4"]},
+{q:"Which shortcut closes an application?",e:"💻",a:"Alt + F4",o:["Ctrl + S", "Ctrl + P", "Ctrl + Z"]},
+{q:"Which key is commonly used to take a screenshot?",e:"💻",a:"PrtSc (Print Screen)",o:["Enter", "Space", "Delete"]},
+{q:"What does the Spacebar do?",e:"💻",a:"Inserts a blank space",o:["Starts a new line", "Deletes a file", "Prints"]},
+{q:"What is the Shift key used for?",e:"💻",a:"Typing capital letters or special characters",o:["Deleting files", "Printing", "Opening the Internet"]},
+{q:"What does Caps Lock do?",e:"💻",a:"Turns capital-letter typing on or off",o:["Types lowercase letters only", "Locks the number keys", "Saves files"]},
+{q:"What does Num Lock do?",e:"💻",a:"Enables or disables the numeric keypad",o:["Locks letters", "Locks the mouse", "Locks the screen"]}];
+/* Quiz questions and answer choices are displayed in English. */
+const questions = quiz.map((item, index) => {
+  const options = [...item.o, item.a];
+  // Shuffle answer choices consistently for each question
+  for (let i = options.length - 1; i > 0; i--) {
+    const j = (index * 17 + i * 13 + 7) % (i + 1);
+    [options[i], options[j]] = [options[j], options[i]];
+  }
+  return { q: item.q, o: options, a: options.indexOf(item.a), e: item.e };
+});
+const LEVELS=10,PER_LEVEL=10,STORAGE_KEY="computerQuizProgress_v1";
+let saved={completed:[],best:{},inProgress:null};try{saved={...saved,...JSON.parse(localStorage.getItem(STORAGE_KEY)||"{}")}}catch(e){}
+let level=0,questionIndex=0,score=0,answered=false;const $=id=>document.getElementById(id);
+function save(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(saved))}catch(e){}}
+function sound(kind){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const ctx=new C(),now=ctx.currentTime;let tones,type,volume,duration,spacing;if(kind==="correct"){tones=[523.25,659.25,783.99,1046.5];type="sine";volume=.13;duration=.23;spacing=.13}else if(kind==="wrong"){tones=[220,165];type="triangle";volume=.07;duration=.23;spacing=.08}else{tones=[587.33,880];type="sine";volume=.045;duration=.12;spacing=.045}tones.forEach((f,i)=>{const t=now+i*spacing,o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(volume,t+.018);g.gain.exponentialRampToValueAtTime(.0001,t+duration);o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+duration+.02)});setTimeout(()=>ctx.close(),1200)}catch(e){}}
+// Play a soft tap sound when the page is clicked or tapped
+ document.addEventListener("click",()=>sound("tap"),true);
+function isUnlocked(n){return n===0||saved.completed.includes(n-1)}
+function renderLevels(){
+  $("levelScreen").style.display="flex";$("gameScreen").style.display="none";
+  const menu=$("levelMenu");menu.innerHTML="";
+  for(let i=0;i<LEVELS;i++){
+    const done=saved.completed.includes(i),unlocked=isUnlocked(i);
+    const b=document.createElement("button");
+    b.className="level-btn"+(done?" done":"")+(i===level?" current":"")+(!unlocked?" locked":"");
+    b.textContent=done?"✓ "+(i+1):(!unlocked?"🔒 ":"")+(i+1);
+    b.disabled=!unlocked;
+    if(unlocked)b.onclick=()=>startLevel(i);
+    menu.appendChild(b);
+  }
+  const next=saved.completed.length>=LEVELS? "All 10 levels completed!":`Level ${Math.min(LEVELS,saved.completed.length+1)} is unlocked`;
+  $("unlockNote").textContent=next;
+}
+function startLevel(n){
+  if(!isUnlocked(n))return;
+  level=n;questionIndex=0;score=0;answered=false;
+  saved.inProgress={level:n,index:0,score:0};save();
+  $("levelScreen").style.display="none";$("gameScreen").style.display="flex";
+  $("result").style.display="none";$("question").style.display="flex";
+  $("answers").style.display="grid";$("next").style.display="block";
+  $("backBtn").style.display="inline-block";
+  document.querySelector("#gameScreen .media").style.display="flex";
+  document.querySelector("#gameScreen .bottom").style.display="flex";
+  renderQuestion();
+}
+function renderQuestion(){answered=false;const gi=level*10+questionIndex,item=questions[gi];$("levelLabel").textContent=String(level+1);$("counter").textContent=`Question ${questionIndex+1} / 10`;$("scoreTop").textContent=score;$("scoreBottom").textContent=score;$("totalProgress").textContent=`Total ${gi+1} / 100`;$("progressBar").style.width=(questionIndex/10*100)+"%";$("question").textContent=item.e+" "+item.q;$("answers").innerHTML="";item.o.forEach((v,i)=>{const b=document.createElement("button");b.className="answer";b.textContent=String.fromCharCode(65+i)+". "+v;b.onclick=()=>choose(i);$("answers").appendChild(b)});$("next").disabled=true;$("next").classList.remove("ready");$("next").textContent=questionIndex===9?"Complete Level":"Next Question"}
+function choose(choice){if(answered)return;answered=true;const correct=questions[level*10+questionIndex].a;[...$("answers").children].forEach((b,i)=>{b.disabled=true;if(i===correct)b.classList.add("correct");else if(i===choice)b.classList.add("wrong")});if(choice===correct){score++;sound("correct")}else sound("wrong");$("scoreTop").textContent=score;$("scoreBottom").textContent=score;$("next").disabled=false;$("next").classList.add("ready");saved.inProgress={level,index:questionIndex,score};save()}
+$("next").onclick=()=>{if(!answered)return;if(questionIndex<9){questionIndex++;saved.inProgress={level,index:questionIndex,score};save();renderQuestion()}else completeLevel()};
+function completeLevel(){
+  const required=level+1;
+  const passed=score>=required;
+  saved.best[level]=Math.max(saved.best[level]||0,score);
+  if(passed&&!saved.completed.includes(level))saved.completed.push(level);
+  saved.inProgress=null;save();
+  $("progressBar").style.width="100%";
+  $("question").style.display="none";$("answers").style.display="none";
+  document.querySelector("#gameScreen .media").style.display="none";
+  document.querySelector("#gameScreen .bottom").style.display="none";
+  $("next").style.display="none";$("backBtn").style.display="none";
+  $("result").style.display="flex";
+  $("finalScore").textContent=`Your Score: ${score} / 10`;
+  $("resultTitle").textContent=passed?"Level Completed!":"Challenge Not Completed";
+  if(passed){
+    $("resultMessage").textContent=level===LEVELS-1
+      ?"Congratulations! You have completed all 10 levels."
+      :`You answered ${required} or more questions correctly. Level ${level+2} is now unlocked.`;
+    $("retryLevel").style.display="none";
+  }else{
+    $("resultMessage").textContent=`You need at least ${required} correct answers to unlock this level. Please try again!`;
+    $("retryLevel").style.display="inline-block";
+  }
+}
+$("backBtn").onclick=()=>{saved.inProgress=null;save();renderLevels()};
+$("retryLevel").onclick=()=>startLevel(level);
+$("toLevels").onclick=renderLevels;
+renderLevels();
+</script></body></html>

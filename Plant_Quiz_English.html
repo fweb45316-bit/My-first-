@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Plant Quiz</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden}
+body{
+  font-family:"Noto Sans Bengali","Noto Sans Assamese","Arial",sans-serif;
+  color:#172033;
+  background:radial-gradient(circle at 15% 10%,#52677c 0,#182b42 48%,#0d1728 100%);
+  display:flex;align-items:center;justify-content:center;
+  padding:clamp(6px,1.5vw,18px);
+}
+.app{
+  width:min(100%,1050px);height:100%;max-height:950px;
+  display:flex;flex-direction:column;gap:clamp(7px,1.2vh,13px);
+}
+.hero{
+  flex:0 0 clamp(112px,25vh,260px);min-height:0;
+  border-radius:clamp(18px,3vw,34px);
+  background:linear-gradient(110deg,#ff9d21,#ffd16a 55%,#ff9d21);
+  box-shadow:0 7px 24px #ffb33d55,inset 0 0 0 2px #ffffff55;
+  display:flex;align-items:center;justify-content:center;
+  padding:14px;text-align:center;position:relative;overflow:hidden;
+}
+.hero:before,.hero:after{content:"";position:absolute;border:2px solid #fff7;border-radius:50%;width:150px;height:150px}
+.hero:before{left:-65px;top:-80px}.hero:after{right:-70px;bottom:-100px}
+.hero h1{
+  font-size:clamp(27px,5vw,55px);font-weight:900;line-height:1.35;
+  color:#182033;text-shadow:0 2px 0 #fff8,0 4px 10px #6c3b1740;
+  position:relative;z-index:1;
+}
+.quiz{
+  flex:1;min-height:0;background:#fff;border-radius:clamp(20px,3vw,34px);
+  padding:clamp(13px,2.4vw,25px);display:flex;flex-direction:column;
+  gap:clamp(8px,1.35vh,14px);box-shadow:0 8px 30px #0003;overflow:hidden;
+}
+.topline{display:flex;align-items:center;justify-content:space-between;font-size:clamp(14px,2.1vw,22px);font-weight:800}
+.progress{height:clamp(10px,1.7vh,17px);background:#dedfe3;border-radius:99px;overflow:hidden;flex-shrink:0}
+.progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff9b20,#ffca55);border-radius:99px;transition:width .3s}
+.question{
+  font-size:clamp(19px,3.2vw,34px);font-weight:900;line-height:1.35;
+  min-height:2.3em;display:flex;align-items:center;
+}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:clamp(7px,1.3vw,14px);flex-shrink:0}
+.answer{
+  min-height:clamp(48px,8.5vh,84px);border:3px solid #dce1eb;border-radius:clamp(13px,2vw,22px);
+  background:#f2f5fb;color:#1d293b;text-align:left;padding:8px clamp(10px,2vw,22px);
+  font-size:clamp(14px,2.3vw,23px);font-weight:750;cursor:pointer;
+  transition:transform .15s,border-color .15s,background .15s;
+}
+.answer:active{transform:scale(.98)}
+.answer:disabled{cursor:default}
+.answer.correct{background:#d9f7e5;border-color:#20a65a;color:#126b37}
+.answer.wrong{background:#ffe0e0;border-color:#e24b4b;color:#a51e1e}
+.media{
+  flex:1;min-height:70px;border-radius:clamp(14px,2vw,24px);overflow:hidden;
+  background:linear-gradient(135deg,#302e68,#48256b);position:relative;
+  display:flex;align-items:center;justify-content:center;
+}
+.media img{width:100%;height:100%;object-fit:contain;display:block}
+.media:after{content:"";position:absolute;inset:0;pointer-events:none;border:1px solid #ffffff22;border-radius:inherit}
+.bottom{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-shrink:0}
+.score{font-size:clamp(15px,2.4vw,23px);font-weight:850}
+.next{
+  min-height:clamp(48px,7.5vh,72px);border:0;border-radius:18px;
+  background:#a9a9a9;color:#fff;font-size:clamp(17px,2.8vw,26px);font-weight:900;
+  width:100%;cursor:not-allowed;flex-shrink:0;
+}
+.next.ready{background:linear-gradient(100deg,#ff9b20,#f6b83c);cursor:pointer;box-shadow:0 5px 14px #ffae3645}
+.result{display:none;text-align:center;flex:1;align-items:center;justify-content:center;flex-direction:column;gap:14px}
+.result h2{font-size:clamp(25px,5vw,46px)}
+.result p{font-size:clamp(19px,3vw,28px);font-weight:800}
+.restart{border:0;border-radius:14px;padding:13px 30px;background:#ff9f26;color:#172033;font-size:20px;font-weight:900}
+@media (max-width:600px){
+  body{padding:6px}
+  .app{gap:7px}
+  .hero{flex-basis:clamp(105px,22vh,205px);border-radius:24px}
+  .quiz{padding:12px;gap:8px;border-radius:24px}
+  .question{min-height:2.25em}
+  .answer{min-height:clamp(46px,7.5vh,66px);border-width:2px}
+  .media{min-height:65px}
+  .next{min-height:48px}
+}
+@media (max-height:650px){
+  .hero{flex-basis:19vh}
+  .quiz{gap:6px;padding:10px}
+  .answer{min-height:42px}
+  .question{font-size:clamp(17px,2.7vw,25px);min-height:1.8em}
+  .media{min-height:55px}
+  .next{min-height:42px}
+}
+
+.hero{justify-content:flex-start;text-align:left;gap:clamp(14px,3vw,34px)}
+.hero h1{text-align:left}
+.portrait-wrap{height:100%;max-height:220px;aspect-ratio:1;flex:0 0 auto;position:relative;display:grid;place-items:center}
+.portrait-wrap:before{content:"";position:absolute;inset:-7px;border-radius:30px;border:4px solid #fff;box-shadow:0 0 10px #fff,0 0 20px #ff8a00;animation:photoRing 2.5s linear infinite}
+.portrait-wrap:after{content:"";position:absolute;inset:-12px;border-radius:35px;border:2px dashed #fff9;animation:photoSpin 9s linear infinite}
+.portrait{width:100%;height:100%;max-height:none;aspect-ratio:1;border:0;position:relative;z-index:1;object-fit:cover;border-radius:20px}
+@keyframes photoRing{0%,100%{box-shadow:0 0 8px #fff,0 0 15px #ff8a00}50%{box-shadow:0 0 18px #fff,0 0 32px #ff5a00}}
+@keyframes photoSpin{to{transform:rotate(360deg)}}
+.level-menu{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;overflow:auto;min-height:0;padding:3px}
+.level-btn{border:2px solid #d8deea;border-radius:14px;background:#f3f5fa;padding:10px 4px;font-weight:900;font-size:clamp(13px,2vw,19px);color:#273449}
+.level-btn.done{background:#d9f7e5;border-color:#1eaa58;color:#087b38}
+.level-btn:disabled{opacity:.48;cursor:not-allowed;filter:grayscale(.5)}
+.level-btn.locked{background:#e8ebf1;color:#7b8494;border-color:#d4d9e2}
+.unlock-note{font-size:clamp(12px,1.8vw,16px);font-weight:800;color:#a15b08;text-align:center}
+.level-btn.current{border-color:#ff9f26;box-shadow:0 0 0 3px #ffbd6540}
+.game-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-shrink:0;font-weight:900;font-size:clamp(13px,2vw,21px)}
+.level-tag{color:#07833d;background:#dcf8e7;border-radius:9px;padding:4px 9px;white-space:nowrap}
+.back-btn{border:0;background:#e9edf5;color:#273449;border-radius:10px;padding:7px 12px;font-weight:800}
+#levelScreen{display:flex;flex-direction:column;gap:12px;min-height:0;flex:1}
+#gameScreen{display:none;flex-direction:column;gap:clamp(8px,1.2vh,13px);min-height:0;flex:1}
+.level-heading{text-align:center;font-size:clamp(18px,3vw,28px);font-weight:900}
+.level-note{text-align:center;color:#64748b;font-size:clamp(12px,1.8vw,16px)}
+.quiz{gap:clamp(8px,1.2vh,13px)}
+@media(max-width:600px){.hero{gap:12px}.portrait-wrap{max-width:42%;height:100%}.level-menu{gap:7px}.level-btn{padding:9px 2px}}
+@media(max-height:650px){.hero{flex-basis:19vh}.level-menu{gap:6px}.level-btn{padding:6px 2px}}
+
+.media{flex:1;min-height:58px;border-radius:18px;overflow:hidden;position:relative;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#252d68,#54266d);isolation:isolate}
+.media:before,.media:after{content:"";position:absolute;border:2px solid #ffffff55;border-radius:50%;z-index:-1;width:clamp(90px,20vw,180px);height:clamp(90px,20vw,180px);animation:orbitGlow 4s ease-in-out infinite}
+.media:before{left:7%;top:5%}.media:after{right:8%;bottom:-40%}
+.media-content{text-align:center;color:#fff;z-index:1;padding:8px}
+.media-title{font-size:clamp(17px,2.8vw,28px);font-weight:900;animation:softPulse 2s ease-in-out infinite}
+.media-subtitle{font-size:clamp(11px,1.5vw,15px);opacity:.85;margin-top:4px}
+.spark{position:absolute;color:#fff;opacity:.8;font-size:22px;animation:twinkle 2.4s ease-in-out infinite}
+.spark.s1{left:22%;top:18%}.spark.s2{right:20%;top:18%;animation-delay:.7s}.spark.s3{right:10%;bottom:20%;animation-delay:1.2s}
+.equalizer{position:absolute;left:10%;right:10%;bottom:9%;height:20px;display:flex;align-items:center;justify-content:center;gap:5px}
+.equalizer i{display:block;width:5px;height:var(--h,12px);border-radius:20px;background:#f3c66b;animation:bars .8s ease-in-out infinite alternate;animation-delay:var(--d,0s)}
+.equalizer i:nth-child(3n){--h:18px;--d:.2s}.equalizer i:nth-child(3n+1){--h:10px;--d:.4s}.equalizer i:nth-child(3n+2){--h:23px;--d:.1s}
+@keyframes bars{from{transform:scaleY(.35);opacity:.65}to{transform:scaleY(1.15);opacity:1}}
+@keyframes softPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
+@keyframes twinkle{0%,100%{transform:scale(.7);opacity:.35}50%{transform:scale(1.2);opacity:1}}
+@keyframes orbitGlow{0%,100%{transform:scale(.94);opacity:.4}50%{transform:scale(1.06);opacity:.9}}
+</style>
+</head>
+<body>
+<main class="app">
+<header class="hero"><div class="portrait-wrap"><img class="portrait" src="https://i.supaimg.com/ad054955-8497-4a46-a57a-d32ab8732ea1/83295090-2287-4d0f-a950-0f473312dc0b.png" alt="Plants"></div><h1>Plant<br>Quiz</h1></header>
+<section class="quiz">
+<div id="levelScreen"><div class="level-heading">10 Quiz Levels</div><div class="level-note">Each level has 10 questions. To unlock the next level, you need 1, 2, 3... correct answers, depending on the level.</div><div class="unlock-note" id="unlockNote">Level 1 is unlocked</div><div class="level-menu" id="levelMenu"></div>
+<div class="media"><div class="media-content"><div class="media-title">🌱 The Green Life of Earth 🌱</div><div class="media-subtitle">Discover the Wonders of the Plant Kingdom</div></div><span class="spark s1">✦</span><span class="spark s2">✧</span><span class="spark s3">✦</span><div class="equalizer"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div>
+<div id="gameScreen">
+<div class="game-head"><button class="back-btn" id="backBtn">← Levels</button><span class="level-tag" id="levelLabel">1</span><span id="counter">Question 1 / 10</span></div>
+<div class="topline"><span>Score: <b id="scoreTop">0</b></span><span id="totalProgress">Total 0 / 100</span></div><div class="progress"><span id="progressBar"></span></div>
+<h2 class="question" id="question"></h2><div class="answers" id="answers"></div>
+<div class="media"><span class="spark s1">✦</span><span class="spark s2">✧</span><span class="spark s3">✦</span><div class="media-content"><div class="media-title">🌱 The Green Life of Earth 🌱</div><div class="media-subtitle">Discover the Wonders of the Plant Kingdom</div></div><div class="equalizer"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+<div class="bottom"><div class="score">Total Score: <span id="scoreBottom">0</span></div></div><button class="next" id="next" disabled>Next Question</button>
+<div class="result" id="result"><h2 id="resultTitle">Level Complete!</h2><p id="finalScore"></p><p id="resultMessage"></p><button class="restart" id="retryLevel">Try Again</button><button class="restart" id="toLevels">Select Level</button></div>
+</div></section></main>
+<script>
+const quiz = [
+{q:"What is the process by which plants make their food called?",e:"☀️",a:"Photosynthesis",o:["Respiration", "Pollination", "Transpiration"]},
+{q:"Which gas do plants absorb during photosynthesis?",e:"🌬️",a:"Carbon dioxide",o:["Oxygen", "Nitrogen", "Hydrogen"]},
+{q:"Which gas do plants release during photosynthesis?",e:"💨",a:"Oxygen",o:["Carbon dioxide", "Nitrogen", "Methane"]},
+{q:"What gives leaves their green colour?",e:"🍃",a:"Chlorophyll",o:["Carotene", "Xanthophyll", "Anthocyanin"]},
+{q:"What is the main function of plant roots?",e:"🌱",a:"Absorbing water and minerals",o:["Making food", "Producing flowers", "Producing fruits"]},
+{q:"What is a main function of the stem of a plant?",e:"🪵",a:"Transporting water and food throughout the plant",o:["Photosynthesis", "Pollination", "Respiration"]},
+{q:"What is the main function of flowers?",e:"🌸",a:"Reproduction",o:["Making food", "Absorbing water", "Releasing oxygen"]},
+{q:"What is usually found inside a fruit?",e:"🍎",a:"Seeds",o:["Roots", "Leaves", "Stems"]},
+{q:"What is the process of a seed growing into a new plant called?",e:"🌱",a:"Germination",o:["Pollination", "Photosynthesis", "Respiration"]},
+{q:"What is pollination?",e:"🐝",a:"Transfer of pollen from anther to stigma",o:["Making food", "Absorbing water", "Releasing oxygen"]},
+{q:"What is transpiration?",e:"💧",a:"Loss of water vapour from leaves",o:["Photosynthesis", "Respiration", "Pollination"]},
+{q:"Which gas do plants take in during aerobic respiration?",e:"🌬️",a:"Oxygen",o:["Carbon dioxide", "Nitrogen", "Hydrogen"]},
+{q:"Which is the national flower of India?",e:"🪷",a:"Lotus",o:["Rose", "Sunflower", "Hibiscus"]},
+{q:"Which tree produces natural rubber?",e:"🌳",a:"Rubber tree",o:["Mango tree", "Kadam tree", "Banyan tree"]},
+{q:"Which herb is regarded as sacred in Indian tradition?",e:"🌳",a:"Tulsi (holy basil)",o:["Neem", "Mango", "Kadam"]},
+{q:"What is the neem tree famous for?",e:"🌿",a:"Medicinal properties",o:["Fruit", "Timber", "Flowers"]},
+{q:"What fruit grows on a mango tree?",e:"🥭",a:"Mango",o:["Banana", "Apple", "Orange"]},
+{q:"What type of plant is a banana plant?",e:"🍌",a:"Herbaceous plant",o:["Tree", "Shrub", "Climber"]},
+{q:"Why do young sunflowers turn towards the sun?",e:"🌻",a:"Because of heliotropism",o:["Because of water", "Because of air", "Because of soil"]},
+{q:"What does a rose symbolise?",e:"🌹",a:"Love and beauty",o:["Fear", "Sadness", "Anger"]},
+{q:"Where do lotus flowers bloom?",e:"🪷",a:"In water",o:["In deserts", "On mountains", "In forests"]},
+{q:"Which colours can hibiscus flowers be?",e:"🌺",a:"Red, yellow and pink",o:["Only white", "Only blue", "Only black"]},
+{q:"What is aloe vera commonly used for?",e:"🌵",a:"Skin and hair care",o:["Food", "Timber", "Flowers"]},
+{q:"What is a tomato, botanically speaking?",e:"🍅",a:"A fruit",o:["A vegetable", "A root", "A leaf"]},
+{q:"How can the age of a tree be estimated?",e:"🪵",a:"By counting its growth rings",o:["By counting its leaves", "By counting its flowers", "By counting its fruits"]},
+{q:"Which trees are among the tallest in the world?",e:"🌲",a:"Redwoods or sequoias",o:["Mango trees", "Banyan trees", "Neem trees"]},
+{q:"What is the banyan tree known for?",e:"🌳",a:"Many aerial roots and abundant shade",o:["Fruit", "Flowers", "Timber"]},
+{q:"Why is the peepal tree considered sacred?",e:"🌳",a:"Its significance in Buddhism and Hinduism",o:["Its fruit", "Its timber", "Its flowers"]},
+{q:"When does the kadam tree usually flower?",e:"🌼",a:"During the rainy season",o:["In winter", "In summer", "In spring"]},
+{q:"Where can plants store food?",e:"🍎",a:"In fruits, tubers and roots",o:["Only in leaves", "In flowers", "In the air"]},
+{q:"Which of these plants is carnivorous?",e:"🪴",a:"Venus flytrap",o:["Rose", "Lotus", "Sunflower"]},
+{q:"Where do cacti commonly grow?",e:"🌵",a:"In deserts",o:["In water", "On mountains", "In forests"]},
+{q:"Why have cactus leaves evolved into spines?",e:"🌵",a:"To conserve water",o:["For beauty", "Only for protection", "None of these"]},
+{q:"What kind of crop is rice?",e:"🌾",a:"Cereal crop",o:["Fruit", "Flower", "Timber"]},
+{q:"What is wheat used for?",e:"🌾",a:"Making flour and bread",o:["Timber", "Medicine", "Flowers"]},
+{q:"What is made from the leaves of the tea plant?",e:"🍵",a:"Tea",o:["Coffee", "Juice", "Oil"]},
+{q:"Which part of the coffee plant is used to make coffee?",e:"☕",a:"Seeds",o:["Leaves", "Flowers", "Stem"]},
+{q:"What is obtained from cotton plants?",e:"🧵",a:"Thread and cloth",o:["Oil", "Food", "Timber"]},
+{q:"What is obtained from mustard seeds?",e:"🫒",a:"Oil",o:["Thread", "Timber", "Fruit"]},
+{q:"What useful products come from the coconut tree?",e:"🥥",a:"Coconut water, oil and wood",o:["Only fruit", "Only leaves", "Only roots"]},
+{q:"What useful products come from banana plants?",e:"🍌",a:"Fruit and leaves",o:["Timber", "Thread", "Oil"]},
+{q:"What is mango wood used for?",e:"🪵",a:"Furniture",o:["Food", "Medicine", "Flowers"]},
+{q:"What are neem leaves traditionally used for?",e:"🌿",a:"Medicinal and pest-control purposes",o:["Food", "Timber", "Flowers"]},
+{q:"Why is tulsi valued in Indian tradition?",e:"🌿",a:"For religious and traditional medicinal significance",o:["For fruit", "For timber", "Only for flowers"]},
+{q:"What is the Ashvattha tree?",e:"🌳",a:"Peepal tree",o:["Banyan tree", "Neem tree", "Mango tree"]},
+{q:"What is the ashoka tree known for?",e:"🌳",a:"Historical and religious significance",o:["Fruit", "Timber", "Medicine"]},
+{q:"What are sal trees used for?",e:"🪵",a:"Timber and incense",o:["Fruit", "Flowers", "Medicine"]},
+{q:"What is teak valued for?",e:"🪵",a:"Strong timber",o:["Fruit", "Flowers", "Medicine"]},
+{q:"What type of plant is bamboo?",e:"🎋",a:"Grass",o:["Tree", "Shrub", "Climber"]},
+{q:"How quickly can some bamboo species grow?",e:"🎋",a:"Several feet in a day",o:["One inch in a year", "One inch in a month", "They do not grow"]},
+{q:"Which are examples of climbing plants?",e:"🌿",a:"Grapevine and bottle gourd",o:["Mango", "Neem", "Banyan"]},
+{q:"Which are examples of shrubs?",e:"🌿",a:"Rose and hibiscus",o:["Mango", "Banyan", "Teak"]},
+{q:"Which are examples of trees?",e:"🌳",a:"Mango, banyan and neem",o:["Rose", "Bottle gourd", "Rice"]},
+{q:"Which are examples of aquatic plants?",e:"🪷",a:"Lotus and water lily",o:["Rose", "Sunflower", "Neem"]},
+{q:"Which is an example of a desert plant?",e:"🌵",a:"Cactus",o:["Lotus", "Rice", "Bamboo"]},
+{q:"Which are examples of plants found in mountain regions?",e:"🌲",a:"Pine and deodar",o:["Rice", "Banana", "Bottle gourd"]},
+{q:"Where does respiration occur in a plant?",e:"🌬️",a:"In all living cells",o:["Only in leaves", "Only in roots", "Only in flowers"]},
+{q:"Which tissue is responsible for plant growth?",e:"📈",a:"Meristematic tissue",o:["Only leaves", "Only flowers", "Only fruits"]},
+{q:"Which are examples of plant hormones?",e:"🧪",a:"Auxin and gibberellin",o:["Insulin", "Thyroxine", "Adrenaline"]},
+{q:"How is plant pollen transferred?",e:"🐝",a:"By insects, wind and water",o:["Only by humans", "Only by animals", "None of these"]},
+{q:"How are plant seeds dispersed?",e:"🌬️",a:"By wind, water and animals",o:["Only by humans", "Only by soil", "None of these"]},
+{q:"What are the main functions of leaves?",e:"🍃",a:"Photosynthesis and transpiration",o:["Only respiration", "Only pollination", "None of these"]},
+{q:"What do roots do?",e:"🌱",a:"Absorb water and minerals",o:["Make food", "Carry out pollination", "None of these"]},
+{q:"What are the functions of the stem?",e:"🪵",a:"Transport and support",o:["Photosynthesis", "Pollination", "None of these"]},
+{q:"What is the function of flowers?",e:"🌸",a:"Reproduction",o:["Making food", "Absorbing water", "None of these"]},
+{q:"What are the functions of fruits?",e:"🍎",a:"Protecting and dispersing seeds",o:["Photosynthesis", "Respiration", "None of these"]},
+{q:"What is the function of a seed?",e:"🌱",a:"Producing a new plant",o:["Making food", "Absorbing water", "None of these"]},
+{q:"What is the function of chlorophyll in plants?",e:"🍃",a:"Absorbing sunlight",o:["Absorbing water", "Pollination", "None of these"]},
+{q:"What are stomata in plants?",e:"🔬",a:"Small pores in leaves",o:["Roots", "Flowers", "Fruits"]},
+{q:"What does xylem transport in plants?",e:"💧",a:"Water",o:["Food", "Pollen", "None of these"]},
+{q:"What does phloem transport in plants?",e:"🍎",a:"Food",o:["Water", "Pollen", "None of these"]},
+{q:"What is cambium in plants?",e:"🪵",a:"A growth tissue",o:["A leaf", "A flower", "A fruit"]},
+{q:"What is the epidermis of a plant?",e:"🛡️",a:"The outer layer",o:["The inner layer", "The middle layer", "None of these"]},
+{q:"What is the mesophyll in plants?",e:"🍃",a:"The tissue inside a leaf",o:["Root", "Stem", "Flower"]},
+{q:"What is the main function of palisade tissue?",e:"☀️",a:"Photosynthesis",o:["Absorbing water", "Pollination", "None of these"]},
+{q:"What is the main function of spongy mesophyll tissue?",e:"💨",a:"Gas exchange",o:["Absorbing water", "Pollination", "None of these"]},
+{q:"Which structures protect a plant?",e:"🛡️",a:"Epidermis and bark",o:["Xylem", "Phloem", "Meristem"]},
+{q:"Which are the transport tissues in plants?",e:"🚚",a:"Xylem and phloem",o:["Epidermis", "Meristem", "None of these"]},
+{q:"Which tissue is responsible for growth in plants?",e:"📈",a:"Meristem",o:["Xylem", "Phloem", "Epidermis"]},
+{q:"Which plant parts contain the reproductive structures?",e:"🌸",a:"Parts of flowers",o:["Roots", "Stems", "Leaves"]},
+{q:"Where is food commonly stored in plants?",e:"🥔",a:"Tubers, roots and fruits",o:["Only in leaves", "Only in flowers", "Only in air"]},
+{q:"Which plants are especially adapted to store water?",e:"🌵",a:"Cacti and succulent plants",o:["Only plants with leaves", "Only plants with flowers", "None of these"]},
+{q:"Where is food mainly made in plants?",e:"🍃",a:"Leaves",o:["Roots", "Stems", "Flowers"]},
+{q:"Where does respiration occur in plants?",e:"🌬️",a:"In all living cells",o:["Only in leaves", "Only in roots", "Only in flowers"]},
+{q:"Through which structures does most plant transpiration occur?",e:"💧",a:"Stomata in leaves",o:["Roots", "Stems", "Flowers"]},
+{q:"Where does pollination occur in flowering plants?",e:"🐝",a:"Flowers",o:["Leaves", "Roots", "Stems"]},
+{q:"Where does fertilisation occur in flowering plants?",e:"🌸",a:"In the ovule within the pistil",o:["Leaves", "Roots", "Stems"]},
+{q:"Where does germination begin?",e:"🌱",a:"In a seed",o:["In a leaf", "In a flower", "In a stem"]},
+{q:"Where does most growth occur in plants?",e:"📈",a:"In meristems",o:["Only in leaves", "Only in flowers", "None of these"]},
+{q:"Which structures are used to estimate the age of a tree?",e:"🪵",a:"Growth rings in the trunk",o:["Leaves", "Flowers", "Fruits"]},
+{q:"What gives plants their colours?",e:"🌈",a:"Pigments such as chlorophyll and carotene",o:["Only water", "Only soil", "None of these"]},
+{q:"Which plant parts commonly produce characteristic fragrances?",e:"👃",a:"Flowers and leaves",o:["Only roots", "Only stems", "None of these"]},
+{q:"Which parts of plants commonly have distinctive flavours?",e:"👅",a:"Fruits and leaves",o:["Only roots", "Only stems", "None of these"]},
+{q:"Which plant parts can respond to touch?",e:"✋",a:"Leaves and stems",o:["Only flowers", "Only fruits", "None of these"]},
+{q:"How can plants make a rustling sound?",e:"👂",a:"Leaves moving in the wind",o:["Only through roots", "Only through flowers", "None of these"]},
+{q:"How do plants detect light?",e:"👀",a:"By sensing light",o:["Only through roots", "Only through flowers", "They cannot detect light"]},
+{q:"Can plants show memory-like responses to previous stimuli?",e:"🧠",a:"Some plants can show memory-like responses",o:["No plants can show such responses", "Only flowers can show such responses", "Only trees can show such responses"]},
+{q:"How do plants communicate?",e:"💬",a:"Through chemical signals",o:["By speaking", "By singing", "They cannot communicate"]},
+{q:"How do plants defend themselves?",e:"🛡️",a:"With thorns, natural toxins and scents",o:["By running", "By flying", "None of these"]},
+{q:"How do flowers attract pollinators?",e:"🌸",a:"Through colour, fragrance and nectar",o:["Through fear", "Through anger", "None of these"]}
+];
+/* The correct answer and three alternatives are shuffled for each question. */
+const questions = quiz.map((item, index) => {
+  const options = [...item.o, item.a];
+  for (let i = options.length - 1; i > 0; i--) {
+    const j = (index * 17 + i * 13 + 7) % (i + 1);
+    [options[i], options[j]] = [options[j], options[i]];
+  }
+  return { q: item.q, o: options, a: options.indexOf(item.a) };
+});
+const LEVELS=10,PER_LEVEL=10,STORAGE_KEY="udbhidQuizProgress_v1";
+let saved={completed:[],best:{},inProgress:null};try{saved={...saved,...JSON.parse(localStorage.getItem(STORAGE_KEY)||"{}")}}catch(e){}
+let level=0,questionIndex=0,score=0,answered=false;const $=id=>document.getElementById(id);
+function save(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(saved))}catch(e){}}
+function sound(kind){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const ctx=new C(),now=ctx.currentTime;let tones,type,volume,duration,spacing;if(kind==="correct"){tones=[523.25,659.25,783.99,1046.5];type="sine";volume=.13;duration=.23;spacing=.13}else if(kind==="wrong"){tones=[220,165];type="triangle";volume=.07;duration=.23;spacing=.08}else{tones=[587.33,880];type="sine";volume=.045;duration=.12;spacing=.045}tones.forEach((f,i)=>{const t=now+i*spacing,o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(volume,t+.018);g.gain.exponentialRampToValueAtTime(.0001,t+duration);o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+duration+.02)});setTimeout(()=>ctx.close(),1200)}catch(e){}}
+ document.addEventListener("click",()=>sound("tap"),true);
+function isUnlocked(n){return n===0||saved.completed.includes(n-1)}
+function renderLevels(){
+  $("levelScreen").style.display="flex";$("gameScreen").style.display="none";
+  const menu=$("levelMenu");menu.innerHTML="";
+  for(let i=0;i<LEVELS;i++){
+    const done=saved.completed.includes(i),unlocked=isUnlocked(i);
+    const b=document.createElement("button");
+    b.className="level-btn"+(done?" done":"")+(i===level?" current":"")+(!unlocked?" locked":"");
+    b.textContent=done?"✓ "+(i+1):(!unlocked?"🔒 ":"")+(i+1);
+    b.disabled=!unlocked;
+    if(unlocked)b.onclick=()=>startLevel(i);
+    menu.appendChild(b);
+  }
+  const next=saved.completed.length>=LEVELS? "All 10 levels are complete!":`Level ${Math.min(LEVELS,saved.completed.length+1)} is unlocked`;
+  $("unlockNote").textContent=next;
+}
+function startLevel(n){
+  if(!isUnlocked(n))return;
+  level=n;questionIndex=0;score=0;answered=false;
+  saved.inProgress={level:n,index:0,score:0};save();
+  $("levelScreen").style.display="none";$("gameScreen").style.display="flex";
+  $("result").style.display="none";$("question").style.display="flex";
+  $("answers").style.display="grid";$("next").style.display="block";
+  $("backBtn").style.display="inline-block";
+  document.querySelector("#gameScreen .media").style.display="flex";
+  document.querySelector("#gameScreen .bottom").style.display="flex";
+  renderQuestion();
+}
+function renderQuestion(){answered=false;const gi=level*10+questionIndex,item=questions[gi];$("levelLabel").textContent=String(level+1);$("counter").textContent=`Question ${questionIndex+1} / 10`;$("scoreTop").textContent=score;$("scoreBottom").textContent=score;$("totalProgress").textContent=`Total ${gi+1} / 100`;$("progressBar").style.width=(questionIndex/10*100)+"%";$("question").textContent=item.q;$("answers").innerHTML="";item.o.forEach((v,i)=>{const b=document.createElement("button");b.className="answer";b.textContent=String.fromCharCode(65+i)+". "+v;b.onclick=()=>choose(i);$("answers").appendChild(b)});$("next").disabled=true;$("next").classList.remove("ready");$("next").textContent=questionIndex===9?"Complete Level":"Next Question"}
+function choose(choice){if(answered)return;answered=true;const correct=questions[level*10+questionIndex].a;[...$("answers").children].forEach((b,i)=>{b.disabled=true;if(i===correct)b.classList.add("correct");else if(i===choice)b.classList.add("wrong")});if(choice===correct){score++;sound("correct")}else sound("wrong");$("scoreTop").textContent=score;$("scoreBottom").textContent=score;$("next").disabled=false;$("next").classList.add("ready");saved.inProgress={level,index:questionIndex,score};save()}
+$("next").onclick=()=>{if(!answered)return;if(questionIndex<9){questionIndex++;saved.inProgress={level,index:questionIndex,score};save();renderQuestion()}else completeLevel()};
+function completeLevel(){
+  const required=level+1;
+  const passed=score>=required;
+  saved.best[level]=Math.max(saved.best[level]||0,score);
+  if(passed&&!saved.completed.includes(level))saved.completed.push(level);
+  saved.inProgress=null;save();
+  $("progressBar").style.width="100%";
+  $("question").style.display="none";$("answers").style.display="none";
+  document.querySelector("#gameScreen .media").style.display="none";
+  document.querySelector("#gameScreen .bottom").style.display="none";
+  $("next").style.display="none";$("backBtn").style.display="none";
+  $("result").style.display="flex";
+  $("finalScore").textContent=`Your Score: ${score} / 10`;
+  $("resultTitle").textContent=passed?"Level Complete!":"Challenge not completed";
+  if(passed){
+    $("resultMessage").textContent=level===LEVELS-1
+      ?"Congratulations! You have conquered all 10 levels."
+      :`You gave ${required} or more correct answers. Level ${level+2} is now unlocked.`;
+    $("retryLevel").style.display="none";
+  }else{
+    $("resultMessage").textContent=`You need at least ${required} correct answers to pass this level. Try Again!`;
+    $("retryLevel").style.display="inline-block";
+  }
+}
+$("backBtn").onclick=()=>{saved.inProgress=null;save();renderLevels()};
+$("retryLevel").onclick=()=>startLevel(level);
+$("toLevels").onclick=renderLevels;
+renderLevels();
+</script></body></html>
