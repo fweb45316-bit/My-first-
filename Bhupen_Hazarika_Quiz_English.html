@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Bhupen Hazarika Quiz</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden}
+body{
+  font-family:"Noto Sans Bengali","Noto Sans Assamese","Arial",sans-serif;
+  color:#172033;
+  background:radial-gradient(circle at 15% 10%,#52677c 0,#182b42 48%,#0d1728 100%);
+  display:flex;align-items:center;justify-content:center;
+  padding:clamp(6px,1.5vw,18px);
+}
+.app{
+  width:min(100%,1050px);height:100%;max-height:950px;
+  display:flex;flex-direction:column;gap:clamp(7px,1.2vh,13px);
+}
+.hero{
+  flex:0 0 clamp(112px,25vh,260px);min-height:0;
+  border-radius:clamp(18px,3vw,34px);
+  background:linear-gradient(110deg,#ff9d21,#ffd16a 55%,#ff9d21);
+  box-shadow:0 7px 24px #ffb33d55,inset 0 0 0 2px #ffffff55;
+  display:flex;align-items:center;justify-content:center;
+  padding:14px;text-align:center;position:relative;overflow:hidden;
+}
+.hero:before,.hero:after{content:"";position:absolute;border:2px solid #fff7;border-radius:50%;width:150px;height:150px}
+.hero:before{left:-65px;top:-80px}.hero:after{right:-70px;bottom:-100px}
+.hero h1{
+  font-size:clamp(27px,5vw,55px);font-weight:900;line-height:1.35;
+  color:#182033;text-shadow:0 2px 0 #fff8,0 4px 10px #6c3b1740;
+  position:relative;z-index:1;
+}
+.quiz{
+  flex:1;min-height:0;background:#fff;border-radius:clamp(20px,3vw,34px);
+  padding:clamp(13px,2.4vw,25px);display:flex;flex-direction:column;
+  gap:clamp(8px,1.35vh,14px);box-shadow:0 8px 30px #0003;overflow:hidden;
+}
+.topline{display:flex;align-items:center;justify-content:space-between;font-size:clamp(14px,2.1vw,22px);font-weight:800}
+.progress{height:clamp(10px,1.7vh,17px);background:#dedfe3;border-radius:99px;overflow:hidden;flex-shrink:0}
+.progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff9b20,#ffca55);border-radius:99px;transition:width .3s}
+.question{
+  font-size:clamp(19px,3.2vw,34px);font-weight:900;line-height:1.35;
+  min-height:2.3em;display:flex;align-items:center;
+}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:clamp(7px,1.3vw,14px);flex-shrink:0}
+.answer{
+  min-height:clamp(48px,8.5vh,84px);border:3px solid #dce1eb;border-radius:clamp(13px,2vw,22px);
+  background:#f2f5fb;color:#1d293b;text-align:left;padding:8px clamp(10px,2vw,22px);
+  font-size:clamp(14px,2.3vw,23px);font-weight:750;cursor:pointer;
+  transition:transform .15s,border-color .15s,background .15s;
+}
+.answer:active{transform:scale(.98)}
+.answer:disabled{cursor:default}
+.answer.correct{background:#d9f7e5;border-color:#20a65a;color:#126b37}
+.answer.wrong{background:#ffe0e0;border-color:#e24b4b;color:#a51e1e}
+.media{
+  flex:1;min-height:70px;border-radius:clamp(14px,2vw,24px);overflow:hidden;
+  background:linear-gradient(135deg,#302e68,#48256b);position:relative;
+  display:flex;align-items:center;justify-content:center;
+}
+.media img{width:100%;height:100%;object-fit:contain;display:block}
+.media:after{content:"";position:absolute;inset:0;pointer-events:none;border:1px solid #ffffff22;border-radius:inherit}
+.bottom{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-shrink:0}
+.score{font-size:clamp(15px,2.4vw,23px);font-weight:850}
+.next{
+  min-height:clamp(48px,7.5vh,72px);border:0;border-radius:18px;
+  background:#a9a9a9;color:#fff;font-size:clamp(17px,2.8vw,26px);font-weight:900;
+  width:100%;cursor:not-allowed;flex-shrink:0;
+}
+.next.ready{background:linear-gradient(100deg,#ff9b20,#f6b83c);cursor:pointer;box-shadow:0 5px 14px #ffae3645}
+.result{display:none;text-align:center;flex:1;align-items:center;justify-content:center;flex-direction:column;gap:14px}
+.result h2{font-size:clamp(25px,5vw,46px)}
+.result p{font-size:clamp(19px,3vw,28px);font-weight:800}
+.restart{border:0;border-radius:14px;padding:13px 30px;background:#ff9f26;color:#172033;font-size:20px;font-weight:900}
+@media (max-width:600px){
+  body{padding:6px}
+  .app{gap:7px}
+  .hero{flex-basis:clamp(105px,22vh,205px);border-radius:24px}
+  .quiz{padding:12px;gap:8px;border-radius:24px}
+  .question{min-height:2.25em}
+  .answer{min-height:clamp(46px,7.5vh,66px);border-width:2px}
+  .media{min-height:65px}
+  .next{min-height:48px}
+}
+@media (max-height:650px){
+  .hero{flex-basis:19vh}
+  .quiz{gap:6px;padding:10px}
+  .answer{min-height:42px}
+  .question{font-size:clamp(17px,2.7vw,25px);min-height:1.8em}
+  .media{min-height:55px}
+  .next{min-height:42px}
+}
+
+.hero{justify-content:flex-start;text-align:left;gap:clamp(14px,3vw,34px)}
+.hero h1{text-align:left}
+.portrait-wrap{height:100%;max-height:220px;aspect-ratio:1;flex:0 0 auto;position:relative;display:grid;place-items:center}
+.portrait-wrap:before{content:"";position:absolute;inset:-7px;border-radius:30px;border:4px solid #fff;box-shadow:0 0 10px #fff,0 0 20px #ff8a00;animation:photoRing 2.5s linear infinite}
+.portrait-wrap:after{content:"";position:absolute;inset:-12px;border-radius:35px;border:2px dashed #fff9;animation:photoSpin 9s linear infinite}
+.portrait{width:100%;height:100%;max-height:none;aspect-ratio:1;border:0;position:relative;z-index:1}
+@keyframes photoRing{0%,100%{box-shadow:0 0 8px #fff,0 0 15px #ff8a00}50%{box-shadow:0 0 18px #fff,0 0 32px #ff5a00}}
+@keyframes photoSpin{to{transform:rotate(360deg)}}
+.level-menu{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;overflow:auto;min-height:0;padding:3px}
+.level-btn{border:2px solid #d8deea;border-radius:14px;background:#f3f5fa;padding:10px 4px;font-weight:900;font-size:clamp(13px,2vw,19px);color:#273449}
+.level-btn.done{background:#d9f7e5;border-color:#1eaa58;color:#087b38}
+.level-btn:disabled{opacity:.48;cursor:not-allowed;filter:grayscale(.5)}
+.level-btn.locked{background:#e8ebf1;color:#7b8494;border-color:#d4d9e2}
+.unlock-note{font-size:clamp(12px,1.8vw,16px);font-weight:800;color:#a15b08;text-align:center}
+.level-btn.current{border-color:#ff9f26;box-shadow:0 0 0 3px #ffbd6540}
+.game-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-shrink:0;font-weight:900;font-size:clamp(13px,2vw,21px)}
+.level-tag{color:#07833d;background:#dcf8e7;border-radius:9px;padding:4px 9px;white-space:nowrap}
+.back-btn{border:0;background:#e9edf5;color:#273449;border-radius:10px;padding:7px 12px;font-weight:800}
+#levelScreen{display:flex;flex-direction:column;gap:12px;min-height:0;flex:1}
+#gameScreen{display:none;flex-direction:column;gap:clamp(8px,1.2vh,13px);min-height:0;flex:1}
+.level-heading{text-align:center;font-size:clamp(18px,3vw,28px);font-weight:900}
+.level-note{text-align:center;color:#64748b;font-size:clamp(12px,1.8vw,16px)}
+.quiz{gap:clamp(8px,1.2vh,13px)}
+@media(max-width:600px){.hero{gap:12px}.portrait-wrap{max-width:42%;height:100%}.level-menu{gap:7px}.level-btn{padding:9px 2px}}
+@media(max-height:650px){.hero{flex-basis:19vh}.level-menu{gap:6px}.level-btn{padding:6px 2px}}
+
+.media{flex:1;min-height:58px;border-radius:18px;overflow:hidden;position:relative;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#252d68,#54266d);isolation:isolate}
+.media:before,.media:after{content:"";position:absolute;border:2px solid #ffffff55;border-radius:50%;z-index:-1;width:clamp(90px,20vw,180px);height:clamp(90px,20vw,180px);animation:orbitGlow 4s ease-in-out infinite}
+.media:before{left:7%;top:5%}.media:after{right:8%;bottom:-40%}
+.media-content{text-align:center;color:#fff;z-index:1;padding:8px}
+.media-title{font-size:clamp(17px,2.8vw,28px);font-weight:900;animation:softPulse 2s ease-in-out infinite}
+.media-subtitle{font-size:clamp(11px,1.5vw,15px);opacity:.85;margin-top:4px}
+.spark{position:absolute;color:#fff;opacity:.8;font-size:22px;animation:twinkle 2.4s ease-in-out infinite}
+.spark.s1{left:22%;top:18%}.spark.s2{right:20%;top:18%;animation-delay:.7s}.spark.s3{right:10%;bottom:20%;animation-delay:1.2s}
+.equalizer{position:absolute;left:10%;right:10%;bottom:9%;height:20px;display:flex;align-items:center;justify-content:center;gap:5px}
+.equalizer i{display:block;width:5px;height:var(--h,12px);border-radius:20px;background:#f3c66b;animation:bars .8s ease-in-out infinite alternate;animation-delay:var(--d,0s)}
+.equalizer i:nth-child(3n){--h:18px;--d:.2s}.equalizer i:nth-child(3n+1){--h:10px;--d:.4s}.equalizer i:nth-child(3n+2){--h:23px;--d:.1s}
+@keyframes bars{from{transform:scaleY(.35);opacity:.65}to{transform:scaleY(1.15);opacity:1}}
+@keyframes softPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
+@keyframes twinkle{0%,100%{transform:scale(.7);opacity:.35}50%{transform:scale(1.2);opacity:1}}
+@keyframes orbitGlow{0%,100%{transform:scale(.94);opacity:.4}50%{transform:scale(1.06);opacity:.9}}
+</style>
+</head>
+<body>
+<main class="app">
+<header class="hero"><div class="portrait-wrap"><img class="portrait" src="https://i.supaimg.com/51a76a25-074e-4631-9720-8cab29dd7f02/4262b587-ff81-4754-8aa0-29adc262a467.png" alt="Bhupen Hazarika"></div><h1>Bhupen Hazarika<br>Quiz</h1></header>
+<section class="quiz">
+<div id="levelScreen"><div class="level-heading">10 Quiz Levels</div><div class="level-note">Each level has 10 questions. To unlock the next level, you must answer the required number of questions correctly (1, 2, 3, and so on).</div><div class="unlock-note" id="unlockNote">Level 1 is unlocked</div><div class="level-menu" id="levelMenu"></div>
+<div class="media"><div class="media-content"><div class="media-title">♪ Assam in the Melody of Music ♫</div><div class="media-subtitle">In Memory of Bhupen Hazarika</div></div><span class="spark s1">✦</span><span class="spark s2">✧</span><span class="spark s3">✦</span><div class="equalizer"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div>
+<div id="gameScreen">
+<div class="game-head"><button class="back-btn" id="backBtn">← Levels</button><span class="level-tag" id="levelLabel">1</span><span id="counter">Question 1 / 10</span></div>
+<div class="topline"><span>Score: <b id="scoreTop">0</b></span><span id="totalProgress">Total 0 / 100</span></div><div class="progress"><span id="progressBar"></span></div>
+<h2 class="question" id="question"></h2><div class="answers" id="answers"></div>
+<div class="media"><span class="spark s1">✦</span><span class="spark s2">✧</span><span class="spark s3">✦</span><div class="media-content"><div class="media-title">♪ Assam in the Melody of Music ♫</div><div class="media-subtitle">In Memory of Bhupen Hazarika</div></div><div class="equalizer"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+<div class="bottom"><div class="score">মুঠ Score: <span id="scoreBottom">0</span></div></div><button class="next" id="next" disabled>Next Question</button>
+<div class="result" id="result"><h2 id="resultTitle">Level Completed!</h2><p id="finalScore"></p><p id="resultMessage"></p><button class="restart" id="retryLevel">Try Again</button><button class="restart" id="toLevels">Choose Level</button></div>
+</div></section></main>
+<script>
+const questions = [
+ {q:"When was Bhupen Hazarika born?",o:["1926","1930","1920","1940"],a:0},
+ {q:"Where was Bhupen Hazarika born?",o:["Guwahati","Sadiya","Jorhat","Tezpur"],a:1},
+ {q:"What was the name of Bhupen Hazarika's father?",o:["Nilakanta Hazarika","Kamalakanta Hazarika","Dinanath Hazarika","Harinath Hazarika"],a:0},
+ {q:"What was the name of Bhupen Hazarika's mother?",o:["Priyamvada Devi","Shantipriya Devi","Kamalapriya Devi","Indira Devi"],a:0},
+ {q:"By what title is Bhupen Hazarika commonly known?",o:["Emperor of Melody","Sudhakantha","Lion of Assam","Deshpran"],a:1},
+ {q:"In which subject did Bhupen Hazarika earn his doctorate?",o:["History","Political Science","Mass Communication","Economics"],a:2},
+ {q:"From which university did Bhupen Hazarika receive his doctorate?",o:["Columbia University","Oxford University","Delhi University","Gauhati University"],a:0},
+ {q:"What is the main theme of his famous song 'Manuhe Manuhar Babe'?",o:["Love of nature","Humanity and brotherhood","Travel","Childhood memories"],a:1},
+ {q:"In which year was Bhupen Hazarika awarded the Bharat Ratna?",o:["2015","2017","2019","2020"],a:2},
+ {q:"When did Bhupen Hazarika pass away?",o:["5 November 2011","5 September 2011","10 January 2012","27 September 2010"],a:0},
+ {q:"What was Bhupen Hazarika's full name?",o:["Bhupen Hazarika","Bhupen Chandra Hazarika","Bhupen Kumar Hazarika","Bhupen Nath Hazarika"],a:1},
+ {q:"Which state was he a distinguished artist of?",o:["Assam","Punjab","Kerala","Gujarat"],a:0},
+ {q:"On what date was he born?",o:["8 September","8 January","15 August","2 October"],a:0},
+ {q:"Sadiya, the historic region where he was born, is in which district/area?",o:["Tinsukia region","Kamrup","Barpeta","Nagaon"],a:0},
+ {q:"How many children were there in his family, including him?",o:["10","2","4","6"],a:0},
+ {q:"In which language did Bhupen Hazarika especially compose songs?",o:["Assamese","Tamil","Marathi","Kashmiri"],a:0},
+ {q:"Which theme is mainly found in his songs?",o:["Humanity","Only war","Only sports","Only business"],a:0},
+ {q:"What message does the song 'Manuhe Manuhar Babe' convey?",o:["Love for humanity","Saving money","Competition","Travel"],a:0},
+ {q:"In which fields was Bhupen Hazarika talented?",o:["Singer, composer and filmmaker","Only an athlete","Only a scientist","Only a painter"],a:0},
+ {q:"At which university did he study?",o:["Banaras Hindu University","Madras University","Pune University","Calcutta University"],a:0},
+ {q:"Which subject was related to his doctoral research?",o:["Mass Communication","Astronomy","Medicine","Agriculture"],a:0},
+ {q:"In which country was his research carried out?",o:["United States of America","Japan","France","Australia"],a:0},
+ {q:"From which university did he receive his PhD?",o:["Columbia University","Cambridge University","University of Tokyo","University of Rome"],a:0},
+ {q:"Which aspects of Assam are often reflected in his songs?",o:["Nature and society","Deserts","Glaciers","City traffic"],a:0},
+ {q:"Why is the Brahmaputra River important in his songs?",o:["A symbol of Assam's life and culture","A foreign river","A mountain","A sport"],a:0},
+ {q:"Which musical tradition was Bhupen Hazarika closely associated with?",o:["Assamese music","Western opera only","Carnatic dance","Rock music only"],a:0},
+ {q:"What is a notable feature of his songs?",o:["Social awareness","Only humour","Only advertisements","Only love stories"],a:0},
+ {q:"What is the central theme of the song 'Bistirno Parore'?",o:["Human suffering and society","Sports","Cooking","Picnics"],a:0},
+ {q:"Which value is repeatedly expressed in his creations?",o:["Equality","Discrimination","Violence","Intolerance"],a:0},
+ {q:"Whom do Bhupen Hazarika's songs call upon to unite?",o:["All people","Only children","Only businesspeople","Only athletes"],a:0},
+ {q:"In which month is his birthday celebrated?",o:["September","January","March","December"],a:0},
+ {q:"In which year did he pass away?",o:["2011","2001","1991","2021"],a:0},
+ {q:"In which city did he pass away?",o:["Mumbai","Guwahati","Sadiya","Delhi"],a:0},
+ {q:"What kind of honour is the Bharat Ratna in India?",o:["The highest civilian award","A military medal","A sports trophy","A literary book"],a:0},
+ {q:"In which year was it announced that Bhupen Hazarika would receive the Bharat Ratna?",o:["2019","2011","2005","2022"],a:0},
+ {q:"In which year did he receive the Dadasaheb Phalke Award?",o:["1992","1980","2001","2010"],a:0},
+ {q:"The Dadasaheb Phalke Award is associated with which field?",o:["Indian cinema","Cricket","Science","Medicine"],a:0},
+ {q:"Films in which languages did Bhupen Hazarika work?",o:["Assamese and Hindi","French only","Japanese only","Russian only"],a:0},
+ {q:"Filmmaking is part of which art form?",o:["Cinema","Architecture","Sports","Medicine"],a:0},
+ {q:"How is the life of ordinary people portrayed in his songs?",o:["With compassion","With neglect","Only with sarcasm","With ignorance"],a:0},
+ {q:"What is praised in the song 'Asom Aamaar Rupohi'?",o:["The beauty of Assam","Foreign wars","Deserts","Outer space"],a:0},
+ {q:"Which artist is associated with 'Asom Aamaar Rupohi'?",o:["Bhupen Hazarika","Jyotiprasad Agarwala","Bishnu Rabha","Lakshminath Bezbarua"],a:0},
+ {q:"Which elements of nature are pictured in his songs?",o:["Rivers and mountains","Only volcanoes","Only snow","Only the ocean floor"],a:0},
+ {q:"What was one of the main aims of his creations?",o:["Social awareness","Division","Intolerance","Promoting superstition"],a:0},
+ {q:"What do his songs encourage people to do?",o:["Help one another","Create divisions","Destroy nature","Commit injustice"],a:0},
+ {q:"Which feeling is especially present in Bhupen Hazarika's music?",o:["Humanity","Greed","Hatred","Pride"],a:0},
+ {q:"Why is he remembered by the title 'Sudhakantha'?",o:["For his melodious voice and music","Because he was an athlete","Because he was a scientist","Because he was a politician"],a:0},
+ {q:"Who sang Bhupen Hazarika's songs?",o:["He himself sang many songs","Only foreign singers","Only musical instruments","Nobody"],a:0},
+ {q:"Was folk music an influence on his music?",o:["Yes","No","Only jazz","Only opera"],a:0},
+ {q:"How significant was his contribution to promoting Assamese culture?",o:["Very significant","Negligible","Only in sports","Only in business"],a:0},
+ {q:"Which social issues are discussed in his songs?",o:["Poverty and inequality","Only fashion","Only market prices","Only tourism"],a:0},
+ {q:"How wide was the linguistic reach of his creations?",o:["They extended across many languages","Only one word","No language","Only symbols"],a:0},
+ {q:"What did translations and adaptations of his songs help achieve?",o:["Reach a wider audience","Stop the songs","Hide the music","Remove language"],a:0},
+ {q:"Which subject is often central to his artistic works?",o:["People","A list of machines","Business accounts","Rules of sports"],a:0},
+ {q:"What do the melodies and lyrics of his songs create?",o:["Emotion and thought","Only silence","Only advertisements","Only mathematics"],a:0},
+ {q:"What can listeners learn from his songs?",o:["Empathy","Intolerance","Discrimination","Indifference"],a:0},
+ {q:"Bhupen Hazarika is a symbol of the cultural identity of which state?",o:["Assam","Goa","Haryana","Mizoram"],a:0},
+ {q:"Why is preserving his memory important?",o:["For cultural and musical heritage","Only for trade","For sports","For transport"],a:0},
+ {q:"How is the Brahmaputra often portrayed in his songs?",o:["As a symbol of life and civilisation","As a desert","As a city road","As a building"],a:0},
+ {q:"What aspects of the people of Assam are reflected in his songs?",o:["Life and hope","Only clothing","Only sports","Only machines"],a:0},
+ {q:"What feeling do his creations inspire?",o:["Love for one's land and people","Contempt","Fear","Hatred"],a:0},
+ {q:"Which generations enjoy his music?",o:["Different generations","Only one age group","Only foreigners","Nobody"],a:0},
+ {q:"What is expressed against social injustice in his songs?",o:["A tone of protest","Support","Indifference","Praise"],a:0},
+ {q:"Do his creations carry a message of peace and harmony?",o:["Yes","No","Only war","Only sports"],a:0},
+ {q:"What do his songs call for people to build among themselves?",o:["Brotherhood","Division","Hostility","Distrust"],a:0},
+ {q:"What is one strength of his music?",o:["Expressing deep ideas in simple language","Only difficult words","Meaninglessness","Silence"],a:0},
+ {q:"What feelings do the melodies of his songs generally evoke?",o:["Emotional and thoughtful feelings","Only fear","Only anger","Only humour"],a:0},
+ {q:"What is one way to show respect for his artistic work?",o:["Learn about his songs and biography","Destroy the songs","Forget the heritage","Give up music"],a:0},
+ {q:"Bhupen Hazarika was a great personality of which fields in Assam?",o:["Music and culture","Cricket","Space science","Medicine"],a:0},
+ {q:"Which natural feature is mentioned in his songs?",o:["Rivers","Only desert sandstorms","The surface of the Moon","Only ice caves"],a:0},
+ {q:"What do the lyrics of his songs reflect?",o:["The realities of society","Only science fiction","Only advertisements","Only sports results"],a:0},
+ {q:"How do Assamese people receive his music?",o:["With deep love and respect","As something completely unknown","Only as a game","Only as an advertisement"],a:0},
+ {q:"Which moral lesson can be found in his songs?",o:["Love people","Harm others","Discriminate","Destroy nature"],a:0},
+ {q:"For whom do his creations show compassion?",o:["Ordinary and disadvantaged people","Only wealthy people","Only rulers","Only businesspeople"],a:0},
+ {q:"Which heritage has been enriched by his art?",o:["Assamese cultural heritage","Desert heritage","European architecture","Sports heritage"],a:0},
+ {q:"Where does the main strength of his songs lie?",o:["In the combination of lyrics, melody and emotion","Only in the length of words","Only in the cost of instruments","Only in the size of the stage"],a:0},
+ {q:"Which qualities from Bhupen Hazarika's life are inspiring?",o:["Creativity and perseverance","Laziness","Dishonesty","Intolerance"],a:0},
+ {q:"Which river of Assam is especially famous in his songs?",o:["Brahmaputra","Ganga","Yamuna","Narmada"],a:0},
+ {q:"What do his songs make people think about?",o:["Society and humanity","Only clothing","Only markets","Only sports"],a:0},
+ {q:"In which fields can the influence of his artistic work be seen?",o:["Music, cinema and culture","Only agriculture","Only cricket","Only medicine"],a:0},
+ {q:"What is criticised in his songs as the opposite of unity?",o:["Division","Cooperation","Friendship","Harmony"],a:0},
+ {q:"Which universal message emerges through his music?",o:["Love for humanity","Local conflict","Personal greed","Intolerance"],a:0},
+ {q:"What is one characteristic of his songs?",o:["Melodies that are easy to remember","Meaningless words","No melody","Only mechanical sounds"],a:0},
+ {q:"Who remembers his contributions?",o:["Music lovers in Assam and across the world","Only athletes","Only businesspeople","Nobody"],a:0},
+ {q:"What is organised in memory of his birthday?",o:["Cultural programmes","Only sports competitions","Only market fairs","Science examinations"],a:0},
+ {q:"Which feeling is strengthened through his songs?",o:["Assamese identity","Division","Indifference","Pride"],a:0},
+ {q:"What is the relationship between nature and people in his creations?",o:["Close","Completely separate","Only opposing","Irrelevant"],a:0},
+ {q:"Can Bhupen Hazarika's music be called mere entertainment?",o:["No; it also carries social messages","Yes, only entertainment","He did not make music","He was only an athlete"],a:0},
+ {q:"Which feelings are expressed through his songs?",o:["Patriotism and love for humanity","Greed and hatred","Inequality","Intolerance"],a:0},
+ {q:"What does studying his music help students understand?",o:["Assam's culture and society","Only mathematics","Only chemistry","Only sports"],a:0},
+ {q:"Who wrote the lyrics of his songs?",o:["Bhupen Hazarika wrote many songs himself","Only foreign poets","Only actors","Nobody"],a:0},
+ {q:"What does composing a melody mean?",o:["Creating a tune for a song","Drawing a picture","Acting in a play","Managing a game"],a:0},
+ {q:"How can his musical heritage be carried forward?",o:["Introduce the songs to the new generation","Forget the songs","Ban music","Destroy the heritage"],a:0},
+ {q:"Which viewpoint is seen in his songs?",o:["Humanistic","Discriminatory","Intolerant","Selfish"],a:0},
+ {q:"Why are his songs socially relevant?",o:["They speak about real problems of people","Only imagination","Only advertisements","Only sports"],a:0},
+ {q:"Bhupen Hazarika's name is associated with which resource of Assam?",o:["Cultural wealth","Only mineral oil","Only forest resources","Sports equipment"],a:0},
+ {q:"What kind of bridge can be built through his music?",o:["Between people","Only over rivers","Only between roads","Only in markets"],a:0},
+ {q:"What is the right attitude towards his creations?",o:["Study, enjoy and respect them","Neglect","Distort","Disrespect"],a:0},
+ {q:"How is an artist's responsibility towards society expressed in Bhupen Hazarika's songs?",o:["Through awareness and empathy","Through silent indifference","Through division","Through falsehood"],a:0},
+ {q:"What can be understood from his songs?",o:["Music can speak about society","Music has no meaning","Music is only sound","Music has no connection with society"],a:0}
+];
+const LEVELS=10,PER_LEVEL=10,STORAGE_KEY="bhupenQuizProgress_v2";
+let saved={completed:[],best:{},inProgress:null};try{saved={...saved,...JSON.parse(localStorage.getItem(STORAGE_KEY)||"{}")}}catch(e){}
+let level=0,questionIndex=0,score=0,answered=false;const $=id=>document.getElementById(id);
+function save(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(saved))}catch(e){}}
+function sound(kind){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const ctx=new C(),now=ctx.currentTime;let tones,type,volume,duration,spacing;if(kind==="correct"){tones=[523.25,659.25,783.99,1046.5];type="sine";volume=.13;duration=.23;spacing=.13}else if(kind==="wrong"){tones=[220,165];type="triangle";volume=.07;duration=.23;spacing=.08}else{tones=[587.33,880];type="sine";volume=.045;duration=.12;spacing=.045}tones.forEach((f,i)=>{const t=now+i*spacing,o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(volume,t+.018);g.gain.exponentialRampToValueAtTime(.0001,t+duration);o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+duration+.02)});setTimeout(()=>ctx.close(),1200)}catch(e){}}
+// কোমল টেপ-সাউন্ড: পেজৰ যিকোনো ঠাইত ক্লিক/টেপ কৰিলে বাজিব
+ document.addEventListener("click",()=>sound("tap"),true);
+function isUnlocked(n){return n===0||saved.completed.includes(n-1)}
+function renderLevels(){
+  $("levelScreen").style.display="flex";$("gameScreen").style.display="none";
+  const menu=$("levelMenu");menu.innerHTML="";
+  for(let i=0;i<LEVELS;i++){
+    const done=saved.completed.includes(i),unlocked=isUnlocked(i);
+    const b=document.createElement("button");
+    b.className="level-btn"+(done?" done":"")+(i===level?" current":"")+(!unlocked?" locked":"");
+    b.textContent=done?"✓ "+(i+1):(!unlocked?"🔒 ":"")+(i+1);
+    b.disabled=!unlocked;
+    if(unlocked)b.onclick=()=>startLevel(i);
+    menu.appendChild(b);
+  }
+  const next=saved.completed.length>=LEVELS? "All 10 levels have been completed!":`Level ${Math.min(LEVELS,saved.completed.length+1)} is unlocked`;
+  $("unlockNote").textContent=next;
+}
+function startLevel(n){
+  if(!isUnlocked(n))return;
+  level=n;questionIndex=0;score=0;answered=false;
+  saved.inProgress={level:n,index:0,score:0};save();
+  $("levelScreen").style.display="none";$("gameScreen").style.display="flex";
+  $("result").style.display="none";$("question").style.display="flex";
+  $("answers").style.display="grid";$("next").style.display="block";
+  $("backBtn").style.display="inline-block";
+  document.querySelector("#gameScreen .media").style.display="flex";
+  document.querySelector("#gameScreen .bottom").style.display="flex";
+  renderQuestion();
+}
+function renderQuestion(){answered=false;const gi=level*10+questionIndex,item=questions[gi];$("levelLabel").textContent=String(level+1);$("counter").textContent=`Question ${questionIndex+1} / 10`;$("scoreTop").textContent=score;$("scoreBottom").textContent=score;$("totalProgress").textContent=`Total ${gi+1} / 100`;$("progressBar").style.width=(questionIndex/10*100)+"%";$("question").textContent=item.q;$("answers").innerHTML="";item.o.forEach((v,i)=>{const b=document.createElement("button");b.className="answer";b.textContent=String.fromCharCode(65+i)+". "+v;b.onclick=()=>choose(i);$("answers").appendChild(b)});$("next").disabled=true;$("next").classList.remove("ready");$("next").textContent=questionIndex===9?"লেভেল সম্পূৰ্ণ কৰক":"Next Question"}
+function choose(choice){if(answered)return;answered=true;const correct=questions[level*10+questionIndex].a;[...$("answers").children].forEach((b,i)=>{b.disabled=true;if(i===correct)b.classList.add("correct");else if(i===choice)b.classList.add("wrong")});if(choice===correct){score++;sound("correct")}else sound("wrong");$("scoreTop").textContent=score;$("scoreBottom").textContent=score;$("next").disabled=false;$("next").classList.add("ready");saved.inProgress={level,index:questionIndex,score};save()}
+$("next").onclick=()=>{if(!answered)return;if(questionIndex<9){questionIndex++;saved.inProgress={level,index:questionIndex,score};save();renderQuestion()}else completeLevel()};
+function completeLevel(){
+  const required=level+1;
+  const passed=score>=required;
+  saved.best[level]=Math.max(saved.best[level]||0,score);
+  if(passed&&!saved.completed.includes(level))saved.completed.push(level);
+  saved.inProgress=null;save();
+  $("progressBar").style.width="100%";
+  $("question").style.display="none";$("answers").style.display="none";
+  document.querySelector("#gameScreen .media").style.display="none";
+  document.querySelector("#gameScreen .bottom").style.display="none";
+  $("next").style.display="none";$("backBtn").style.display="none";
+  $("result").style.display="flex";
+  $("finalScore").textContent=`আপোনাৰ Score: ${score} / 10`;
+  $("resultTitle").textContent=passed?"Level Completed!":"Challenge Not Completed";
+  if(passed){
+    $("resultMessage").textContent=level===LEVELS-1
+      ?"Congratulations! You have completed all 10 levels."
+      :`You answered ${required} or more questions correctly. Level ${level+2} is now unlocked.`;
+    $("retryLevel").style.display="none";
+  }else{
+    $("resultMessage").textContent=`এই লেভেল খুলিবলৈ কমেও ${required}টা শুদ্ধ উত্তৰ লাগিব। Try Again!`;
+    $("retryLevel").style.display="inline-block";
+  }
+}
+$("backBtn").onclick=()=>{saved.inProgress=null;save();renderLevels()};
+$("retryLevel").onclick=()=>startLevel(level);
+$("toLevels").onclick=renderLevels;
+renderLevels();
+</script></body></html>
