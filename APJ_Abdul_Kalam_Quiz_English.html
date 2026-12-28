@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Dr. A. P. J. Abdul Kalam Quiz</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden}
+body{
+  font-family:"Noto Sans Bengali","Noto Sans Assamese","Arial",sans-serif;
+  color:#172033;
+  background:radial-gradient(circle at 15% 10%,#52677c 0,#182b42 48%,#0d1728 100%);
+  display:flex;align-items:center;justify-content:center;
+  padding:clamp(6px,1.5vw,18px);
+}
+.app{
+  width:min(100%,1050px);height:100%;max-height:950px;
+  display:flex;flex-direction:column;gap:clamp(7px,1.2vh,13px);
+}
+.hero{
+  flex:0 0 clamp(112px,25vh,260px);min-height:0;
+  border-radius:clamp(18px,3vw,34px);
+  background:linear-gradient(110deg,#ff9d21,#ffd16a 55%,#ff9d21);
+  box-shadow:0 7px 24px #ffb33d55,inset 0 0 0 2px #ffffff55;
+  display:flex;align-items:center;justify-content:center;
+  padding:14px;text-align:center;position:relative;overflow:hidden;
+}
+.hero:before,.hero:after{content:"";position:absolute;border:2px solid #fff7;border-radius:50%;width:150px;height:150px}
+.hero:before{left:-65px;top:-80px}.hero:after{right:-70px;bottom:-100px}
+.hero h1{
+  font-size:clamp(27px,5vw,55px);font-weight:900;line-height:1.35;
+  color:#182033;text-shadow:0 2px 0 #fff8,0 4px 10px #6c3b1740;
+  position:relative;z-index:1;
+}
+.quiz{
+  flex:1;min-height:0;background:#fff;border-radius:clamp(20px,3vw,34px);
+  padding:clamp(13px,2.4vw,25px);display:flex;flex-direction:column;
+  gap:clamp(8px,1.35vh,14px);box-shadow:0 8px 30px #0003;overflow:hidden;
+}
+.topline{display:flex;align-items:center;justify-content:space-between;font-size:clamp(14px,2.1vw,22px);font-weight:800}
+.progress{height:clamp(10px,1.7vh,17px);background:#dedfe3;border-radius:99px;overflow:hidden;flex-shrink:0}
+.progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff9b20,#ffca55);border-radius:99px;transition:width .3s}
+.question{
+  font-size:clamp(19px,3.2vw,34px);font-weight:900;line-height:1.35;
+  min-height:2.3em;display:flex;align-items:center;
+}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:clamp(7px,1.3vw,14px);flex-shrink:0}
+.answer{
+  min-height:clamp(48px,8.5vh,84px);border:3px solid #dce1eb;border-radius:clamp(13px,2vw,22px);
+  background:#f2f5fb;color:#1d293b;text-align:left;padding:8px clamp(10px,2vw,22px);
+  font-size:clamp(14px,2.3vw,23px);font-weight:750;cursor:pointer;
+  transition:transform .15s,border-color .15s,background .15s;
+}
+.answer:active{transform:scale(.98)}
+.answer:disabled{cursor:default}
+.answer.correct{background:#d9f7e5;border-color:#20a65a;color:#126b37}
+.answer.wrong{background:#ffe0e0;border-color:#e24b4b;color:#a51e1e}
+.media{
+  flex:1;min-height:70px;border-radius:clamp(14px,2vw,24px);overflow:hidden;
+  background:linear-gradient(135deg,#302e68,#48256b);position:relative;
+  display:flex;align-items:center;justify-content:center;
+}
+.media img{width:100%;height:100%;object-fit:contain;display:block}
+.media:after{content:"";position:absolute;inset:0;pointer-events:none;border:1px solid #ffffff22;border-radius:inherit}
+.bottom{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-shrink:0}
+.score{font-size:clamp(15px,2.4vw,23px);font-weight:850}
+.next{
+  min-height:clamp(48px,7.5vh,72px);border:0;border-radius:18px;
+  background:#a9a9a9;color:#fff;font-size:clamp(17px,2.8vw,26px);font-weight:900;
+  width:100%;cursor:not-allowed;flex-shrink:0;
+}
+.next.ready{background:linear-gradient(100deg,#ff9b20,#f6b83c);cursor:pointer;box-shadow:0 5px 14px #ffae3645}
+.result{display:none;text-align:center;flex:1;align-items:center;justify-content:center;flex-direction:column;gap:14px}
+.result h2{font-size:clamp(25px,5vw,46px)}
+.result p{font-size:clamp(19px,3vw,28px);font-weight:800}
+.restart{border:0;border-radius:14px;padding:13px 30px;background:#ff9f26;color:#172033;font-size:20px;font-weight:900}
+@media (max-width:600px){
+  body{padding:6px}
+  .app{gap:7px}
+  .hero{flex-basis:clamp(105px,22vh,205px);border-radius:24px}
+  .quiz{padding:12px;gap:8px;border-radius:24px}
+  .question{min-height:2.25em}
+  .answer{min-height:clamp(46px,7.5vh,66px);border-width:2px}
+  .media{min-height:65px}
+  .next{min-height:48px}
+}
+@media (max-height:650px){
+  .hero{flex-basis:19vh}
+  .quiz{gap:6px;padding:10px}
+  .answer{min-height:42px}
+  .question{font-size:clamp(17px,2.7vw,25px);min-height:1.8em}
+  .media{min-height:55px}
+  .next{min-height:42px}
+}
+
+.hero{justify-content:flex-start;text-align:left;gap:clamp(14px,3vw,34px)}
+.hero h1{text-align:left}
+.portrait-wrap{height:100%;max-height:220px;aspect-ratio:1;flex:0 0 auto;position:relative;display:grid;place-items:center}
+.portrait-wrap:before{content:"";position:absolute;inset:-7px;border-radius:30px;border:4px solid #fff;box-shadow:0 0 10px #fff,0 0 20px #ff8a00;animation:photoRing 2.5s linear infinite}
+.portrait-wrap:after{content:"";position:absolute;inset:-12px;border-radius:35px;border:2px dashed #fff9;animation:photoSpin 9s linear infinite}
+.portrait{width:100%;height:100%;max-height:none;aspect-ratio:1;border:0;position:relative;z-index:1}
+@keyframes photoRing{0%,100%{box-shadow:0 0 8px #fff,0 0 15px #ff8a00}50%{box-shadow:0 0 18px #fff,0 0 32px #ff5a00}}
+@keyframes photoSpin{to{transform:rotate(360deg)}}
+.level-menu{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;overflow:auto;min-height:0;padding:3px}
+.level-btn{border:2px solid #d8deea;border-radius:14px;background:#f3f5fa;padding:10px 4px;font-weight:900;font-size:clamp(13px,2vw,19px);color:#273449}
+.level-btn.done{background:#d9f7e5;border-color:#1eaa58;color:#087b38}
+.level-btn:disabled{opacity:.48;cursor:not-allowed;filter:grayscale(.5)}
+.level-btn.locked{background:#e8ebf1;color:#7b8494;border-color:#d4d9e2}
+.unlock-note{font-size:clamp(12px,1.8vw,16px);font-weight:800;color:#a15b08;text-align:center}
+.level-btn.current{border-color:#ff9f26;box-shadow:0 0 0 3px #ffbd6540}
+.game-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-shrink:0;font-weight:900;font-size:clamp(13px,2vw,21px)}
+.level-tag{color:#07833d;background:#dcf8e7;border-radius:9px;padding:4px 9px;white-space:nowrap}
+.back-btn{border:0;background:#e9edf5;color:#273449;border-radius:10px;padding:7px 12px;font-weight:800}
+#levelScreen{display:flex;flex-direction:column;gap:12px;min-height:0;flex:1}
+#gameScreen{display:none;flex-direction:column;gap:clamp(8px,1.2vh,13px);min-height:0;flex:1}
+.level-heading{text-align:center;font-size:clamp(18px,3vw,28px);font-weight:900}
+.level-note{text-align:center;color:#64748b;font-size:clamp(12px,1.8vw,16px)}
+.quiz{gap:clamp(8px,1.2vh,13px)}
+@media(max-width:600px){.hero{gap:12px}.portrait-wrap{max-width:42%;height:100%}.level-menu{gap:7px}.level-btn{padding:9px 2px}}
+@media(max-height:650px){.hero{flex-basis:19vh}.level-menu{gap:6px}.level-btn{padding:6px 2px}}
+
+.media{flex:1;min-height:58px;border-radius:18px;overflow:hidden;position:relative;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#252d68,#54266d);isolation:isolate}
+.media:before,.media:after{content:"";position:absolute;border:2px solid #ffffff55;border-radius:50%;z-index:-1;width:clamp(90px,20vw,180px);height:clamp(90px,20vw,180px);animation:orbitGlow 4s ease-in-out infinite}
+.media:before{left:7%;top:5%}.media:after{right:8%;bottom:-40%}
+.media-content{text-align:center;color:#fff;z-index:1;padding:8px}
+.media-title{font-size:clamp(17px,2.8vw,28px);font-weight:900;animation:softPulse 2s ease-in-out infinite}
+.media-subtitle{font-size:clamp(11px,1.5vw,15px);opacity:.85;margin-top:4px}
+.spark{position:absolute;color:#fff;opacity:.8;font-size:22px;animation:twinkle 2.4s ease-in-out infinite}
+.spark.s1{left:22%;top:18%}.spark.s2{right:20%;top:18%;animation-delay:.7s}.spark.s3{right:10%;bottom:20%;animation-delay:1.2s}
+.equalizer{position:absolute;left:10%;right:10%;bottom:9%;height:20px;display:flex;align-items:center;justify-content:center;gap:5px}
+.equalizer i{display:block;width:5px;height:var(--h,12px);border-radius:20px;background:#f3c66b;animation:bars .8s ease-in-out infinite alternate;animation-delay:var(--d,0s)}
+.equalizer i:nth-child(3n){--h:18px;--d:.2s}.equalizer i:nth-child(3n+1){--h:10px;--d:.4s}.equalizer i:nth-child(3n+2){--h:23px;--d:.1s}
+@keyframes bars{from{transform:scaleY(.35);opacity:.65}to{transform:scaleY(1.15);opacity:1}}
+@keyframes softPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
+@keyframes twinkle{0%,100%{transform:scale(.7);opacity:.35}50%{transform:scale(1.2);opacity:1}}
+@keyframes orbitGlow{0%,100%{transform:scale(.94);opacity:.4}50%{transform:scale(1.06);opacity:.9}}
+@media (max-width:600px){.hero h1{font-size:clamp(19px,4.7vw,28px);line-height:1.24}}
+</style>
+</head>
+<body>
+<main class="app">
+<header class="hero"><div class="portrait-wrap"><img class="portrait" src="https://i.supaimg.com/51a76a25-074e-4631-9720-8cab29dd7f02/660eb333-5717-421c-91c3-0bb7059f846d.png" alt="Dr. A. P. J. Abdul Kalam"></div><h1>Dr. A. P. J. Abdul Kalam<br>Quiz</h1></header>
+<section class="quiz">
+<div id="levelScreen"><div class="level-heading">10 Quiz Levels</div><div class="level-note">Each level has 10 questions. To unlock the next level, you need 1, 2, 3... correct answers, depending on the level.</div><div class="unlock-note" id="unlockNote">Level 1 is unlocked</div><div class="level-menu" id="levelMenu"></div>
+<div class="media"><div class="media-content"><div class="media-title">🚀 From Dreams to Success 🚀</div><div class="media-subtitle">In Memory of Dr. A. P. J. Abdul Kalam</div></div><span class="spark s1">✦</span><span class="spark s2">✧</span><span class="spark s3">✦</span><div class="equalizer"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div>
+<div id="gameScreen">
+<div class="game-head"><button class="back-btn" id="backBtn">← Levels</button><span class="level-tag" id="levelLabel">1</span><span id="counter">Question 1 / 10</span></div>
+<div class="topline"><span>Score: <b id="scoreTop">0</b></span><span id="totalProgress">Total 0 / 100</span></div><div class="progress"><span id="progressBar"></span></div>
+<h2 class="question" id="question"></h2><div class="answers" id="answers"></div>
+<div class="media"><span class="spark s1">✦</span><span class="spark s2">✧</span><span class="spark s3">✦</span><div class="media-content"><div class="media-title">🚀 From Dreams to Success 🚀</div><div class="media-subtitle">In Memory of Dr. A. P. J. Abdul Kalam</div></div><div class="equalizer"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+<div class="bottom"><div class="score">Total Score: <span id="scoreBottom">0</span></div></div><button class="next" id="next" disabled>Next Question</button>
+<div class="result" id="result"><h2 id="resultTitle">Level Complete!</h2><p id="finalScore"></p><p id="resultMessage"></p><button class="restart" id="retryLevel">Try Again</button><button class="restart" id="toLevels">Select Level</button></div>
+</div></section></main>
+<script>
+const quiz = [
+{q:"What was Dr. A. P. J. Abdul Kalam's full name?",e:"🪪",a:"Avul Pakir Jainulabdeen Abdul Kalam",o:["Avul Kalam Jayaprakash", "Abdul Pakir Jainul Hussain", "Jainulabdeen Rameshwar Kalam"]},
+{q:"When was Dr. A. P. J. Abdul Kalam born?",e:"🎂",a:"15 October 1931",o:["2 October 1869", "15 August 1947", "26 January 1930"]},
+{q:"Where was Kalam born?",e:"📍",a:"Rameswaram, Tamil Nadu",o:["Kochi, Kerala", "Delhi", "Mumbai"]},
+{q:"What was Kalam's father's name?",e:"👨‍👦",a:"Jainulabdeen Marakayar",o:["Karamchand Gandhi", "Jawaharlal Nehru", "Rameswaram Pillai"]},
+{q:"What was Kalam's mother's name?",e:"👩",a:"Ashiamma",o:["Putlibai", "Kamala Nehru", "Sarojini Naidu"]},
+{q:"In which state was Kalam born?",e:"🗺️",a:"Tamil Nadu",o:["Assam", "Gujarat", "Maharashtra"]},
+{q:"What was Kalam's profession?",e:"🔬",a:"Aeronautical engineer and scientist",o:["Only a doctor", "Lawyer", "Poet and musician"]},
+{q:"By which title is Kalam commonly known?",e:"🚀",a:"Missile Man of India",o:["Iron Man of India", "Father of the Nation", "Frontier Gandhi"]},
+{q:"Which President of India was Kalam?",e:"🇮🇳",a:"11th President",o:["9th President", "10th President", "12th President"]},
+{q:"When did Kalam take office as President?",e:"🏛️",a:"25 July 2002",o:["15 August 1997", "26 January 2000", "25 July 2007"]},
+{q:"When did Kalam's presidential term end?",e:"📅",a:"2007",o:["2002", "2005", "2012"]},
+{q:"Who was the President before Kalam?",e:"👤",a:"K. R. Narayanan",o:["Pratibha Patil", "Shankar Dayal Sharma", "Pranab Mukherjee"]},
+{q:"Who became the President of India after Kalam?",e:"👩‍⚖️",a:"Pratibha Patil",o:["K. R. Narayanan", "Pranab Mukherjee", "Ram Nath Kovind"]},
+{q:"What day is observed by many in India on Kalam's birthday, 15 October?",e:"🎓",a:"World Students' Day",o:["Teachers' Day", "Science Day", "Children's Day"]},
+{q:"From which university did Kalam earn his bachelor's degree in Physics?",e:"📚",a:"St. Joseph's College, University of Madras",o:["University of Delhi", "University of Calcutta", "Gauhati University"]},
+{q:"In which subject did Kalam earn his bachelor's degree?",e:"⚛️",a:"Physics",o:["Chemistry", "History", "Economics"]},
+{q:"Where did Kalam study aeronautical engineering?",e:"✈️",a:"Madras Institute of Technology",o:["IIT Guwahati", "University of Oxford", "Aligarh Muslim University"]},
+{q:"What was Kalam's early ambition?",e:"🌟",a:"To become a pilot",o:["To become an actor", "To become a cricketer", "To become a businessman"]},
+{q:"At which organisation did Kalam begin his career as a scientist?",e:"🧪",a:"DRDO",o:["ISRO", "Reserve Bank of India", "AIIMS"]},
+{q:"What is the full form of DRDO?",e:"🏢",a:"Defence Research and Development Organisation",o:["Department of Rail Development Office", "Digital Research Design Organisation", "Defence Railway Development Office"]},
+{q:"Which space agency did Kalam later join?",e:"🛰️",a:"ISRO",o:["NASA", "European Space Agency", "JAXA"]},
+{q:"What is the full form of ISRO?",e:"🌌",a:"Indian Space Research Organisation",o:["Indian Science Research Office", "International Space Rocket Organisation", "Indian Satellite Railway Organisation"]},
+{q:"Was Kalam involved in India's first satellite launch vehicle project, SLV-3?",e:"🚀",a:"Yes, he was the project director",o:["No, he was a sports coach", "No, he was a doctor", "He had no connection with it"]},
+{q:"Which satellite did SLV-3 place into orbit?",e:"🛰️",a:"Rohini satellite",o:["Aryabhata satellite", "INSAT-1A", "Chandrayaan-1"]},
+{q:"In which year was the Rohini satellite launched?",e:"📆",a:"1980",o:["1975", "1985", "1990"]},
+{q:"What was India's first satellite called?",e:"🌍",a:"Aryabhata",o:["Rohini", "INSAT-1A", "Mangalyaan"]},
+{q:"For contributions to which fields was Kalam especially well known?",e:"🧠",a:"Missile and space technology",o:["Water transport", "Filmmaking", "Agricultural trade"]},
+{q:"What kind of scientific project was SLV-3?",e:"🔥",a:"A satellite launch vehicle project",o:["A passenger aircraft project", "A railway project", "A marine transport project"]},
+{q:"Which field of research was associated with the Rohini satellite?",e:"🛡️",a:"Space research",o:["Agricultural research", "Medical research", "Literary research"]},
+{q:"In which year was the Integrated Guided Missile Development Programme (IGMDP) launched?",e:"📡",a:"1983",o:["1971", "1991", "2001"]},
+{q:"What was Kalam's role in the IGMDP?",e:"👨‍🔬",a:"He led the programme",o:["He was only a reporter", "He opposed it", "He had no role"]},
+{q:"When was Kalam awarded the Bharat Ratna?",e:"🏅",a:"1997",o:["1981", "1990", "2002"]},
+{q:"When was Kalam awarded the Padma Bhushan?",e:"🎖️",a:"1981",o:["1990", "1997", "2007"]},
+{q:"When was Kalam awarded the Padma Vibhushan?",e:"🏆",a:"1990",o:["1981", "1997", "2001"]},
+{q:"What type of award is the Bharat Ratna?",e:"🇮🇳",a:"India's highest civilian honour",o:["Highest military medal", "Sports award", "Literary award"]},
+{q:"What is the name of Kalam's autobiography?",e:"📖",a:"Wings of Fire",o:["The Discovery of India", "My Experiments with Truth", "India Wins Freedom"]},
+{q:"Whose autobiography is Wings of Fire?",e:"📘",a:"Dr. A. P. J. Abdul Kalam",o:["Mahatma Gandhi", "Jawaharlal Nehru", "C. V. Raman"]},
+{q:"Who co-authored Wings of Fire?",e:"✍️",a:"Arun Tiwari",o:["R. K. Narayan", "Khushwant Singh", "Vikram Sarabhai"]},
+{q:"What is the main theme of Kalam's famous book Ignited Minds?",e:"💡",a:"The potential of youth and nation-building",o:["History of ancient Rome", "Cricket techniques", "Marine biology"]},
+{q:"What did Kalam discuss in India 2020?",e:"📗",a:"A vision for making India a developed nation",o:["Ancient wars of India", "World music", "Agricultural meteorology"]},
+{q:"What is Kalam's book Turning Points about?",e:"🔖",a:"His life and experiences",o:["A science fiction novel", "A mathematics textbook", "A travel guide"]},
+{q:"What is Kalam's book My Journey about?",e:"📚",a:"Life experiences and lessons",o:["The Constitution of India", "Maps of space", "Sports history"]},
+{q:"What did Kalam encourage young people to do?",e:"🌠",a:"Dream big and work hard",o:["Give up studying", "Fear failure", "Avoid asking questions"]},
+{q:"According to Kalam, when do dreams become reality?",e:"💭",a:"When dreams lead to thoughts and action",o:["When you only sleep", "When you rely only on luck", "When you take no action"]},
+{q:"What is Kalam's well-known phrase \"Dream, dream, dream\" associated with?",e:"✨",a:"Dreaming and setting goals",o:["Sports and games", "Saving money", "Travelling"]},
+{q:"Why did Kalam enjoy spending time with students?",e:"👩‍🎓",a:"He believed they were the future of the country",o:["To make them employees", "To teach them politics", "To receive awards from them"]},
+{q:"Which was one of Kalam's favourite roles?",e:"🍎",a:"Teacher",o:["King", "Businessman", "Actor"]},
+{q:"When did Kalam die?",e:"🕯️",a:"27 July 2015",o:["15 October 2015", "25 July 2007", "2 January 2010"]},
+{q:"Where did Kalam die?",e:"📍",a:"Shillong",o:["Rameswaram", "New Delhi", "Chennai"]},
+{q:"What was Kalam doing when he died?",e:"🎤",a:"Delivering a lecture at IIM Shillong",o:["Giving a speech at Rashtrapati Bhavan", "Writing a book at home", "Conducting an experiment at ISRO"]},
+{q:"What was the topic of Kalam's final lecture?",e:"🌏",a:"Creating a Livable Planet Earth",o:["Indian music", "History of cricket", "Ancient architecture"]},
+{q:"Where was Kalam's funeral held?",e:"🕊️",a:"Rameswaram",o:["Delhi", "Mumbai", "Shillong"]},
+{q:"Where was Kalam buried?",e:"🌺",a:"Pei Karumbu, Rameswaram",o:["Rashtrapati Bhavan", "India Gate", "Chennai Airport"]},
+{q:"Which memorial in Rameswaram honours Kalam?",e:"🏛️",a:"Dr. A. P. J. Abdul Kalam National Memorial",o:["Sabarmati Ashram", "Santiniketan", "Vigyan Bhavan"]},
+{q:"What was Kalam's family's financial situation in his early life?",e:"🏠",a:"Modest, with limited financial resources",o:["A very wealthy royal family", "A political family", "A foreign industrialist's family"]},
+{q:"What did Kalam do as a child to help his family?",e:"🗞️",a:"Helped deliver newspapers",o:["Drove trains", "Ran a hospital", "Flew aeroplanes"]},
+{q:"Which island town was home to Kalam during his childhood?",e:"🏡",a:"Rameswaram",o:["Porbandar", "Srinagar", "Pune"]},
+{q:"Which childhood teacher inspired Kalam's interest in science?",e:"👨‍🏫",a:"Sivasubramania Iyer",o:["Gopal Krishna Gokhale", "Rabindranath Tagore", "C. Rajagopalachari"]},
+{q:"Who was an influential schoolteacher of Kalam?",e:"📚",a:"Iyadurai Solomon",o:["Madan Mohan Malaviya", "Bal Gangadhar Tilak", "Subhas Chandra Bose"]},
+{q:"At which institution did Kalam pursue higher education?",e:"🎓",a:"Madras Institute of Technology",o:["Nalanda University", "IIT Delhi", "Columbia University"]},
+{q:"What was a major goal of Kalam's scientific career?",e:"⚙️",a:"To increase India's technological self-reliance",o:["To increase imports of foreign goods", "To form sports teams", "To expand the film industry"]},
+{q:"Why was Kalam called the Missile Man of India?",e:"🚀",a:"For his significant contributions to India's missile programme",o:["He was a military commander in war", "He traded missiles", "He was an astronaut"]},
+{q:"Which Indian organisation's launch vehicle programme was Kalam associated with?",e:"🛰️",a:"ISRO",o:["Indian Railways", "India Post", "SBI"]},
+{q:"In which field did Kalam and Vikram Sarabhai share a professional connection?",e:"🔭",a:"Indian space research",o:["Indian cinema", "Cricket", "Literature"]},
+{q:"What is Vikram Sarabhai commonly known as?",e:"🌌",a:"Father of the Indian Space Programme",o:["Missile Man of India", "Father of the Nation", "Iron Man of India"]},
+{q:"Which broad national technology programme brought Kalam particular recognition?",e:"🛡️",a:"India's missile development programme",o:["Green Revolution", "White Revolution", "Metro rail"]},
+{q:"What broad goal did Indian defence research advance under Kalam's leadership?",e:"🔧",a:"Development of indigenous technology",o:["Control of foreign currency", "Creation of national parks", "Introduction of new languages"]},
+{q:"In which year was Kalam elected President of India?",e:"🗳️",a:"2002",o:["1997", "2007", "2012"]},
+{q:"What was the period of Kalam's presidency?",e:"📅",a:"2002 to 2007",o:["1997 to 2002", "2007 to 2012", "2012 to 2017"]},
+{q:"What did the public affectionately call Kalam?",e:"❤️",a:"People's President",o:["Iron Man", "Deshbandhu", "Lokmanya"]},
+{q:"In which field did Kalam work before becoming President?",e:"🔬",a:"Science and defence research",o:["Law and judiciary", "Agriculture and banking", "Cinema and theatre"]},
+{q:"Whom did Kalam especially like to meet during his time at Rashtrapati Bhavan?",e:"🤝",a:"Students and young people",o:["Only foreign kings", "Only businesspeople", "Only athletes"]},
+{q:"According to Kalam, what was the main strength in building a developed India?",e:"🇮🇳",a:"Knowledge, science and the younger generation",o:["Only natural resources", "Only foreign aid", "Only military power"]},
+{q:"Kalam proposed the concept of PURA. What was its main objective?",e:"🏘️",a:"To provide urban amenities and connectivity in rural areas",o:["To build new airports", "To increase maritime trade", "To develop only cities"]},
+{q:"What is the full form of PURA?",e:"📘",a:"Providing Urban Amenities in Rural Areas",o:["Public Universities and Research Association", "People United for Rural Agriculture", "Programme for Urban Railway Access"]},
+{q:"According to Kalam, what is important for national development?",e:"🌱",a:"Balanced development of villages and cities",o:["Development of only the capital", "Closing industries", "Restricting education"]},
+{q:"Which type of energy development did Kalam encourage in India?",e:"☀️",a:"Renewable energy",o:["Only coal", "Only diesel", "Only wood"]},
+{q:"What was Kalam's view of science and technology?",e:"🧬",a:"Use science for the welfare of society",o:["Science is only for war", "Science is unnecessary", "Avoid technology"]},
+{q:"According to Kalam, what is the purpose of education?",e:"📖",a:"To develop knowledge, character and creativity",o:["Only to get examination marks", "Only to find a job", "To memorise information"]},
+{q:"What did Kalam teach students about failure?",e:"💪",a:"Learn from failure and try again",o:["Give up after failing", "Hide mistakes", "Stop trying"]},
+{q:"Which qualities can be learned from Kalam's life?",e:"🌟",a:"Simplicity and perseverance",o:["Arrogance", "Laziness", "Intolerance"]},
+{q:"What was a feature of Kalam's religious and social outlook?",e:"🤲",a:"Respect for all religions",o:["Respect for only one religion", "Encouraging division", "Opposing tolerance"]},
+{q:"What was Kalam's interest in music?",e:"🎶",a:"He played the veena",o:["He did not know how to play the tabla", "He played only the dhol", "He had no interest in music"]},
+{q:"What was Kalam's favourite musical instrument?",e:"🎼",a:"Veena",o:["Flute", "Sitar", "Dhol"]},
+{q:"Which word best describes Kalam's personal values?",e:"🕊️",a:"Simplicity",o:["Luxury", "Selfishness", "Arrogance"]},
+{q:"What is Kalam's birthplace, Rameswaram, famous for?",e:"⛩️",a:"Being a pilgrimage site and island town",o:["Tea gardens", "Deserts", "Snow-covered mountains"]},
+{q:"What do the initials A. P. J. in Kalam's name stand for?",e:"🔤",a:"Avul Pakir Jainulabdeen",o:["Abdul Peter Joseph", "Avul Prakash Jayaram", "Amin Pakir Javed"]},
+{q:"Kalam was the President of which country?",e:"🇮🇳",a:"India",o:["Bangladesh", "Sri Lanka", "Nepal"]},
+{q:"Under whose rule was India when Kalam was born?",e:"📜",a:"British rule",o:["An independent republic", "French rule", "Portuguese rule"]},
+{q:"Which constitutional position did Kalam hold in India?",e:"🏛️",a:"President",o:["Prime Minister", "Chief Justice", "Speaker of the Lok Sabha"]},
+{q:"How long is the usual term of the President of India?",e:"⏳",a:"5 years",o:["4 years", "6 years", "7 years"]},
+{q:"Why was Kalam awarded the Bharat Ratna?",e:"🏅",a:"For national service, including contributions to science and defence",o:["For contributions to cricket", "For acting in films", "For literary translation"]},
+{q:"Which observance is especially associated with Kalam's birthday in India?",e:"🎉",a:"World Students' Day (15 October)",o:["World Environment Day", "National Science Day", "Teachers' Day"]},
+{q:"Approximately how old was Kalam when he died?",e:"🕯️",a:"83 years",o:["70 years", "75 years", "90 years"]},
+{q:"In which year was Kalam awarded the Padma Bhushan?",e:"🎖️",a:"1981",o:["1971", "1991", "2001"]},
+{q:"In which year was Kalam awarded the Padma Vibhushan?",e:"🏆",a:"1990",o:["1980", "2000", "2005"]},
+{q:"In which year was Kalam's autobiography Wings of Fire first published?",e:"📕",a:"1999",o:["1989", "2005", "2015"]},
+{q:"What kind of work is Kalam's The Life Tree?",e:"🌳",a:"Poetry or literary writing",o:["A scientific project", "A political party", "A film"]},
+{q:"Who co-authored Kalam's book You Are Born to Blossom?",e:"🌸",a:"Arun Tiwari",o:["Amartya Sen", "Ramachandra Guha", "A. P. J. Jainul"]},
+{q:"According to Kalam, in whose hands does India's future lie?",e:"👨‍🎓",a:"The younger generation",o:["Only elderly people", "Only foreigners", "Only industrialists"]}
+];
+/* The correct answer and three alternatives are shuffled for each question. */
+const questions = quiz.map((item, index) => {
+  const options = [...item.o, item.a];
+  // Shuffle the options deterministically for each question.
+  for (let i = options.length - 1; i > 0; i--) {
+    const j = (index * 17 + i * 13 + 7) % (i + 1);
+    [options[i], options[j]] = [options[j], options[i]];
+  }
+  return { q: item.q, o: options, a: options.indexOf(item.a) };
+});
+const LEVELS=10,PER_LEVEL=10,STORAGE_KEY="apjKalamQuizProgress_v1";
+let saved={completed:[],best:{},inProgress:null};try{saved={...saved,...JSON.parse(localStorage.getItem(STORAGE_KEY)||"{}")}}catch(e){}
+let level=0,questionIndex=0,score=0,answered=false;const $=id=>document.getElementById(id);
+function save(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(saved))}catch(e){}}
+function sound(kind){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const ctx=new C(),now=ctx.currentTime;let tones,type,volume,duration,spacing;if(kind==="correct"){tones=[523.25,659.25,783.99,1046.5];type="sine";volume=.13;duration=.23;spacing=.13}else if(kind==="wrong"){tones=[220,165];type="triangle";volume=.07;duration=.23;spacing=.08}else{tones=[587.33,880];type="sine";volume=.045;duration=.12;spacing=.045}tones.forEach((f,i)=>{const t=now+i*spacing,o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(volume,t+.018);g.gain.exponentialRampToValueAtTime(.0001,t+duration);o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+duration+.02)});setTimeout(()=>ctx.close(),1200)}catch(e){}}
+// Soft tap sound: plays whenever the page is clicked or tapped.
+ document.addEventListener("click",()=>sound("tap"),true);
+function isUnlocked(n){return n===0||saved.completed.includes(n-1)}
+function renderLevels(){
+  $("levelScreen").style.display="flex";$("gameScreen").style.display="none";
+  const menu=$("levelMenu");menu.innerHTML="";
+  for(let i=0;i<LEVELS;i++){
+    const done=saved.completed.includes(i),unlocked=isUnlocked(i);
+    const b=document.createElement("button");
+    b.className="level-btn"+(done?" done":"")+(i===level?" current":"")+(!unlocked?" locked":"");
+    b.textContent=done?"✓ "+(i+1):(!unlocked?"🔒 ":"")+(i+1);
+    b.disabled=!unlocked;
+    if(unlocked)b.onclick=()=>startLevel(i);
+    menu.appendChild(b);
+  }
+  const next=saved.completed.length>=LEVELS? "All 10 levels are complete!":`Level ${Math.min(LEVELS,saved.completed.length+1)} is unlocked`;
+  $("unlockNote").textContent=next;
+}
+function startLevel(n){
+  if(!isUnlocked(n))return;
+  level=n;questionIndex=0;score=0;answered=false;
+  saved.inProgress={level:n,index:0,score:0};save();
+  $("levelScreen").style.display="none";$("gameScreen").style.display="flex";
+  $("result").style.display="none";$("question").style.display="flex";
+  $("answers").style.display="grid";$("next").style.display="block";
+  $("backBtn").style.display="inline-block";
+  document.querySelector("#gameScreen .media").style.display="flex";
+  document.querySelector("#gameScreen .bottom").style.display="flex";
+  renderQuestion();
+}
+function renderQuestion(){answered=false;const gi=level*10+questionIndex,item=questions[gi];$("levelLabel").textContent=String(level+1);$("counter").textContent=`Question ${questionIndex+1} / 10`;$("scoreTop").textContent=score;$("scoreBottom").textContent=score;$("totalProgress").textContent=`Total ${gi+1} / 100`;$("progressBar").style.width=(questionIndex/10*100)+"%";$("question").textContent=item.q;$("answers").innerHTML="";item.o.forEach((v,i)=>{const b=document.createElement("button");b.className="answer";b.textContent=String.fromCharCode(65+i)+". "+v;b.onclick=()=>choose(i);$("answers").appendChild(b)});$("next").disabled=true;$("next").classList.remove("ready");$("next").textContent=questionIndex===9?"Complete Level":"Next Question"}
+function choose(choice){if(answered)return;answered=true;const correct=questions[level*10+questionIndex].a;[...$("answers").children].forEach((b,i)=>{b.disabled=true;if(i===correct)b.classList.add("correct");else if(i===choice)b.classList.add("wrong")});if(choice===correct){score++;sound("correct")}else sound("wrong");$("scoreTop").textContent=score;$("scoreBottom").textContent=score;$("next").disabled=false;$("next").classList.add("ready");saved.inProgress={level,index:questionIndex,score};save()}
+$("next").onclick=()=>{if(!answered)return;if(questionIndex<9){questionIndex++;saved.inProgress={level,index:questionIndex,score};save();renderQuestion()}else completeLevel()};
+function completeLevel(){
+  const required=level+1;
+  const passed=score>=required;
+  saved.best[level]=Math.max(saved.best[level]||0,score);
+  if(passed&&!saved.completed.includes(level))saved.completed.push(level);
+  saved.inProgress=null;save();
+  $("progressBar").style.width="100%";
+  $("question").style.display="none";$("answers").style.display="none";
+  document.querySelector("#gameScreen .media").style.display="none";
+  document.querySelector("#gameScreen .bottom").style.display="none";
+  $("next").style.display="none";$("backBtn").style.display="none";
+  $("result").style.display="flex";
+  $("finalScore").textContent=`Your Score: ${score} / 10`;
+  $("resultTitle").textContent=passed?"Level Complete!":"Challenge not completed";
+  if(passed){
+    $("resultMessage").textContent=level===LEVELS-1
+      ?"Congratulations! You have conquered all 10 levels."
+      :`You gave ${required} or more correct answers. Level ${level+2} is now unlocked.`;
+    $("retryLevel").style.display="none";
+  }else{
+    $("resultMessage").textContent=`You need at least ${required} correct answers to pass this level. Try Again!`;
+    $("retryLevel").style.display="inline-block";
+  }
+}
+$("backBtn").onclick=()=>{saved.inProgress=null;save();renderLevels()};
+$("retryLevel").onclick=()=>startLevel(level);
+$("toLevels").onclick=renderLevels;
+renderLevels();
+</script></body></html>

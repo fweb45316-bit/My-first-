@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Assam Firsts Quiz</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden}
+body{
+  font-family:Arial,Helvetica,sans-serif;
+  color:#172033;
+  background:radial-gradient(circle at 15% 10%,#52677c 0,#182b42 48%,#0d1728 100%);
+  display:flex;align-items:center;justify-content:center;
+  padding:clamp(6px,1.5vw,18px);
+}
+.app{
+  width:min(100%,1050px);height:100%;max-height:950px;
+  display:flex;flex-direction:column;gap:clamp(7px,1.2vh,13px);
+}
+.hero{
+  flex:0 0 clamp(112px,25vh,260px);min-height:0;
+  border-radius:clamp(18px,3vw,34px);
+  background:linear-gradient(110deg,#ff9d21,#ffd16a 55%,#ff9d21);
+  box-shadow:0 7px 24px #ffb33d55,inset 0 0 0 2px #ffffff55;
+  display:flex;align-items:center;justify-content:flex-start;gap:clamp(14px,3vw,34px);
+  padding:14px;text-align:left;position:relative;overflow:hidden;
+}
+.hero:before,.hero:after{content:"";position:absolute;border:2px solid #fff7;border-radius:50%;width:150px;height:150px}
+.hero:before{left:-65px;top:-80px}.hero:after{right:-70px;bottom:-100px}
+.hero h1{
+  font-size:clamp(24px,4.5vw,48px);font-weight:900;line-height:1.3;
+  color:#182033;text-shadow:0 2px 0 #fff8,0 4px 10px #6c3b1740;
+  position:relative;z-index:1;text-align:left;
+}
+.quiz{
+  flex:1;min-height:0;background:#fff;border-radius:clamp(20px,3vw,34px);
+  padding:clamp(13px,2.4vw,25px);display:flex;flex-direction:column;
+  gap:clamp(8px,1.35vh,14px);box-shadow:0 8px 30px #0003;overflow:hidden;
+}
+.topline{display:flex;align-items:center;justify-content:space-between;font-size:clamp(14px,2.1vw,22px);font-weight:800}
+.progress{height:clamp(10px,1.7vh,17px);background:#dedfe3;border-radius:99px;overflow:hidden;flex-shrink:0}
+.progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff9b20,#ffca55);border-radius:99px;transition:width .3s}
+.question{
+  font-size:clamp(17px,2.9vw,30px);font-weight:900;line-height:1.35;
+  min-height:2.2em;display:flex;align-items:center;
+}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:clamp(7px,1.3vw,14px);flex-shrink:0}
+.answer{
+  min-height:clamp(48px,8.5vh,84px);border:3px solid #dce1eb;border-radius:clamp(13px,2vw,22px);
+  background:#f2f5fb;color:#1d293b;text-align:left;padding:8px clamp(10px,2vw,22px);
+  font-size:clamp(13px,2.1vw,21px);font-weight:750;cursor:pointer;
+  transition:transform .15s,border-color .15s,background .15s;
+}
+.answer:active{transform:scale(.98)}
+.answer:disabled{cursor:default}
+.answer.correct{background:#d9f7e5;border-color:#20a65a;color:#126b37}
+.answer.wrong{background:#ffe0e0;border-color:#e24b4b;color:#a51e1e}
+.media{
+  flex:1;min-height:58px;border-radius:18px;overflow:hidden;position:relative;
+  display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,#252d68,#54266d);isolation:isolate;
+}
+.media:before,.media:after{content:"";position:absolute;border:2px solid #ffffff55;border-radius:50%;z-index:-1;width:clamp(90px,20vw,180px);height:clamp(90px,20vw,180px);animation:orbitGlow 4s ease-in-out infinite}
+.media:before{left:7%;top:5%}.media:after{right:8%;bottom:-40%}
+.media-content{text-align:center;color:#fff;z-index:1;padding:8px}
+.media-title{font-size:clamp(17px,2.8vw,28px);font-weight:900;animation:softPulse 2s ease-in-out infinite}
+.media-subtitle{font-size:clamp(11px,1.5vw,15px);opacity:.85;margin-top:4px}
+.spark{position:absolute;color:#fff;opacity:.8;font-size:22px;animation:twinkle 2.4s ease-in-out infinite}
+.spark.s1{left:22%;top:18%}.spark.s2{right:20%;top:18%;animation-delay:.7s}.spark.s3{right:10%;bottom:20%;animation-delay:1.2s}
+.equalizer{position:absolute;left:10%;right:10%;bottom:9%;height:20px;display:flex;align-items:center;justify-content:center;gap:5px}
+.equalizer i{display:block;width:5px;height:var(--h,12px);border-radius:20px;background:#f3c66b;animation:bars .8s ease-in-out infinite alternate;animation-delay:var(--d,0s)}
+.equalizer i:nth-child(3n){--h:18px;--d:.2s}.equalizer i:nth-child(3n+1){--h:10px;--d:.4s}.equalizer i:nth-child(3n+2){--h:23px;--d:.1s}
+@keyframes bars{from{transform:scaleY(.35);opacity:.65}to{transform:scaleY(1.15);opacity:1}}
+@keyframes softPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
+@keyframes twinkle{0%,100%{transform:scale(.7);opacity:.35}50%{transform:scale(1.2);opacity:1}}
+@keyframes orbitGlow{0%,100%{transform:scale(.94);opacity:.4}50%{transform:scale(1.06);opacity:.9}}
+.bottom{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-shrink:0}
+.score{font-size:clamp(15px,2.4vw,23px);font-weight:850}
+.next{
+  min-height:clamp(48px,7.5vh,72px);border:0;border-radius:18px;
+  background:#a9a9a9;color:#fff;font-size:clamp(17px,2.8vw,26px);font-weight:900;
+  width:100%;cursor:not-allowed;flex-shrink:0;
+}
+.next.ready{background:linear-gradient(100deg,#ff9b20,#f6b83c);cursor:pointer;box-shadow:0 5px 14px #ffae3645}
+.result{display:none;text-align:center;flex:1;align-items:center;justify-content:center;flex-direction:column;gap:14px}
+.result h2{font-size:clamp(25px,5vw,46px)}
+.result p{font-size:clamp(17px,2.8vw,26px);font-weight:800}
+.restart{border:0;border-radius:14px;padding:13px 30px;background:#ff9f26;color:#172033;font-size:18px;font-weight:900;margin:4px}
+.portrait-wrap{height:100%;max-height:220px;aspect-ratio:1;flex:0 0 auto;position:relative;display:grid;place-items:center}
+.portrait-wrap:before{content:"";position:absolute;inset:-7px;border-radius:30px;border:4px solid #fff;box-shadow:0 0 10px #fff,0 0 20px #ff8a00;animation:photoRing 2.5s linear infinite}
+.portrait-wrap:after{content:"";position:absolute;inset:-12px;border-radius:35px;border:2px dashed #fff9;animation:photoSpin 9s linear infinite}
+.portrait{width:100%;height:100%;max-height:none;aspect-ratio:1;border:0;position:relative;z-index:1;border-radius:20px;object-fit:cover}
+@keyframes photoRing{0%,100%{box-shadow:0 0 8px #fff,0 0 15px #ff8a00}50%{box-shadow:0 0 18px #fff,0 0 32px #ff5a00}}
+@keyframes photoSpin{to{transform:rotate(360deg)}}
+.level-menu{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;overflow:auto;min-height:0;padding:3px}
+.level-btn{border:2px solid #d8deea;border-radius:14px;background:#f3f5fa;padding:10px 4px;font-weight:900;font-size:clamp(13px,2vw,19px);color:#273449}
+.level-btn.done{background:#d9f7e5;border-color:#1eaa58;color:#087b38}
+.level-btn:disabled{opacity:.48;cursor:not-allowed;filter:grayscale(.5)}
+.level-btn.locked{background:#e8ebf1;color:#7b8494;border-color:#d4d9e2}
+.unlock-note{font-size:clamp(12px,1.8vw,16px);font-weight:800;color:#a15b08;text-align:center}
+.level-btn.current{border-color:#ff9f26;box-shadow:0 0 0 3px #ffbd6540}
+.game-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-shrink:0;font-weight:900;font-size:clamp(13px,2vw,21px)}
+.level-tag{color:#07833d;background:#dcf8e7;border-radius:9px;padding:4px 9px;white-space:nowrap}
+.back-btn{border:0;background:#e9edf5;color:#273449;border-radius:10px;padding:7px 12px;font-weight:800}
+#levelScreen{display:flex;flex-direction:column;gap:12px;min-height:0;flex:1}
+#gameScreen{display:none;flex-direction:column;gap:clamp(8px,1.2vh,13px);min-height:0;flex:1}
+.level-heading{text-align:center;font-size:clamp(18px,3vw,28px);font-weight:900}
+.level-note{text-align:center;color:#64748b;font-size:clamp(12px,1.8vw,16px)}
+@media (max-width:600px){
+  body{padding:6px}
+  .app{gap:7px}
+  .hero{flex-basis:clamp(105px,22vh,205px);border-radius:24px;gap:12px}
+  .portrait-wrap{max-width:42%;height:100%}
+  .quiz{padding:12px;gap:8px;border-radius:24px}
+  .question{min-height:2em}
+  .answer{min-height:clamp(46px,7.5vh,66px);border-width:2px}
+  .media{min-height:55px}
+  .next{min-height:48px}
+  .level-menu{gap:7px}
+  .level-btn{padding:9px 2px}
+}
+@media (max-height:650px){
+  .hero{flex-basis:19vh}
+  .quiz{gap:6px;padding:10px}
+  .answer{min-height:42px}
+  .question{font-size:clamp(15px,2.5vw,22px);min-height:1.7em}
+  .media{min-height:50px}
+  .next{min-height:42px}
+  .level-menu{gap:6px}
+  .level-btn{padding:6px 2px}
+}
+</style>
+</head>
+<body>
+<main class="app">
+<header class="hero">
+  <div class="portrait-wrap">
+    <img class="portrait" src="https://i.supaimg.com/51a76a25-074e-4631-9720-8cab29dd7f02/a97f3eee-11dc-411d-a0f3-6d6f974cd48d.png" alt="Assam Firsts">
+  </div>
+  <h1>Assam Firsts<br>Quiz</h1>
+</header>
+<section class="quiz">
+<div id="levelScreen">
+  <div class="level-heading">10 Quiz Levels</div>
+  <div class="level-note">Each level has 10 questions. To unlock the next level, you must answer a required number of questions correctly: 1, 2, 3, and so on.</div>
+  <div class="unlock-note" id="unlockNote">Level 1 is unlocked</div>
+  <div class="level-menu" id="levelMenu"></div>
+  <div class="media">
+    <div class="media-content">
+      <div class="media-title">🏆 Assam Firsts 🏆</div>
+      <div class="media-subtitle">Who was first? What came first?</div>
+    </div>
+    <span class="spark s1">✦</span><span class="spark s2">✧</span><span class="spark s3">✦</span>
+    <div class="equalizer"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  </div>
+</div>
+<div id="gameScreen">
+  <div class="game-head">
+    <button class="back-btn" id="backBtn">← Levels</button>
+    <span class="level-tag" id="levelLabel">1</span>
+    <span id="counter">Question 1 / 10</span>
+  </div>
+  <div class="topline"><span>Score: <b id="scoreTop">0</b></span><span id="totalProgress">Total 0 / 100</span></div>
+  <div class="progress"><span id="progressBar"></span></div>
+  <h2 class="question" id="question"></h2>
+  <div class="answers" id="answers"></div>
+  <div class="media">
+    <span class="spark s1">✦</span><span class="spark s2">✧</span><span class="spark s3">✦</span>
+    <div class="media-content">
+      <div class="media-title">🏆 Assam Firsts 🏆</div>
+      <div class="media-subtitle">Who was first? What came first?</div>
+    </div>
+    <div class="equalizer"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  </div>
+  <div class="bottom"><div class="score">Total Score: <span id="scoreBottom">0</span></div></div>
+  <button class="next" id="next" disabled>Next Question</button>
+  <div class="result" id="result">
+    <h2 id="resultTitle">Level Complete!</h2>
+    <p id="finalScore"></p>
+    <p id="resultMessage"></p>
+    <button class="restart" id="retryLevel">Try Again</button>
+    <button class="restart" id="toLevels">Choose a Level</button>
+  </div>
+</div>
+</section>
+</main>
+<script>
+const quiz = [
+/* Level 1 */
+{q:"Who was the first Chief Minister of Assam?",e:"🏛️",a:"Gopinath Bordoloi",o:["Bishnuram Medhi","Bimala Prasad Chaliha","Tarun Gogoi"]},
+{q:"Who was the first woman Chief Minister of Assam?",e:"👩‍💼",a:"Syeda Anwara Taimur",o:["Ajanta Neog","Renuka Devi Barkataki","Padma Kumari Gohain"]},
+{q:"Which was the first university in Assam?",e:"🎓",a:"Gauhati University",o:["Dibrugarh University","Assam Agricultural University","Tezpur University"]},
+{q:"When was Gauhati University established?",e:"📅",a:"1948",o:["1950","1947","1952"]},
+{q:"Who was the first Vice-Chancellor of Gauhati University?",e:"👨‍🏫",a:"Krishna Kanta Handiqui",o:["Banikantha Kakati","Surya Kumar Bhuyan","Birinchi Kumar Barua"]},
+{q:"Where was the first medical college in Assam established?",e:"🏥",a:"Dibrugarh",o:["Guwahati","Jorhat","Shillong"]},
+{q:"Who was the first ICS officer from Assam?",e:"📜",a:"Anandaram Baruah",o:["Gopinath Bordoloi","Krishna Kanta Handiqui","Lakshminath Bezbaroa"]},
+{q:"Which was the first bridge over the Brahmaputra in Assam?",e:"🌉",a:"Saraighat Bridge",o:["Kolia Bhomora Bridge","Bogibeel Bridge","Naranarayan Setu"]},
+{q:"When was Saraighat Bridge opened?",e:"📆",a:"1962",o:["1958","1965","1970"]},
+{q:"Who was the first non-Congress Chief Minister of Assam?",e:"🗳️",a:"Golap Borbora",o:["Prafulla Kumar Mahanta","Sarbananda Sonowal","Himanta Biswa Sarma"]},
+
+/* Level 2 */
+{q:"Who was the first woman Cabinet Minister of Assam?",e:"👩",a:"Padma Kumari Gohain",o:["Syeda Anwara Taimur","Renuka Devi Barkataki","Ajanta Neog"]},
+{q:"Who was the first woman Member of Parliament from Assam?",e:"🏛️",a:"Banilee Khongmen",o:["Nalinibala Devi","Renuka Devi Barkataki","Syeda Anwara Taimur"]},
+{q:"Who was the first woman Union Minister from Assam?",e:"🇮🇳",a:"Renuka Devi Barkataki",o:["Ajanta Neog","Syeda Anwara Taimur","Padma Kumari Gohain"]},
+{q:"Who was the first woman Finance Minister of Assam?",e:"💰",a:"Ajanta Neog",o:["Syeda Anwara Taimur","Renuka Devi Barkataki","Nalinibala Devi"]},
+{q:"Who was the first woman president of Asam Sahitya Sabha?",e:"📚",a:"Nalinibala Devi",o:["Mammoni Raisom Goswami","Indira Goswami","Padmavati Devi Phukanani"]},
+{q:"Who was the first woman novelist in Assamese?",e:"✍️",a:"Padmavati Devi Phukanani",o:["Nalinibala Devi","Mammoni Raisom Goswami","Rajn​ikanta Bordoloi"]},
+{q:"Who was the first woman IAS officer from Assam?",e:"👩‍💼",a:"Parul Devi Das",o:["Sanjukta Parashar","Yamini Hazarika","Ajanta Neog"]},
+{q:"Who was the first woman IPS officer from Assam?",e:"👮‍♀️",a:"Sanjukta Parashar",o:["Parul Devi Das","Yamini Hazarika","Renuka Devi Barkataki"]},
+{q:"Who was the first woman Jnanpith Award winner from Assam?",e:"🏆",a:"Mamm​oni Raisom Goswami (Indira Goswami)",o:["Nalinibala Devi","Homen Borgohain","Birendra Kumar Bhattacharya"]},
+{q:"Who was the first woman Sahitya Akademi Award winner from Assam?",e:"📖",a:"Nalinibala Devi",o:["Mamm​oni Raisom Goswami","Padmavati Devi Phukanani","Rajn​ikanta Bordoloi"]},
+
+/* Level 3 */
+{q:"Which was the first colour film from Assam?",e:"🎬",a:"Pujari (or Puja)",o:["Joymoti","Indramalati","Rupkonwar"]},
+{q:"Who was the first film director in Assamese cinema?",e:"🎥",a:"Jyotiprasad Agarwala",o:["Bhupen Hazarika","Rupkonwar Jyotiprasad","Pramathesh Barua"]},
+{q:"Which was the first Assamese film?",e:"🎞️",a:"Joymoti",o:["Indramalati","Pujari","Rupkonwar"]},
+{q:"When was Joymoti released?",e:"📅",a:"1935",o:["1930","1940","1948"]},
+{q:"Where was the first film studio in Assam located?",e:"🏭",a:"Bholaguri (Jyotiprasad's studio)",o:["Guwahati","Dibrugarh","Jorhat"]},
+{q:"When was the first radio station in Assam established?",e:"📻",a:"1948 (Guwahati)",o:["1950","1947","1952"]},
+{q:"When was the first High Court in Assam established?",e:"⚖️",a:"1948",o:["1950","1947","1952"]},
+{q:"Who was the first Chief Justice of the Gauhati High Court?",e:"👨‍⚖️",a:"Hiralal Deka",o:["Parbati Kumar Goswami","Krishna Kanta Handiqui","Anandaram Baruah"]},
+{q:"Which was the first tea research institute in Assam?",e:"🍵",a:"Tocklai Tea Research Centre",o:["Assam Agricultural University","Gauhati University","Dibrugarh University"]},
+{q:"Where is Tocklai Tea Research Centre located?",e:"📍",a:"Jorhat",o:["Dibrugarh","Guwahati","Tezpur"]},
+
+/* Level 4 */
+{q:"Who was the first woman freedom fighter martyr from Assam?",e:"🕊️",a:"Kanaklata Barua",o:["Kushal Konwar","Maniram Dewan","Piyali Phukan"]},
+{q:"Who was the first Bharat Ratna awardee from Assam?",e:"🏅",a:"Gopinath Bordoloi (posthumously)",o:["Bhupen Hazarika","Mamm​oni Raisom Goswami","Lakshminath Bezbaroa"]},
+{q:"Who was the first full-term non-Congress Chief Minister of Assam?",e:"🗳️",a:"Prafulla Kumar Mahanta",o:["Golap Borbora","Sarbananda Sonowal","Himanta Biswa Sarma"]},
+{q:"Who was the first BJP Chief Minister of Assam?",e:"🇮🇳",a:"Sarbananda Sonowal",o:["Himanta Biswa Sarma","Prafulla Kumar Mahanta","Golap Borbora"]},
+{q:"Who was the youngest Chief Minister of Assam?",e:"👶",a:"Prafulla Kumar Mahanta (33 years)",o:["Golap Borbora","Sarbananda Sonowal","Himanta Biswa Sarma"]},
+{q:"Who was the first Governor of Assam after Independence?",e:"🏛️",a:"Sir Akbar Hydari",o:["Gopinath Bordoloi","Bishnuram Medhi","Jawaharlal Nehru"]},
+{q:"Who was the first woman High Court judge from Assam?",e:"👩‍⚖️",a:"Meera Sharma",o:["Parul Devi Das","Sanjukta Parashar","Ajanta Neog"]},
+{q:"Who was the first woman college principal in Assam?",e:"👩‍🏫",a:"Rajabala Das",o:["Nalinibala Devi","Padmavati Devi Phukanani","Syeda Anwara Taimur"]},
+{q:"Which was the first women's magazine in Assam?",e:"📰",a:"Ghar Jeuti",o:["Bahi","Jonaki","Asomiya Pratidin"]},
+{q:"When was Ghar Jeuti first published?",e:"📅",a:"1927",o:["1920","1930","1940"]},
+
+/* Level 5 */
+{q:"Which is considered the first modern Assamese novel?",e:"📕",a:"Bhanumati (by Padmavati Devi Phukanani) or Sudharmar Upakhyan",o:["Maniram Dewan","Jibonor Batot","Xeuji Pator Kahini"]},
+{q:"Who was the first prose writer in Assamese literature?",e:"✍️",a:"Anandaram Dhekial Phukan",o:["Lakshminath Bezbaroa","Hemchandra Barua","Gunabhiram Barua"]},
+{q:"Which was the first Assamese dictionary?",e:"📖",a:"Hemkosh (by Hemchandra Barua)",o:["Chandrakanta Abhidhan","Asomiya Abhidhan","Jonaki"]},
+{q:"Which was the first Assamese newspaper?",e:"📰",a:"Orunodoi",o:["Bahi","Jonaki","Asomiya Pratidin"]},
+{q:"When was Orunodoi first published?",e:"📅",a:"1846",o:["1836","1856","1866"]},
+{q:"Which was the first English newspaper from Assam?",e:"🗞️",a:"The Assam Tribune",o:["The Hindu","The Times of India","The Indian Express"]},
+{q:"Who were among the first women journalists/editors in Assam?",e:"👩‍💻",a:"Kamala Roy Choudhury and Kanaklata Chaliha (Ghar Jeuti)",o:["Nalinibala Devi","Padmavati Devi","Renuka Devi"]},
+{q:"Who was the first president of Asam Sahitya Sabha?",e:"📚",a:"Padmanath Gohain Baruah",o:["Lakshminath Bezbaroa","Sarbeswar Barua","Chandradhar Barua"]},
+{q:"When was Asam Sahitya Sabha established?",e:"🏛️",a:"1917",o:["1912","1920","1925"]},
+{q:"Who was the first recipient of the title 'Sahityarathi' in Assam?",e:"🏅",a:"Lakshminath Bezbaroa",o:["Hemchandra Barua","Gunabhiram Barua","Padmanath Gohain Baruah"]},
+
+/* Level 6 */
+{q:"Where was the first oil refinery in Assam?",e:"⛽",a:"Nunmati (Guwahati)",o:["Digboi","Dibrugarh","Jorhat"]},
+{q:"When was the Nunmati oil refinery established?",e:"📅",a:"1962",o:["1958","1965","1970"]},
+{q:"Which is the first airport in Assam?",e:"✈️",a:"Lokpriya Gopinath Bordoloi International Airport (Guwahati)",o:["Dibrugarh Airport","Jorhat Airport","Tezpur Airport"]},
+{q:"When was the first railway line in Assam laid?",e:"🚂",a:"1881 (Dibrugarh–Sadiya)",o:["1875","1890","1900"]},
+{q:"When did the first television station in Assam begin?",e:"📺",a:"1982 (Guwahati)",o:["1975","1980","1985"]},
+{q:"Where were the first television serials/programmes broadcast in Assam?",e:"📡",a:"Guwahati Doordarshan",o:["Dibrugarh","Jorhat","Shillong"]},
+{q:"Where is the first Sainik School in Assam?",e:"🎖️",a:"Goalpara",o:["Guwahati","Dibrugarh","Jorhat"]},
+{q:"Where is the first state museum in Assam?",e:"🏛️",a:"Guwahati",o:["Dibrugarh","Jorhat","Tezpur"]},
+{q:"Where is the first zoo in Assam?",e:"🦏",a:"Guwahati (Assam State Zoo)",o:["Kaziranga","Manas","Nameri"]},
+{q:"Where is the first women's university in Assam?",e:"👩‍🎓",a:"Jorhat (Assam Women's University)",o:["Guwahati","Dibrugarh","Tezpur"]},
+
+/* Level 7 */
+{q:"Who was the first Ahom king of Assam?",e:"👑",a:"Swargadeo Sukaphaa",o:["Rudra Singha","Pratap Singha","Gadadhar Singha"]},
+{q:"When did Sukaphaa enter Assam?",e:"📅",a:"1228 CE",o:["1200 CE","1250 CE","1300 CE"]},
+{q:"Where was the first capital of the Ahom kingdom?",e:"🏰",a:"Charaideo",o:["Sivasagar","Rangpur","Garhgaon"]},
+{q:"Who was the first Koch king?",e:"👑",a:"Biswa Singha",o:["Nara Narayan","Chilarai","Raghudev"]},
+{q:"Who is regarded as the greatest king of the Koch kingdom?",e:"⚔️",a:"Nara Narayan",o:["Biswa Singha","Chilarai","Raghudev"]},
+{q:"What was Chilarai's real name?",e:"🗡️",a:"Shukladhwaj",o:["Nara Narayan","Biswa Singha","Raghudev"]},
+{q:"What were the ancient names of Assam?",e:"🗺️",a:"Kamarupa / Pragjyotishpura",o:["Ahom","Koch","Chutia"]},
+{q:"Which was the first ruling dynasty of Kamarupa?",e:"📜",a:"Varman dynasty",o:["Mlechchha dynasty","Pala dynasty","Ahom"]},
+{q:"Who founded the Varman dynasty?",e:"👑",a:"Pushyavarman",o:["Bhaskaravarman","Salastambha","Brahmapala"]},
+{q:"Which Chinese traveller visited Assam during Bhaskaravarman's reign?",e:"🧳",a:"Xuanzang (Hiuen Tsang)",o:["Faxian","Yijing","Marco Polo"]},
+
+/* Level 8 */
+{q:"Who was the first British Commissioner of Assam?",e:"🇬🇧",a:"David Scott",o:["John Macleod","Captain Neufville","Robert Clive"]},
+{q:"When did British rule begin in Assam?",e:"📅",a:"1826 (Treaty of Yandabo)",o:["1824","1830","1857"]},
+{q:"When was the Treaty of Yandabo signed?",e:"📜",a:"1826",o:["1824","1832","1858"]},
+{q:"Who was among the earliest leaders of the revolt in Assam?",e:"✊",a:"Maniram Dewan",o:["Piyali Phukan","Kanaklata Barua","Kushal Konwar"]},
+{q:"In which year was Maniram Dewan executed?",e:"🕯️",a:"1858",o:["1857","1860","1850"]},
+{q:"In which year did Kanaklata Barua become a martyr?",e:"🕊️",a:"1942",o:["1940","1945","1935"]},
+{q:"When was the first Assam Legislative Assembly election held?",e:"🗳️",a:"1937",o:["1946","1952","1935"]},
+{q:"When was Gopinath Bordoloi first appointed Premier of Assam?",e:"🏛️",a:"1946",o:["1947","1950","1948"]},
+{q:"When did India's First Five-Year Plan begin in Assam?",e:"📊",a:"1951–56 (during Bishnuram Medhi's period)",o:["1947–52","1956–61","1961–66"]},
+{q:"When was the Panchayati Raj system first introduced in Assam?",e:"🏘️",a:"During Bishnuram Medhi's tenure",o:["During Gopinath Bordoloi's tenure","During Bimala Prasad Chaliha's tenure","During Tarun Gogoi's tenure"]},
+
+/* Level 9 */
+{q:"Who was the first Assamese to become a judge of the Supreme Court of India?",e:"⚖️",a:"Parbati Kumar Goswami",o:["Hiralal Deka","Baharul Islam","Meera Sharma"]},
+{q:"Who was the first Chief Election Commissioner of India from Assam?",e:"🗳️",a:"Harishankar Brahma",o:["T. N. Seshan","S. Y. Quraishi","Nabin Chandra Chutia"]},
+{q:"Who was the first Assamese to reach the Arctic?",e:"❄️",a:"Raghav Chandra Deka",o:["Bhupen Hazarika","Jyotiprasad Agarwala","Krishna Kanta Handiqui"]},
+{q:"Who was the first Assamese engineer to qualify in Britain?",e:"🔧",a:"Bali Narayan Bora",o:["Anandaram Baruah","Krishna Kanta Handiqui","Gopinath Bordoloi"]},
+{q:"Who was the first recipient of a doctorate in Assamese linguistics?",e:"🎓",a:"Dr. Banikanta Kakati",o:["Krishna Kanta Handiqui","Surya Kumar Bhuyan","Birinchi Kumar Barua"]},
+{q:"Who was the first newsreader on Guwahati Doordarshan?",e:"📺",a:"Pratap Bordoloi",o:["Bhupen Hazarika","Jyotiprasad Agarwala","Homen Borgohain"]},
+{q:"Who was the first woman writer from Assam to receive the Padma Shri?",e:"🏅",a:"Nalinibala Devi",o:["Mamm​oni Raisom Goswami","Padmavati Devi Phukanani","Rajn​ikanta Bordoloi"]},
+{q:"Who was the first woman from Assam to receive the Jamnalal Bajaj Award?",e:"🏆",a:"Amal Prabha Das",o:["Nalinibala Devi","Mamm​oni Raisom Goswami","Kanaklata Barua"]},
+{q:"Who was among the first women from Assam to become a Rajya Sabha member?",e:"🏛️",a:"Syeda Anwara Taimur",o:["Renuka Devi Barkataki","Ajanta Neog","Nalinibala Devi"]},
+{q:"Who was the first woman from Assam elected to the Rajya Sabha?",e:"👩",a:"Syeda Anwara Taimur (1988)",o:["Renuka Devi Barkataki","Ajanta Neog","Padma Kumari Gohain"]},
+
+/* Level 10 */
+{q:"Which Chief Minister of Assam died while in office?",e:"🕯️",a:"Gopinath Bordoloi",o:["Hiteswar Saikia","Bishnuram Medhi","Bimala Prasad Chaliha"]},
+{q:"Who was the first woman Chief Minister of Assam?",e:"⚠️",a:"Syeda Anwara Taimur",o:["Gopinath Bordoloi","Tarun Gogoi","Sarbananda Sonowal"]},
+{q:"Who was the first non-Congress Chief Minister of Assam to serve two terms?",e:"🔄",a:"Prafulla Kumar Mahanta",o:["Golap Borbora","Sarbananda Sonowal","Himanta Biswa Sarma"]},
+{q:"Who served as Chief Minister of Assam for the longest period?",e:"⏳",a:"Tarun Gogoi (15 years)",o:["Gopinath Bordoloi","Bishnuram Medhi","Prafulla Kumar Mahanta"]},
+{q:"Who was the first Chief Minister of Assam from the BJP?",e:"🇮🇳",a:"Sarbananda Sonowal",o:["Himanta Biswa Sarma","Prafulla Kumar Mahanta","Golap Borbora"]},
+{q:"Who is the current Chief Minister of Assam?",e:"🏛️",a:"Himanta Biswa Sarma",o:["Sarbananda Sonowal","Tarun Gogoi","Prafulla Kumar Mahanta"]},
+{q:"Which Chief Minister of Assam received the Bharat Ratna?",e:"🏅",a:"Gopinath Bordoloi",o:["Tarun Gogoi","Hiteswar Saikia","Bishnuram Medhi"]},
+{q:"Which Chief Minister of Assam was popularly known as 'Lokapriya'?",e:"❤️",a:"Gopinath Bordoloi (Lokapriya)",o:["Tarun Gogoi","Sarbananda Sonowal","Himanta Biswa Sarma"]},
+{q:"Who served as Premier of Assam before Independence and later became Chief Minister?",e:"📜",a:"Gopinath Bordoloi",o:["Bishnuram Medhi","Bimala Prasad Chaliha","Syeda Anwara Taimur"]},
+{q:"Who was the first woman and Muslim Chief Minister of Assam?",e:"👩‍💼",a:"Syeda Anwara Taimur",o:["Ajanta Neog","Renuka Devi Barkataki","Padma Kumari Gohain"]}
+];
+
+const questions = quiz.map((item, index) => {
+  const options = [...item.o, item.a];
+  for (let i = options.length - 1; i > 0; i--) {
+    const j = (index * 17 + i * 13 + 7) % (i + 1);
+    [options[i], options[j]] = [options[j], options[i]];
+  }
+  return { q: item.q, o: options, a: options.indexOf(item.a), e: item.e };
+});
+
+const LEVELS = 10, PER_LEVEL = 10, STORAGE_KEY = "assamProthomQuiz_v1";
+let saved = { completed: [], best: {}, inProgress: null };
+try { saved = { ...saved, ...JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}") }; } catch (e) {}
+let level = 0, questionIndex = 0, score = 0, answered = false;
+const $ = id => document.getElementById(id);
+
+function save() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saved)); } catch (e) {} }
+
+function sound(kind) {
+  try {
+    const C = window.AudioContext || window.webkitAudioContext;
+    if (!C) return;
+    const ctx = new C(), now = ctx.currentTime;
+    let tones, type, volume, duration, spacing;
+    if (kind === "correct") { tones = [523.25, 659.25, 783.99, 1046.5]; type = "sine"; volume = .13; duration = .23; spacing = .13; }
+    else if (kind === "wrong") { tones = [220, 165]; type = "triangle"; volume = .07; duration = .23; spacing = .08; }
+    else { tones = [587.33, 880]; type = "sine"; volume = .045; duration = .12; spacing = .045; }
+    tones.forEach((f, i) => {
+      const t = now + i * spacing, o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = type; o.frequency.setValueAtTime(f, t);
+      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(volume, t + .018);
+      g.gain.exponentialRampToValueAtTime(.0001, t + duration);
+      o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + duration + .02);
+    });
+    setTimeout(() => ctx.close(), 1200);
+  } catch (e) {}
+}
+document.addEventListener("click", () => sound("tap"), true);
+
+function isUnlocked(n) { return n === 0 || saved.completed.includes(n - 1); }
+
+function renderLevels() {
+  $("levelScreen").style.display = "flex";
+  $("gameScreen").style.display = "none";
+  const menu = $("levelMenu");
+  menu.innerHTML = "";
+  for (let i = 0; i < LEVELS; i++) {
+    const done = saved.completed.includes(i), unlocked = isUnlocked(i);
+    const b = document.createElement("button");
+    b.className = "level-btn" + (done ? " done" : "") + (i === level ? " current" : "") + (!unlocked ? " locked" : "");
+    b.textContent = done ? "✓ " + (i + 1) : (!unlocked ? "🔒 " : "") + (i + 1);
+    b.disabled = !unlocked;
+    if (unlocked) b.onclick = () => startLevel(i);
+    menu.appendChild(b);
+  }
+  const next = saved.completed.length >= LEVELS ? "All 10 levels completed!" : `Level ${Math.min(LEVELS, saved.completed.length + 1)} is unlocked`;
+  $("unlockNote").textContent = next;
+}
+
+function startLevel(n) {
+  if (!isUnlocked(n)) return;
+  level = n; questionIndex = 0; score = 0; answered = false;
+  saved.inProgress = { level: n, index: 0, score: 0 }; save();
+  $("levelScreen").style.display = "none";
+  $("gameScreen").style.display = "flex";
+  $("result").style.display = "none";
+  $("question").style.display = "flex";
+  $("answers").style.display = "grid";
+  $("next").style.display = "block";
+  $("backBtn").style.display = "inline-block";
+  document.querySelector("#gameScreen .media").style.display = "flex";
+  document.querySelector("#gameScreen .bottom").style.display = "flex";
+  renderQuestion();
+}
+
+function renderQuestion() {
+  answered = false;
+  const gi = level * 10 + questionIndex;
+  const item = questions[gi];
+  $("levelLabel").textContent = String(level + 1);
+  $("counter").textContent = `Question ${questionIndex + 1} / 10`;
+  $("scoreTop").textContent = score;
+  $("scoreBottom").textContent = score;
+  $("totalProgress").textContent = `Total ${gi + 1} / 100`;
+  $("progressBar").style.width = (questionIndex / 10 * 100) + "%";
+  $("question").textContent = item.q;
+  $("answers").innerHTML = "";
+  item.o.forEach((v, i) => {
+    const b = document.createElement("button");
+    b.className = "answer";
+    b.textContent = String.fromCharCode(65 + i) + ". " + v;
+    b.onclick = () => choose(i);
+    $("answers").appendChild(b);
+  });
+  $("next").disabled = true;
+  $("next").classList.remove("ready");
+  $("next").textContent = questionIndex === 9 ? "Complete Level" : "Next Question";
+}
+
+function choose(choice) {
+  if (answered) return;
+  answered = true;
+  const correct = questions[level * 10 + questionIndex].a;
+  [...$("answers").children].forEach((b, i) => {
+    b.disabled = true;
+    if (i === correct) b.classList.add("correct");
+    else if (i === choice) b.classList.add("wrong");
+  });
+  if (choice === correct) { score++; sound("correct"); }
+  else sound("wrong");
+  $("scoreTop").textContent = score;
+  $("scoreBottom").textContent = score;
+  $("next").disabled = false;
+  $("next").classList.add("ready");
+  saved.inProgress = { level, index: questionIndex, score }; save();
+}
+
+$("next").onclick = () => {
+  if (!answered) return;
+  if (questionIndex < 9) {
+    questionIndex++;
+    saved.inProgress = { level, index: questionIndex, score }; save();
+    renderQuestion();
+  } else completeLevel();
+};
+
+function completeLevel() {
+  const required = level + 1;
+  const passed = score >= required;
+  saved.best[level] = Math.max(saved.best[level] || 0, score);
+  if (passed && !saved.completed.includes(level)) saved.completed.push(level);
+  saved.inProgress = null; save();
+  $("progressBar").style.width = "100%";
+  $("question").style.display = "none";
+  $("answers").style.display = "none";
+  document.querySelector("#gameScreen .media").style.display = "none";
+  document.querySelector("#gameScreen .bottom").style.display = "none";
+  $("next").style.display = "none";
+  $("backBtn").style.display = "none";
+  $("result").style.display = "flex";
+  $("finalScore").textContent = `Your Score: ${score} / 10`;
+  $("resultTitle").textContent = passed ? "Level Complete!" : "Challenge Not Completed";
+  if (passed) {
+    $("resultMessage").textContent = level === LEVELS - 1
+      ? "Congratulations! You have completed all 10 levels."
+      : `You answered at least ${required} questions correctly. Level ${level + 2} is now unlocked.`;
+    $("retryLevel").style.display = "none";
+  } else {
+    $("resultMessage").textContent = `You need at least ${required} correct answers to unlock the next level. Try again!`;
+    $("retryLevel").style.display = "inline-block";
+  }
+}
+
+$("backBtn").onclick = () => { saved.inProgress = null; save(); renderLevels(); };
+$("retryLevel").onclick = () => startLevel(level);
+$("toLevels").onclick = renderLevels;
+renderLevels();
+</script>
+</body>
+</html>

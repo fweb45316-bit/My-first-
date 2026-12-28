@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Invention Quiz</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden}
+body{
+  font-family:"Arial",sans-serif;
+  color:#172033;
+  background:radial-gradient(circle at 15% 10%,#52677c 0,#182b42 48%,#0d1728 100%);
+  display:flex;align-items:center;justify-content:center;
+  padding:clamp(6px,1.5vw,18px);
+}
+.app{
+  width:min(100%,1050px);height:100%;max-height:950px;
+  display:flex;flex-direction:column;gap:clamp(7px,1.2vh,13px);
+}
+.hero{
+  flex:0 0 clamp(112px,25vh,260px);min-height:0;
+  border-radius:clamp(18px,3vw,34px);
+  background:linear-gradient(110deg,#ff9d21,#ffd16a 55%,#ff9d21);
+  box-shadow:0 7px 24px #ffb33d55,inset 0 0 0 2px #ffffff55;
+  display:flex;align-items:center;justify-content:center;
+  padding:14px;text-align:center;position:relative;overflow:hidden;
+}
+.hero:before,.hero:after{content:"";position:absolute;border:2px solid #fff7;border-radius:50%;width:150px;height:150px}
+.hero:before{left:-65px;top:-80px}.hero:after{right:-70px;bottom:-100px}
+.hero h1{
+  font-size:clamp(27px,5vw,55px);font-weight:900;line-height:1.35;
+  color:#182033;text-shadow:0 2px 0 #fff8,0 4px 10px #6c3b1740;
+  position:relative;z-index:1;
+}
+.quiz{
+  flex:1;min-height:0;background:#fff;border-radius:clamp(20px,3vw,34px);
+  padding:clamp(13px,2.4vw,25px);display:flex;flex-direction:column;
+  gap:clamp(8px,1.35vh,14px);box-shadow:0 8px 30px #0003;overflow:hidden;
+}
+.topline{display:flex;align-items:center;justify-content:space-between;font-size:clamp(14px,2.1vw,22px);font-weight:800}
+.progress{height:clamp(10px,1.7vh,17px);background:#dedfe3;border-radius:99px;overflow:hidden;flex-shrink:0}
+.progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff9b20,#ffca55);border-radius:99px;transition:width .3s}
+.question{
+  font-size:clamp(19px,3.2vw,34px);font-weight:900;line-height:1.35;
+  min-height:2.3em;display:flex;align-items:center;
+}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:clamp(7px,1.3vw,14px);flex-shrink:0}
+.answer{
+  min-height:clamp(48px,8.5vh,84px);border:3px solid #dce1eb;border-radius:clamp(13px,2vw,22px);
+  background:#f2f5fb;color:#1d293b;text-align:left;padding:8px clamp(10px,2vw,22px);
+  font-size:clamp(14px,2.3vw,23px);font-weight:750;cursor:pointer;
+  transition:transform .15s,border-color .15s,background .15s;
+}
+.answer:active{transform:scale(.98)}
+.answer:disabled{cursor:default}
+.answer.correct{background:#d9f7e5;border-color:#20a65a;color:#126b37}
+.answer.wrong{background:#ffe0e0;border-color:#e24b4b;color:#a51e1e}
+.media{
+  flex:1;min-height:70px;border-radius:clamp(14px,2vw,24px);overflow:hidden;
+  background:linear-gradient(135deg,#302e68,#48256b);position:relative;
+  display:flex;align-items:center;justify-content:center;
+}
+.media img{width:100%;height:100%;object-fit:contain;display:block}
+.media:after{content:"";position:absolute;inset:0;pointer-events:none;border:1px solid #ffffff22;border-radius:inherit}
+.bottom{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-shrink:0}
+.score{font-size:clamp(15px,2.4vw,23px);font-weight:850}
+.next{
+  min-height:clamp(48px,7.5vh,72px);border:0;border-radius:18px;
+  background:#a9a9a9;color:#fff;font-size:clamp(17px,2.8vw,26px);font-weight:900;
+  width:100%;cursor:not-allowed;flex-shrink:0;
+}
+.next.ready{background:linear-gradient(100deg,#ff9b20,#f6b83c);cursor:pointer;box-shadow:0 5px 14px #ffae3645}
+.result{display:none;text-align:center;flex:1;align-items:center;justify-content:center;flex-direction:column;gap:14px}
+.result h2{font-size:clamp(25px,5vw,46px)}
+.result p{font-size:clamp(19px,3vw,28px);font-weight:800}
+.restart{border:0;border-radius:14px;padding:13px 30px;background:#ff9f26;color:#172033;font-size:20px;font-weight:900}
+@media (max-width:600px){
+  body{padding:6px}
+  .app{gap:7px}
+  .hero{flex-basis:clamp(105px,22vh,205px);border-radius:24px}
+  .quiz{padding:12px;gap:8px;border-radius:24px}
+  .question{min-height:2.25em}
+  .answer{min-height:clamp(46px,7.5vh,66px);border-width:2px}
+  .media{min-height:65px}
+  .next{min-height:48px}
+}
+@media (max-height:650px){
+  .hero{flex-basis:19vh}
+  .quiz{gap:6px;padding:10px}
+  .answer{min-height:42px}
+  .question{font-size:clamp(17px,2.7vw,25px);min-height:1.8em}
+  .media{min-height:55px}
+  .next{min-height:42px}
+}
+
+.hero{justify-content:flex-start;text-align:left;gap:clamp(14px,3vw,34px)}
+.hero h1{text-align:left}
+.portrait-wrap{height:100%;max-height:220px;aspect-ratio:1;flex:0 0 auto;position:relative;display:grid;place-items:center}
+.portrait-wrap:before{content:"";position:absolute;inset:-7px;border-radius:30px;border:4px solid #fff;box-shadow:0 0 10px #fff,0 0 20px #ff8a00;animation:photoRing 2.5s linear infinite}
+.portrait-wrap:after{content:"";position:absolute;inset:-12px;border-radius:35px;border:2px dashed #fff9;animation:photoSpin 9s linear infinite}
+.portrait{width:100%;height:100%;max-height:none;aspect-ratio:1;border:0;position:relative;z-index:1;border-radius:20px;object-fit:cover}
+@keyframes photoRing{0%,100%{box-shadow:0 0 8px #fff,0 0 15px #ff8a00}50%{box-shadow:0 0 18px #fff,0 0 32px #ff5a00}}
+@keyframes photoSpin{to{transform:rotate(360deg)}}
+.level-menu{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;overflow:auto;min-height:0;padding:3px}
+.level-btn{border:2px solid #d8deea;border-radius:14px;background:#f3f5fa;padding:10px 4px;font-weight:900;font-size:clamp(13px,2vw,19px);color:#273449}
+.level-btn.done{background:#d9f7e5;border-color:#1eaa58;color:#087b38}
+.level-btn:disabled{opacity:.48;cursor:not-allowed;filter:grayscale(.5)}
+.level-btn.locked{background:#e8ebf1;color:#7b8494;border-color:#d4d9e2}
+.unlock-note{font-size:clamp(12px,1.8vw,16px);font-weight:800;color:#a15b08;text-align:center}
+.level-btn.current{border-color:#ff9f26;box-shadow:0 0 0 3px #ffbd6540}
+.game-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-shrink:0;font-weight:900;font-size:clamp(13px,2vw,21px)}
+.level-tag{color:#07833d;background:#dcf8e7;border-radius:9px;padding:4px 9px;white-space:nowrap}
+.back-btn{border:0;background:#e9edf5;color:#273449;border-radius:10px;padding:7px 12px;font-weight:800}
+#levelScreen{display:flex;flex-direction:column;gap:12px;min-height:0;flex:1}
+#gameScreen{display:none;flex-direction:column;gap:clamp(8px,1.2vh,13px);min-height:0;flex:1}
+.level-heading{text-align:center;font-size:clamp(18px,3vw,28px);font-weight:900}
+.level-note{text-align:center;color:#64748b;font-size:clamp(12px,1.8vw,16px)}
+.quiz{gap:clamp(8px,1.2vh,13px)}
+@media(max-width:600px){.hero{gap:12px}.portrait-wrap{max-width:42%;height:100%}.level-menu{gap:7px}.level-btn{padding:9px 2px}}
+@media(max-height:650px){.hero{flex-basis:19vh}.level-menu{gap:6px}.level-btn{padding:6px 2px}}
+
+.media{flex:1;min-height:58px;border-radius:18px;overflow:hidden;position:relative;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#252d68,#54266d);isolation:isolate}
+.media:before,.media:after{content:"";position:absolute;border:2px solid #ffffff55;border-radius:50%;z-index:-1;width:clamp(90px,20vw,180px);height:clamp(90px,20vw,180px);animation:orbitGlow 4s ease-in-out infinite}
+.media:before{left:7%;top:5%}.media:after{right:8%;bottom:-40%}
+.media-content{text-align:center;color:#fff;z-index:1;padding:8px}
+.media-title{font-size:clamp(17px,2.8vw,28px);font-weight:900;animation:softPulse 2s ease-in-out infinite}
+.media-subtitle{font-size:clamp(11px,1.5vw,15px);opacity:.85;margin-top:4px}
+.spark{position:absolute;color:#fff;opacity:.8;font-size:22px;animation:twinkle 2.4s ease-in-out infinite}
+.spark.s1{left:22%;top:18%}.spark.s2{right:20%;top:18%;animation-delay:.7s}.spark.s3{right:10%;bottom:20%;animation-delay:1.2s}
+.equalizer{position:absolute;left:10%;right:10%;bottom:9%;height:20px;display:flex;align-items:center;justify-content:center;gap:5px}
+.equalizer i{display:block;width:5px;height:var(--h,12px);border-radius:20px;background:#f3c66b;animation:bars .8s ease-in-out infinite alternate;animation-delay:var(--d,0s)}
+.equalizer i:nth-child(3n){--h:18px;--d:.2s}.equalizer i:nth-child(3n+1){--h:10px;--d:.4s}.equalizer i:nth-child(3n+2){--h:23px;--d:.1s}
+@keyframes bars{from{transform:scaleY(.35);opacity:.65}to{transform:scaleY(1.15);opacity:1}}
+@keyframes softPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
+@keyframes twinkle{0%,100%{transform:scale(.7);opacity:.35}50%{transform:scale(1.2);opacity:1}}
+@keyframes orbitGlow{0%,100%{transform:scale(.94);opacity:.4}50%{transform:scale(1.06);opacity:.9}}
+</style>
+</head>
+<body>
+<main class="app">
+<header class="hero"><div class="portrait-wrap"><img class="portrait" src="https://i.supaimg.com/ad054955-8497-4a46-a57a-d32ab8732ea1/20823e78-80c4-4c58-9fee-1d8b7c4b2795.png" alt="Invention Quiz"></div><h1>Invention<br>Quiz</h1></header>
+<section class="quiz">
+<div id="levelScreen"><div class="level-heading">10 Quiz Levels</div><div class="level-note">Each level has 10 questions. Answer at least 1, 2, 3... questions correctly in the corresponding level to unlock the next level.</div><div class="unlock-note" id="unlockNote">Level 1 is unlocked</div><div class="level-menu" id="levelMenu"></div>
+<div class="media"><div class="media-content"><div class="media-title">💡 World of Inventions 💡</div><div class="media-subtitle">Who invented what?</div></div><span class="spark s1">✦</span><span class="spark s2">✧</span><span class="spark s3">✦</span><div class="equalizer"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div>
+<div id="gameScreen">
+<div class="game-head"><button class="back-btn" id="backBtn">← Levels</button><span class="level-tag" id="levelLabel">1</span><span id="counter">Question 1 / 10</span></div>
+<div class="topline"><span>Score: <b id="scoreTop">0</b></span><span id="totalProgress">Total 0 / 100</span></div><div class="progress"><span id="progressBar"></span></div>
+<h2 class="question" id="question"></h2><div class="answers" id="answers"></div>
+<div class="media"><span class="spark s1">✦</span><span class="spark s2">✧</span><span class="spark s3">✦</span><div class="media-content"><div class="media-title">💡 World of Inventions 💡</div><div class="media-subtitle">Who invented what?</div></div><div class="equalizer"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+<div class="bottom"><div class="score">মুঠ Score: <span id="scoreBottom">0</span></div></div><button class="next" id="next" disabled>Next Question</button>
+<div class="result" id="result"><h2 id="resultTitle">Level Complete!</h2><p id="finalScore"></p><p id="resultMessage"></p><button class="restart" id="retryLevel">Try Again</button><button class="restart" id="toLevels">Choose a Level</button></div>
+</div></section></main>
+<script>
+const quiz = [{q:"Who invented the telephone?",e:"📞",a:"Alekojendaro Grahamo Belo",o:["Tomachho Edichono","Nikola Techhola","Gugoliyo়Elomo Markoni"]},
+{q:"Who invented the light bulb?",e:"💡",a:"Tomachho Alobha Edichono",o:["Alekojendaro Grahamo Belo","Benyjamino Phrengkolino","Maikelo Pherade"]},
+{q:"Who invented the aeroplane?",e:"✈️",a:"Raito Bhatridboyo় (Arobhilo Aru Uilobaro)",o:["Lia'Nardo Da Bhinychi","Charlochho Lindobargo","Emeliyo়A Iyo়Aroharto"]},
+{q:"Who invented the radio?",e:"📻",a:"Gugoliyo়Elomo Markoni",o:["Tomachho Edichono","Alekojendaro Grahamo Belo","Nikola Techhola"]},
+{q:"Who invented penicillin?",e:"💊",a:"Alekojendaro Phleming",o:["Lui Pashturo","Edowardo Jenaro","Robarto Koko"]},
+{q:"Who invented the printing press?",e:"📰",a:"Johanechho Gutenobargo",o:["Benyjamino Phrengkolino","Uiliyo়Amo Keksotono","Lia'Nardo Da Bhinychi"]},
+{q:"Who invented the steam engine?",e:"🚂",a:"Jemochho Wato",o:["Jorjo Shtiphenochhono","Robarto Phulotono","Tomachho Niukomeno"]},
+{q:"Who developed the first practical automobile?",e:"🚗",a:"Karlo Benyjo",o:["Henori Phordo","Gotolibo Daimolaro","Robarto Phulotono"]},
+{q:"Who invented the World Wide Web (WWW)?",e:"🌐",a:"Timo Barnarchho-Li",o:["Bilo Getochho","Shtibho Jobochho","Marko Jukarobargo"]},
+{q:"Who invented X-rays?",e:"🦴",a:"Uilohelmo Rontogeno",o:["Meri Kiuri","Henori Bekorelo","Elobarto Ainoshtaino"]},
+{q:"Who invented dynamite?",e:"💣",a:"Alophredo No'Belo",o:["Robarto Apenohaimaro","Tomachho Edichono","Nikola Techhola"]},
+{q:"Who invented the telegraph and Morse code?",e:"📡",a:"Chemuwelo Morchho",o:["Alekojendaro Grahamo Belo","Tomachho Edichono","Gugoliyo়Elomo Markoni"]},
+{q:"Who invented the phonograph?",e:"🎵",a:"Tomachho Edichono",o:["Alekojendaro Grahamo Belo","Emilo Barlinaro","Gugoliyo়Elomo Markoni"]},
+{q:"Who invented the battery?",e:"🔋",a:"Elechandro Bholta",o:["Maikelo Pherade","Benyjamino Phrengkolino","Tomachho Edichono"]},
+{q:"Who invented the microscope?",e:"🔬",a:"Entoni Bhano Liuwenohuko",o:["Robarto Huko","Gelilia' Gelili","Aijako Niutono"]},
+{q:"Who invented the telescope?",e:"🔭",a:"Gelilia' Gelili",o:["Aijako Niutono","Johanechho Kepolaro","Taiko' Brahe"]},
+{q:"Who invented the diesel engine?",e:"🚛",a:"Rudolopho Dijelo",o:["Karlo Benyjo","Gotolibo Daimolaro","Henori Phordo"]},
+{q:"Who invented air conditioning?",e:"❄️",a:"Uilichho Keriyo়Aro",o:["Tomachho Edichono","Maikelo Pherade","Benyjamino Phrengkolino"]},
+{q:"Who invented the microwave oven?",e:"🍲",a:"Parchi Spensaro",o:["Tomachho Edichono","Alekojendaro Grahamo Belo","Rudolopho Dijelo"]},
+{q:"Who invented the laser?",e:"🔴",a:"Thiyo়Do'Ro Meimeno",o:["Elobarto Ainoshtaino","Nikola Techhola","Tomachho Edichono"]},
+{q:"Who invented the first mobile phone?",e:"📱",a:"Martino Kuparo",o:["Alekojendaro Grahamo Belo","Shtibho Jobochho","Bilo Getochho"]},
+{q:"Who developed the concept of the computer (Analytical Engine)?",e:"💻",a:"Charlochho Bebejo",o:["Elano Tyuring","Bilo Getochho","Shtibho Jobochho"]},
+{q:"Who invented the transistor?",e:"🔌",a:"Shbokoli, Bardino Aru Brateino",o:["Tomachho Edichono","Nikola Techhola","Maikelo Pherade"]},
+{q:"Who developed electronic television?",e:"📺",a:"Philo Pharnochhowortho",o:["Jono Logi Beyo়Ardo","Tomachho Edichono","Alekojendaro Grahamo Belo"]},
+{q:"Who invented basketball?",e:"🏀",a:"Jemochho Neismitho",o:["Maikelo Jordano","Uiliyo়Amo Morgano","Jeko Dempochhi"]},
+{q:"Who developed the modern zipper design?",e:"🧥",a:"Gidiyo়No Chhundobeko",o:["Eliyo়Achho Hau","Aijako Merito Chhinggaro","Tomachho Edichono"]},
+{q:"Who invented vulcanized rubber?",e:"🛞",a:"Charlochho Gudoiyo়Aro",o:["Jono Danolopo","Henori Phordo","Karlo Benyjo"]},
+{q:"Who invented the sewing machine?",e:"🧵",a:"Eliyo়Achho Hau",o:["Aijako Chhinggaro","Tomachho Edichono","Alekojendaro Grahamo Belo"]},
+{q:"Who developed the process of making paper?",e:"📄",a:"Chai Luno (Chino)",o:["Johanechho Gutenobargo","Benyjamino Phrengkolino","Lia'Nardo Da Bhinychi"]},
+{q:"Where was the wheel invented?",e:"⚙️",a:"Mechho'Potemiyo়A",o:["Mishoro","Chino","Bharoto"]},
+{q:"Where was gunpowder invented?",e:"🧨",a:"Chino",o:["Bharoto","Iuropo","Mishoro"]},
+{q:"Who invented the smallpox vaccine?",e:"💉",a:"Edowardo Jenaro",o:["Lui Pashturo","Alekojendaro Phleming","Robarto Koko"]},
+{q:"Who invented the stethoscope?",e:"🩺",a:"Rene Lenoneko",o:["Hipo'Kretichho","Uiliyo়Amo Harbhe","Lui Pashturo"]},
+{q:"Who invented the modern use of anesthesia?",e:"😷",a:"Uiliyo়Amo Mortono",o:["Jochepho Lishtaro","Phlo'Renso Naitinggelo","Lui Pashturo"]},
+{q:"Who invented Braille?",e:"👆",a:"Lui Breilo",o:["Heleno Kelaro","Tomachho Edichono","Alekojendaro Grahamo Belo"]},
+{q:"Who invented the elevator safety brake?",e:"🛗",a:"Elichha A'Tichho",o:["Tomachho Edichono","Henori Phordo","Karlo Benyjo"]},
+{q:"Who developed the practical typewriter?",e:"⌨️",a:"Krishtopharo Lethomo Shbo'Lochho",o:["Tomachho Edichono","Alekojendaro Grahamo Belo","Charlochho Bebejo"]},
+{q:"Who developed the development of the camera (daguerreotype)?",e:"📷",a:"Lui Degero",o:["Jorjo Ishtomeno","Tomachho Edichono","Bhiktoro Hugo'"]},
+{q:"Who developed commercial motion pictures?",e:"🎬",a:"Lumiyo়Ero Bhatridboyo়",o:["Tomachho Edichono","Charli Chapolino","Jorjo Meliyo়Echho"]},
+{q:"Who invented the hot-air balloon?",e:"🎈",a:"Montogolophiyo়Aro Bhatridboyo়",o:["Raito Bhatridboyo়","Lia'Nardo Da Bhinychi","Charlochho Lindobargo"]},
+{q:"Who developed the practical internal combustion engine?",e:"🔥",a:"Niko'Lachho A'To'",o:["Rudolopho Dijelo","Karlo Benyjo","Jemochho Wato"]},
+{q:"Who developed the AC electrical system?",e:"⚡",a:"Nikola Techhola",o:["Tomachho Edichono","Maikelo Pherade","Benyjamino Phrengkolino"]},
+{q:"Who invented the lightning rod?",e:"🌩️",a:"Benyjamino Phrengkolino",o:["Maikelo Pherade","Tomachho Edichono","Nikola Techhola"]},
+{q:"Who invented the electron?",e:"⚛️",a:"Je.Je. Tomochhono",o:["Arneshto Radarophordo","Nilochho Bo'Horo","Elobarto Ainoshtaino"]},
+{q:"Who invented radioactivity?",e:"☢️",a:"Henori Bekorelo",o:["Meri Kiuri","Arneshto Radarophordo","Uilohelmo Rontogeno"]},
+{q:"Who invented radium?",e:"💎",a:"Meri Kiuri",o:["Henori Bekorelo","Arneshto Radarophordo","Elobarto Ainoshtaino"]},
+{q:"Who developed the first practical steamship?",e:"🚢",a:"Robarto Phulotono",o:["Jemochho Wato","Jorjo Shtiphenochhono","Karlo Benyjo"]},
+{q:"Who developed the railway locomotive?",e:"🚆",a:"Jorjo Shtiphenochhono",o:["Jemochho Wato","Robarto Phulotono","Tomachho Niukomeno"]},
+{q:"Who invented the cotton gin?",e:"🌱",a:"Eli Huitoni",o:["Jono Diyo়Aro","Chairachho Mekokormiko","Henori Phordo"]},
+{q:"Who invented the mechanical reaper?",e:"🌾",a:"Chairachho Mekokormiko",o:["Eli Huitoni","Jono Diyo়Aro","Jemochho Wato"]},
+{q:"Who developed the Bessemer steelmaking process?",e:"🏗️",a:"Henori Bechhemaro",o:["Endru Karnegi","Jemochho Wato","Tomachho Edichono"]},
+{q:"Who developed the first practical helicopter?",e:"🚁",a:"Igoro Chhiko'Rchhoki",o:["Raito Bhatridboyo়","Lia'Nardo Da Bhinychi","Charlochho Lindobargo"]},
+{q:"Who invented the jet engine?",e:"🛫",a:"Phrengko Huitolo",o:["Raito Bhatridboyo়","Robarto Go'Dardo","Warnaro Bho'No Brauno"]},
+{q:"Who invented the liquid-fuel rocket?",e:"🚀",a:"Robarto Go'Dardo",o:["Warnaro Bho'No Brauno","Iuri Gagarino","Nilo Armoshtrng"]},
+{q:"Who developed the airship (Zeppelin)?",e:"🛩️",a:"Phardinendo Bho'No Jepelino",o:["Raito Bhatridboyo়","Gugoliyo়Elomo Markoni","Tomachho Edichono"]},
+{q:"Who invented the barometer?",e:"🌡️",a:"Ibhenyjelishta To'Richeli",o:["Blejo Paskelo","Gelilia' Gelili","Aijako Niutono"]},
+{q:"Who developed the mercury thermometer?",e:"🌡️",a:"Deniyo়Elo Gebriyo়Elo Pharenohaito",o:["Endarchho Chelochhiyo়Achho","Gelilia' Gelili","Aijako Niutono"]},
+{q:"Who invented the Celsius scale?",e:"🌡️",a:"Endarchho Chelochhiyo়Achho",o:["Deniyo়Elo Pharenohaito","Lordo Kelobhino","Gelilia'"]},
+{q:"Who developed the electric motor?",e:"⚙️",a:"Maikelo Pherade",o:["Tomachho Edichono","Nikola Techhola","Jemochho Wato"]},
+{q:"Who invented the dynamo (electric generator)?",e:"⚡",a:"Maikelo Pherade",o:["Tomachho Edichono","Nikola Techhola","Benyjamino Phrengkolino"]},
+{q:"Who invented airtight food preservation?",e:"🥫",a:"Niko'Lachho Eparto",o:["Lui Pashturo","Klerenso Bardochhoi","Tomachho Edichono"]},
+{q:"Who developed commercial frozen food?",e:"🧊",a:"Klerenso Bardochhoi",o:["Niko'Lachho Eparto","Lui Pashturo","Tomachho Edichono"]},
+{q:"Who invented the vacuum cleaner?",e:"🧹",a:"Hiubarto Chechilo Butho",o:["Tomachho Edichono","Jemochho Spenggolaro","Uilichho Keriyo়Aro"]},
+{q:"Who developed the modern washing machine?",e:"👕",a:"Elobha Phicharo",o:["Tomachho Edichono","Jemochho Wato","Henori Phordo"]},
+{q:"Who developed the practical refrigerator?",e:"🧊",a:"Karlo Bho'No Linde",o:["Tomachho Edichono","Maikelo Pherade","Uilichho Keriyo়Aro"]},
+{q:"Who invented the safety match?",e:"🔥",a:"Gushtabho Eriko Pachho",o:["Jono Wakaro","Tomachho Edichono","Alophredo No'Belo"]},
+{q:"Who invented the ballpoint pen?",e:"🖊️",a:"Lachhojolo' Biro'",o:["Tomachho Edichono","Luichho Wataromeno","Jorjo Parkaro"]},
+{q:"Who invented the computer mouse?",e:"🖱️",a:"Dogolachho Enggelobarto",o:["Bilo Getochho","Shtibho Jobochho","Elano Tyuring"]},
+{q:"Who invented the Internet protocol (TCP/IP)?",e:"🌍",a:"Bhintono Charpho Aru Robarto Kano",o:["Timo Barnarchho-Li","Bilo Getochho","Shtibho Jobochho"]},
+{q:"Who invented the Linux operating system?",e:"🐧",a:"Linachho To'Robhaldochho",o:["Bilo Getochho","Shtibho Jobochho","Richardo Shtolomeno"]},
+{q:"Who invented the Google search engine?",e:"🔍",a:"Leri Pejo Aru Chargei Brino",o:["Bilo Getochho","Marko Jukarobargo","Jepho Bejo'Chho"]},
+{q:"Who invented Facebook?",e:"📘",a:"Marko Jukarobargo",o:["Leri Pejo","Bilo Getochho","Shtibho Jobochho"]},
+{q:"Who invented the co-founder of Twitter (X)?",e:"🐦",a:"Jeko Do'Rchhi",o:["Marko Jukarobargo","Elono Masko","Bilo Getochho"]},
+{q:"Who developed the development of the iPhone?",e:"📱",a:"Epolo (Shtibho Jobochho)",o:["Maikro'Chhophto","Chemochhang","No'Kiyo়A"]},
+{q:"Who developed the first commercial personal computer (Apple II)?",e:"🖥️",a:"Shtibho Wojoniyo়Ako Aru Shtibho Jobochho",o:["Bilo Getochho","Charlochho Bebejo","Elano Tyuring"]},
+{q:"Who invented the microprocessor?",e:"🧠",a:"Phederiko Phagino (Intel Dolo)",o:["Bilo Getochho","Shtibho Jobochho","Charlochho Bebejo"]},
+{q:"Who developed the modern ATM?",e:"🏧",a:"Dono Wetojelo",o:["Tomachho Edichono","Alekojendaro Grahamo Belo","Henori Phordo"]},
+{q:"Who invented the Band-Aid?",e:"🩹",a:"Arlo Diksono",o:["Alekojendaro Phleming","Lui Pashturo","Jochepho Lishtaro"]},
+{q:"Who invented Velcro?",e:"🔗",a:"Jorjo Di Meshtrelo",o:["Gidiyo়No Chhundobeko","Eliyo়Achho Hau","Tomachho Edichono"]},
+{q:"Who developed LEGO bricks?",e:"🧱",a:"A'Le Kirko Krishtiyo়Anocheno",o:["Tomachho Edichono","Henori Phordo","Walto Dijoni"]},
+{q:"Who developed blue jeans?",e:"👖",a:"Lebhi Shtrauchho",o:["Henori Phordo","Tomachho Edichono","Jono Diyo়Aro"]},
+{q:"Who invented the Tetris game?",e:"🧩",a:"Eleksi Pajitnobho",o:["Bilo Getochho","Shtibho Jobochho","Chhigeru Miyo়Amo'To'"]},
+{q:"Who invented Super Glue (cyanoacrylate)?",e:"🧴",a:"Heri Kubharo",o:["Tomachho Edichono","Alekojendaro Phleming","Charlochho Gudoiyo়Aro"]},
+{q:"Who developed the practical telephone switchboard?",e:"☎️",a:"Alomono Shtro'Jaro",o:["Alekojendaro Grahamo Belo","Tomachho Edichono","Gugoliyo়Elomo Markoni"]},
+{q:"Who developed the modern fax machine?",e:"📠",a:"Alekojendaro Beno",o:["Alekojendaro Grahamo Belo","Tomachho Edichono","Gugoliyo়Elomo Markoni"]},
+{q:"Who developed radar?",e:"📡",a:"Robarto Watochhono-Wato",o:["Gugoliyo়Elomo Markoni","Nikola Techhola","Tomachho Edichono"]},
+{q:"Who developed sonar?",e:"🔊",a:"Polo Lenggobhino",o:["Robarto Watochhono-Wato","Gugoliyo়Elomo Markoni","Tomachho Edichono"]},
+{q:"Who developed the GPS system?",e:"🛰️",a:"Amerikano Protiroksha Bibhago (Dod)",o:["Nachha","Epolo","Gugolo"]},
+{q:"Who invented the first successful parachute test?",e:"🪂",a:"Jeko Garnerino",o:["Lia'Nardo Da Bhinychi","Raito Bhatridboyo়","Montogolophiyo়Aro Bhatridboyo়"]},
+{q:"Who developed the first practical submarine?",e:"潜艇",a:"Jono Holendo",o:["Robarto Phulotono","Nikola Techhola","Tomachho Edichono"]},
+{q:"Who invented the machine gun?",e:"🔫",a:"Richardo Getoling",o:["Chemuwelo Kolto","Hiramo Meksimo","Alophredo No'Belo"]},
+{q:"Who developed the commercial revolver?",e:"🔫",a:"Chemuwelo Kolto",o:["Richardo Getoling","Hiramo Meksimo","Alophredo No'Belo"]},
+{q:"Who invented the Maxim gun?",e:"💥",a:"Hiramo Meksimo",o:["Richardo Getoling","Chemuwelo Kolto","Alophredo No'Belo"]},
+{q:"Who invented Bakelite (the first synthetic plastic)?",e:"🧪",a:"Lia' Bekolendo",o:["Charlochho Gudoiyo়Aro","Tomachho Edichono","Alekojendaro Phleming"]},
+{q:"Who invented nylon?",e:"🧵",a:"Walechho Kero'Tarchho",o:["Lia' Bekolendo","Charlochho Gudoiyo়Aro","Tomachho Edichono"]},
+{q:"Who invented Teflon?",e:"🍳",a:"Royo় Plangketo",o:["Lia' Bekolendo","Walechho Kero'Tarchho","Tomachho Edichono"]},
+{q:"Who invented Kevlar?",e:"🛡️",a:"Shtephani Kowoleko",o:["Walechho Kero'Tarchho","Lia' Bekolendo","Royo় Plangketo"]},
+{q:"Who developed the first practical calculator?",e:"🔢",a:"Jeko Kilobi",o:["Charlochho Bebejo","Blejo Paskelo","Gotophraido Laibonijo"]},
+{q:"Who invented the integrated circuit (microchip)?",e:"💾",a:"Jeko Kilobi",o:["Robarto Noyo়Chho","Bilo Getochho","Shtibho Jobochho"]},
+{q:"Who developed fiber optics?",e:"📡",a:"Norindoro Sing Kapani",o:["Alekojendaro Grahamo Belo","Tomachho Edichono","Gugoliyo়Elomo Markoni"]}];
+/* The correct answer and three other options are shuffled for each question. */
+const questions = quiz.map((item, index) => {
+  const options = [...item.o, item.a];
+  // প্ৰশ্ন অনুসৰি স্থিৰভাৱে বিকল্পৰ ক্ৰম মিহলোৱা
+  for (let i = options.length - 1; i > 0; i--) {
+    const j = (index * 17 + i * 13 + 7) % (i + 1);
+    [options[i], options[j]] = [options[j], options[i]];
+  }
+  return { q: item.q, o: options, a: options.indexOf(item.a) };
+});
+const LEVELS=10,PER_LEVEL=10,STORAGE_KEY="inventionQuizEnglish_v1";
+let saved={completed:[],best:{},inProgress:null};try{saved={...saved,...JSON.parse(localStorage.getItem(STORAGE_KEY)||"{}")}}catch(e){}
+let level=0,questionIndex=0,score=0,answered=false;const $=id=>document.getElementById(id);
+function save(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(saved))}catch(e){}}
+function sound(kind){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const ctx=new C(),now=ctx.currentTime;let tones,type,volume,duration,spacing;if(kind==="correct"){tones=[523.25,659.25,783.99,1046.5];type="sine";volume=.13;duration=.23;spacing=.13}else if(kind==="wrong"){tones=[220,165];type="triangle";volume=.07;duration=.23;spacing=.08}else{tones=[587.33,880];type="sine";volume=.045;duration=.12;spacing=.045}tones.forEach((f,i)=>{const t=now+i*spacing,o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(volume,t+.018);g.gain.exponentialRampToValueAtTime(.0001,t+duration);o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+duration+.02)});setTimeout(()=>ctx.close(),1200)}catch(e){}}
+// কোমল টেপ-সাউন্ড: পেজৰ যিকোনো ঠাইত ক্লিক/টেপ কৰিলে বাজিব
+ document.addEventListener("click",()=>sound("tap"),true);
+function isUnlocked(n){return n===0||saved.completed.includes(n-1)}
+function renderLevels(){
+  $("levelScreen").style.display="flex";$("gameScreen").style.display="none";
+  const menu=$("levelMenu");menu.innerHTML="";
+  for(let i=0;i<LEVELS;i++){
+    const done=saved.completed.includes(i),unlocked=isUnlocked(i);
+    const b=document.createElement("button");
+    b.className="level-btn"+(done?" done":"")+(i===level?" current":"")+(!unlocked?" locked":"");
+    b.textContent=done?"✓ "+(i+1):(!unlocked?"🔒 ":"")+(i+1);
+    b.disabled=!unlocked;
+    if(unlocked)b.onclick=()=>startLevel(i);
+    menu.appendChild(b);
+  }
+  const next=saved.completed.length>=LEVELS? "All 10 levels completed!":`Level ${Math.min(LEVELS,saved.completed.length+1)} is unlocked`;
+  $("unlockNote").textContent=next;
+}
+function startLevel(n){
+  if(!isUnlocked(n))return;
+  level=n;questionIndex=0;score=0;answered=false;
+  saved.inProgress={level:n,index:0,score:0};save();
+  $("levelScreen").style.display="none";$("gameScreen").style.display="flex";
+  $("result").style.display="none";$("question").style.display="flex";
+  $("answers").style.display="grid";$("next").style.display="block";
+  $("backBtn").style.display="inline-block";
+  document.querySelector("#gameScreen .media").style.display="flex";
+  document.querySelector("#gameScreen .bottom").style.display="flex";
+  renderQuestion();
+}
+function renderQuestion(){answered=false;const gi=level*10+questionIndex,item=questions[gi];$("levelLabel").textContent=String(level+1);$("counter").textContent=`Question ${questionIndex+1} / 10`;$("scoreTop").textContent=score;$("scoreBottom").textContent=score;$("totalProgress").textContent=`Total ${gi+1} / 100`;$("progressBar").style.width=(questionIndex/10*100)+"%";$("question").textContent=item.q;$("answers").innerHTML="";item.o.forEach((v,i)=>{const b=document.createElement("button");b.className="answer";b.textContent=String.fromCharCode(65+i)+". "+v;b.onclick=()=>choose(i);$("answers").appendChild(b)});$("next").disabled=true;$("next").classList.remove("ready");$("next").textContent=questionIndex===9?"Complete Level":"Next Question"}
+function choose(choice){if(answered)return;answered=true;const correct=questions[level*10+questionIndex].a;[...$("answers").children].forEach((b,i)=>{b.disabled=true;if(i===correct)b.classList.add("correct");else if(i===choice)b.classList.add("wrong")});if(choice===correct){score++;sound("correct")}else sound("wrong");$("scoreTop").textContent=score;$("scoreBottom").textContent=score;$("next").disabled=false;$("next").classList.add("ready");saved.inProgress={level,index:questionIndex,score};save()}
+$("next").onclick=()=>{if(!answered)return;if(questionIndex<9){questionIndex++;saved.inProgress={level,index:questionIndex,score};save();renderQuestion()}else completeLevel()};
+function completeLevel(){
+  const required=level+1;
+  const passed=score>=required;
+  saved.best[level]=Math.max(saved.best[level]||0,score);
+  if(passed&&!saved.completed.includes(level))saved.completed.push(level);
+  saved.inProgress=null;save();
+  $("progressBar").style.width="100%";
+  $("question").style.display="none";$("answers").style.display="none";
+  document.querySelector("#gameScreen .media").style.display="none";
+  document.querySelector("#gameScreen .bottom").style.display="none";
+  $("next").style.display="none";$("backBtn").style.display="none";
+  $("result").style.display="flex";
+  $("finalScore").textContent=`আপোনাৰ Score: ${score} / 10`;
+  $("resultTitle").textContent=passed?"Level Complete!":"Challenge Not Completed";
+  if(passed){
+    $("resultMessage").textContent=level===LEVELS-1
+      ?"Congratulations! You have completed all 10 levels."
+      :`You answered at least ${required} questions correctly. Level ${level+2} is now unlocked.`;
+    $("retryLevel").style.display="none";
+  }else{
+    $("resultMessage").textContent=`এই লেভেল খুলিবলৈ কমেও ${required}টা শুদ্ধ উত্তৰ লাগিব। Try Again!`;
+    $("retryLevel").style.display="inline-block";
+  }
+}
+$("backBtn").onclick=()=>{saved.inProgress=null;save();renderLevels()};
+$("retryLevel").onclick=()=>startLevel(level);
+$("toLevels").onclick=renderLevels;
+renderLevels();
+</script></body></html>
