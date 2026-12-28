@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="as">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Sports Quiz</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden}
+body{
+  font-family:"Noto Sans Bengali","Noto Sans Assamese","Arial",sans-serif;
+  color:#172033;
+  background:radial-gradient(circle at 15% 10%,#52677c 0,#182b42 48%,#0d1728 100%);
+  display:flex;align-items:center;justify-content:center;
+  padding:clamp(6px,1.5vw,18px);
+}
+.app{
+  width:min(100%,1050px);height:100%;max-height:950px;
+  display:flex;flex-direction:column;gap:clamp(7px,1.2vh,13px);
+}
+.hero{
+  flex:0 0 clamp(112px,25vh,260px);min-height:0;
+  border-radius:clamp(18px,3vw,34px);
+  background:linear-gradient(110deg,#ff9d21,#ffd16a 55%,#ff9d21);
+  box-shadow:0 7px 24px #ffb33d55,inset 0 0 0 2px #ffffff55;
+  display:flex;align-items:center;justify-content:center;
+  padding:14px;text-align:center;position:relative;overflow:hidden;
+}
+.hero:before,.hero:after{content:"";position:absolute;border:2px solid #fff7;border-radius:50%;width:150px;height:150px}
+.hero:before{left:-65px;top:-80px}.hero:after{right:-70px;bottom:-100px}
+.hero h1{
+  font-size:clamp(27px,5vw,55px);font-weight:900;line-height:1.35;
+  color:#182033;text-shadow:0 2px 0 #fff8,0 4px 10px #6c3b1740;
+  position:relative;z-index:1;
+}
+.quiz{
+  flex:1;min-height:0;background:#fff;border-radius:clamp(20px,3vw,34px);
+  padding:clamp(13px,2.4vw,25px);display:flex;flex-direction:column;
+  gap:clamp(8px,1.35vh,14px);box-shadow:0 8px 30px #0003;overflow:hidden;
+}
+.topline{display:flex;align-items:center;justify-content:space-between;font-size:clamp(14px,2.1vw,22px);font-weight:800}
+.progress{height:clamp(10px,1.7vh,17px);background:#dedfe3;border-radius:99px;overflow:hidden;flex-shrink:0}
+.progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff9b20,#ffca55);border-radius:99px;transition:width .3s}
+.question{
+  font-size:clamp(19px,3.2vw,34px);font-weight:900;line-height:1.35;
+  min-height:2.3em;display:flex;align-items:center;
+}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:clamp(7px,1.3vw,14px);flex-shrink:0}
+.answer{
+  min-height:clamp(48px,8.5vh,84px);border:3px solid #dce1eb;border-radius:clamp(13px,2vw,22px);
+  background:#f2f5fb;color:#1d293b;text-align:left;padding:8px clamp(10px,2vw,22px);
+  font-size:clamp(14px,2.3vw,23px);font-weight:750;cursor:pointer;
+  transition:transform .15s,border-color .15s,background .15s;
+}
+.answer:active{transform:scale(.98)}
+.answer:disabled{cursor:default}
+.answer.correct{background:#d9f7e5;border-color:#20a65a;color:#126b37}
+.answer.wrong{background:#ffe0e0;border-color:#e24b4b;color:#a51e1e}
+.media{
+  flex:1;min-height:70px;border-radius:clamp(14px,2vw,24px);overflow:hidden;
+  background:linear-gradient(135deg,#302e68,#48256b);position:relative;
+  display:flex;align-items:center;justify-content:center;
+}
+.media img{width:100%;height:100%;object-fit:contain;display:block}
+.media:after{content:"";position:absolute;inset:0;pointer-events:none;border:1px solid #ffffff22;border-radius:inherit}
+.bottom{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-shrink:0}
+.score{font-size:clamp(15px,2.4vw,23px);font-weight:850}
+.next{
+  min-height:clamp(48px,7.5vh,72px);border:0;border-radius:18px;
+  background:#a9a9a9;color:#fff;font-size:clamp(17px,2.8vw,26px);font-weight:900;
+  width:100%;cursor:not-allowed;flex-shrink:0;
+}
+.next.ready{background:linear-gradient(100deg,#ff9b20,#f6b83c);cursor:pointer;box-shadow:0 5px 14px #ffae3645}
+.result{display:none;text-align:center;flex:1;align-items:center;justify-content:center;flex-direction:column;gap:14px}
+.result h2{font-size:clamp(25px,5vw,46px)}
+.result p{font-size:clamp(19px,3vw,28px);font-weight:800}
+.restart{border:0;border-radius:14px;padding:13px 30px;background:#ff9f26;color:#172033;font-size:20px;font-weight:900}
+@media (max-width:600px){
+  body{padding:6px}
+  .app{gap:7px}
+  .hero{flex-basis:clamp(105px,22vh,205px);border-radius:24px}
+  .quiz{padding:12px;gap:8px;border-radius:24px}
+  .question{min-height:2.25em}
+  .answer{min-height:clamp(46px,7.5vh,66px);border-width:2px}
+  .media{min-height:65px}
+  .next{min-height:48px}
+}
+@media (max-height:650px){
+  .hero{flex-basis:19vh}
+  .quiz{gap:6px;padding:10px}
+  .answer{min-height:42px}
+  .question{font-size:clamp(17px,2.7vw,25px);min-height:1.8em}
+  .media{min-height:55px}
+  .next{min-height:42px}
+}
+
+.hero{justify-content:flex-start;text-align:left;gap:clamp(14px,3vw,34px)}
+.hero h1{text-align:left}
+.portrait-wrap{height:100%;max-height:220px;aspect-ratio:1;flex:0 0 auto;position:relative;display:grid;place-items:center}
+.portrait-wrap:before{content:"";position:absolute;inset:-7px;border-radius:30px;border:4px solid #fff;box-shadow:0 0 10px #fff,0 0 20px #ff8a00;animation:photoRing 2.5s linear infinite}
+.portrait-wrap:after{content:"";position:absolute;inset:-12px;border-radius:35px;border:2px dashed #fff9;animation:photoSpin 9s linear infinite}
+.portrait{width:100%;height:100%;max-height:none;aspect-ratio:1;border:0;position:relative;z-index:1}
+@keyframes photoRing{0%,100%{box-shadow:0 0 8px #fff,0 0 15px #ff8a00}50%{box-shadow:0 0 18px #fff,0 0 32px #ff5a00}}
+@keyframes photoSpin{to{transform:rotate(360deg)}}
+.level-menu{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;overflow:auto;min-height:0;padding:3px}
+.level-btn{border:2px solid #d8deea;border-radius:14px;background:#f3f5fa;padding:10px 4px;font-weight:900;font-size:clamp(13px,2vw,19px);color:#273449}
+.level-btn.done{background:#d9f7e5;border-color:#1eaa58;color:#087b38}
+.level-btn:disabled{opacity:.48;cursor:not-allowed;filter:grayscale(.5)}
+.level-btn.locked{background:#e8ebf1;color:#7b8494;border-color:#d4d9e2}
+.unlock-note{font-size:clamp(12px,1.8vw,16px);font-weight:800;color:#a15b08;text-align:center}
+.level-btn.current{border-color:#ff9f26;box-shadow:0 0 0 3px #ffbd6540}
+.game-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-shrink:0;font-weight:900;font-size:clamp(13px,2vw,21px)}
+.level-tag{color:#07833d;background:#dcf8e7;border-radius:9px;padding:4px 9px;white-space:nowrap}
+.back-btn{border:0;background:#e9edf5;color:#273449;border-radius:10px;padding:7px 12px;font-weight:800}
+#levelScreen{display:flex;flex-direction:column;gap:12px;min-height:0;flex:1}
+#gameScreen{display:none;flex-direction:column;gap:clamp(8px,1.2vh,13px);min-height:0;flex:1}
+.level-heading{text-align:center;font-size:clamp(18px,3vw,28px);font-weight:900}
+.level-note{text-align:center;color:#64748b;font-size:clamp(12px,1.8vw,16px)}
+.quiz{gap:clamp(8px,1.2vh,13px)}
+@media(max-width:600px){.hero{gap:12px}.portrait-wrap{max-width:42%;height:100%}.level-menu{gap:7px}.level-btn{padding:9px 2px}}
+@media(max-height:650px){.hero{flex-basis:19vh}.level-menu{gap:6px}.level-btn{padding:6px 2px}}
+
+.media{flex:1;min-height:58px;border-radius:18px;overflow:hidden;position:relative;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#252d68,#54266d);isolation:isolate}
+.media:before,.media:after{content:"";position:absolute;border:2px solid #ffffff55;border-radius:50%;z-index:-1;width:clamp(90px,20vw,180px);height:clamp(90px,20vw,180px);animation:orbitGlow 4s ease-in-out infinite}
+.media:before{left:7%;top:5%}.media:after{right:8%;bottom:-40%}
+.media-content{text-align:center;color:#fff;z-index:1;padding:8px}
+.media-title{font-size:clamp(17px,2.8vw,28px);font-weight:900;animation:softPulse 2s ease-in-out infinite}
+.media-subtitle{font-size:clamp(11px,1.5vw,15px);opacity:.85;margin-top:4px}
+.spark{position:absolute;color:#fff;opacity:.8;font-size:22px;animation:twinkle 2.4s ease-in-out infinite}
+.spark.s1{left:22%;top:18%}.spark.s2{right:20%;top:18%;animation-delay:.7s}.spark.s3{right:10%;bottom:20%;animation-delay:1.2s}
+.equalizer{position:absolute;left:10%;right:10%;bottom:9%;height:20px;display:flex;align-items:center;justify-content:center;gap:5px}
+.equalizer i{display:block;width:5px;height:var(--h,12px);border-radius:20px;background:#f3c66b;animation:bars .8s ease-in-out infinite alternate;animation-delay:var(--d,0s)}
+.equalizer i:nth-child(3n){--h:18px;--d:.2s}.equalizer i:nth-child(3n+1){--h:10px;--d:.4s}.equalizer i:nth-child(3n+2){--h:23px;--d:.1s}
+@keyframes bars{from{transform:scaleY(.35);opacity:.65}to{transform:scaleY(1.15);opacity:1}}
+@keyframes softPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
+@keyframes twinkle{0%,100%{transform:scale(.7);opacity:.35}50%{transform:scale(1.2);opacity:1}}
+@keyframes orbitGlow{0%,100%{transform:scale(.94);opacity:.4}50%{transform:scale(1.06);opacity:.9}}
+</style>
+</head>
+<body>
+<main class="app">
+<header class="hero"><div class="portrait-wrap"><img class="portrait" src="https://i.supaimg.com/ad054955-8497-4a46-a57a-d32ab8732ea1/e5eb67ac-18d3-4b6d-b3a8-72113a107f06.png" alt="Sports Quiz"></div><h1>Sports<br>Quiz</h1></header>
+<section class="quiz">
+<div id="levelScreen"><div class="level-heading">10 Quiz Levels</div><div class="level-note">Each level has 10 questions. To unlock the next level, answer 1, 2, 3... questions correctly, respectively.</div><div class="unlock-note" id="unlockNote">Level 1 is unlocked</div><div class="level-menu" id="levelMenu"></div>
+<div class="media"><div class="media-content"><div class="media-title">🏆 Welcome to the World of Sports 🏆</div><div class="media-subtitle">Test Your Sports Knowledge</div></div><span class="spark s1">✦</span><span class="spark s2">✧</span><span class="spark s3">✦</span><div class="equalizer"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div>
+<div id="gameScreen">
+<div class="game-head"><button class="back-btn" id="backBtn">← Level</button><span class="level-tag" id="levelLabel">1</span><span id="counter">Question 1 / 10</span></div>
+<div class="topline"><span>Score: <b id="scoreTop">0</b></span><span id="totalProgress">Total 0 / 100</span></div><div class="progress"><span id="progressBar"></span></div>
+<h2 class="question" id="question"></h2><div class="answers" id="answers"></div>
+<div class="media"><span class="spark s1">✦</span><span class="spark s2">✧</span><span class="spark s3">✦</span><div class="media-content"><div class="media-title">🏆 Welcome to the World of Sports 🏆</div><div class="media-subtitle">Test Your Sports Knowledge</div></div><div class="equalizer"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+<div class="bottom"><div class="score">Total Score: <span id="scoreBottom">0</span></div></div><button class="next" id="next" disabled>Next Question</button>
+<div class="result" id="result"><h2 id="resultTitle">Level Complete!</h2><p id="finalScore"></p><p id="resultMessage"></p><button class="restart" id="retryLevel">Try Again</button><button class="restart" id="toLevels">Choose Level</button></div>
+</div></section></main>
+<script>
+const quiz = [
+{q:"How many players are there in a cricket team?",e:"🏏",a:"11  players",o:["10  players", "12  players", "9  players"]},
+{q:"How many players from one football team are on the field?",e:"⚽",a:"11  players",o:["10  players", "12  players", "9  players"]},
+{q:"How often are the Olympic Games held?",e:"🏅",a:"4 years",o:["2 years", "3 years", "5 years"]},
+{q:"How many legal deliveries are there in a cricket over?",e:"🏏",a:"6",o:["5", "8", "4"]},
+{q:"Which organization organizes the football World Cup?",e:"🌍",a:"FIFA",o:["ICC", "BCCI", "IOC"]},
+{q:"What is a zero score called in tennis?",e:"🎾",a:"Love",o:["Nil", "Zero", "Duck"]},
+{q:"How many players from one hockey team are on the field?",e:"🏑",a:"11  players",o:["9  players", "10  players", "12  players"]},
+{q:"What object is used in badminton?",e:"🏸",a:"Shuttlecock",o:["Ball", "Disc", "Puck"]},
+{q:"How many runs are scored when the ball clears the boundary without bouncing?",e:"🏏",a:"6 runs",o:["4 runs", "5 runs", "3 runs"]},
+{q:"How many runs are scored when the ball crosses the boundary after touching the ground?",e:"🏏",a:"4 runs",o:["6 runs", "3 runs", "2 runs"]},
+{q:"Which sport has the Indian government officially declared as the national sport?",e:"🇮🇳",a:"No sport has been officially declared",o:["Hockey", "Cricket", "Kabaddi"]},
+{q:"Who is called the father of cricket?",e:"🏏",a:"W. G. Grace",o:["Don Bradman", "Sachin Tendulkar", "Gavaskar"]},
+{q:"Which sport is Sachin Tendulkar associated with?",e:"🏏",a:"Cricket",o:["Football", "Hockey", "Tennis"]},
+{q:"Major Dhyan Chand was a legendary player of which sport?",e:"🏑",a:"Hockey",o:["Cricket", "Football", "Badminton"]},
+{q:"Which sport is Mary Kom associated with?",e:"🥊",a:"Boxing",o:["Wrestling", "Tennis", "Running"]},
+{q:"Which sport does P. V. Sindhu play?",e:"🏸",a:"Badminton",o:["Tennis", "Hockey", "Cricket"]},
+{q:"In which sport is Neeraj Chopra famous?",e:"🥇",a:"Javelin throw",o:["Discus throw", "Shot put", "Long jump"]},
+{q:"Which sport is Viswanathan Anand associated with?",e:"♟️",a:"Chess",o:["Carrom", "Tennis", "Golf"]},
+{q:"How many pieces does each chess player start with?",e:"♟️",a:"16",o:["12", "14", "18"]},
+{q:"What is the most important piece in chess?",e:"♟️",a:"King",o:["Queen", "Knight", "Bishop"]},
+{q:"How many players from one kabaddi team are on the court?",e:"🤼",a:"7  players",o:["6  players", "8  players", "9  players"]},
+{q:"How many players from one volleyball team are on the court?",e:"🏐",a:"6  players",o:["5  players", "7  players", "8  players"]},
+{q:"How many players from one basketball team are on the court?",e:"🏀",a:"5  players",o:["6  players", "7  players", "11  players"]},
+{q:"What is another name for table tennis?",e:"🏓",a:"Ping-pong",o:["Bed-pong", "Mini tennis", "Racquetball"]},
+{q:"What is the distance of a marathon?",e:"🏃",a:"42.195 km",o:["40 km", "45 km", "21.1 km"]},
+{q:"How often are the Asian Games held?",e:"🥇",a:"4 years",o:["2 years", "3 years", "5 years"]},
+{q:"How often are the Commonwealth Games usually held?",e:"🌏",a:"4 years",o:["2 years", "3 years", "5 years"]},
+{q:"How many rings are in the Olympic symbol?",e:"⭕",a:"5",o:["4", "6", "7"]},
+{q:"Where were the first modern Olympic Games held?",e:"🏛️",a:"Athens",o:["London", "Paris", "Rome"]},
+{q:"In which country did the ancient Olympic Games begin?",e:"🏺",a:"Greece",o:["Italy", "France", "Egypt"]},
+{q:"How long is a standard football match?",e:"⚽",a:"90 minutes",o:["60 minutes", "80 minutes", "100 minutes"]},
+{q:"What does a red card mean in football?",e:"🟥",a:"The player is sent off",o:["A warning", "Awarding a goal", "Stopping play"]},
+{q:"What is the goalkeeper's main job in football?",e:"🧤",a:"Protect the goal",o:["Score goals", "Take corners", "Referee a match"]},
+{q:"What is the official who controls a football match called?",e:"⚽",a:"Referee",o:["Umpire", "Coach", "Captain"]},
+{q:"What does LBW stand for in cricket?",e:"🏏",a:"Leg Before Wicket",o:["Long Ball Wide", "Left Bat Win", "Leg Bat Wicket"]},
+{q:"What is the fielder behind the wicket called in cricket?",e:"🧤",a:"Wicketkeeper",o:["Bowler", "Umpire", "Non-striker"]},
+{q:"What happens when ten wickets fall in a cricket innings?",e:"🏏",a:"The team is all out",o:["The innings begins", "Extra runs are awarded", "The match is drawn"]},
+{q:"What is the maximum duration of a Test cricket match?",e:"🏏",a:"5 days",o:["3 days", "4 days", "6 days"]},
+{q:"How many overs does each team play in an ODI innings?",e:"🏏",a:"50 overs",o:["20 overs", "40 overs", "60 overs"]},
+{q:"How many overs does each team play in a T20 innings?",e:"🏏",a:"20 overs",o:["10 overs", "25 overs", "50 overs"]},
+{q:"What does IPL stand for?",e:"🏆",a:"Indian Premier League",o:["International Player League", "Indian Playing League", "International Premier League"]},
+{q:"Which sport is the BCCI associated with?",e:"🏏",a:"Cricket",o:["Football", "Hockey", "Kabaddi"]},
+{q:"Which sport does the ICC govern internationally?",e:"🏏",a:"Cricket",o:["Football", "Tennis", "Hockey"]},
+{q:"Where is FIFA headquartered?",e:"🌍",a:"Zurich",o:["London", "Paris", "New York"]},
+{q:"Wimbledon is a tournament in which sport?",e:"🎾",a:"Tennis",o:["Golf", "Badminton", "Squash"]},
+{q:"The French Open is a Grand Slam in which sport?",e:"🎾",a:"Tennis",o:["Badminton", "Table tennis", "Golf"]},
+{q:"Which sport is the Davis Cup associated with?",e:"🎾",a:"Men's tennis",o:["Women's tennis", "Football", "Hockey"]},
+{q:"The Thomas Cup is a tournament in which sport?",e:"🏸",a:"Men's team badminton",o:["Women's team badminton", "Tennis", "Hockey"]},
+{q:"Which sport is the Uber Cup associated with?",e:"🏸",a:"Women's team badminton",o:["Men's team badminton", "Cricket", "Table tennis"]},
+{q:"The Sudirman Cup is a tournament in which sport?",e:"🏸",a:"Mixed team badminton",o:["Men's football", "Women's hockey", "Tennis"]},
+{q:"Which sport is the Ryder Cup associated with?",e:"⛳",a:"Golf",o:["Tennis", "Cricket", "Hockey"]},
+{q:"What type of sport is Formula One (F1)?",e:"🏎️",a:"Motor racing",o:["Horse racing", "Cycling", "Boat racing"]},
+{q:"The Tour de France is a competition in which sport?",e:"🚴",a:"Cycling",o:["Motor racing", "Marathon", "Skating"]},
+{q:"How long is a standard Olympic swimming pool?",e:"🏊",a:"50 metres",o:["25 metres", "75 metres", "100 metres"]},
+{q:"What is the usual shape of a boxing ring?",e:"🥊",a:"Square",o:["Circular", "Triangular", "Octagonal"]},
+{q:"In which country did judo originate?",e:"🥋",a:"Japan",o:["China", "Korea", "Thailand"]},
+{q:"Taekwondo is a martial art from which country?",e:"🥋",a:"Korea",o:["Japan", "India", "Thailand"]},
+{q:"Kung fu is associated with the martial arts of which country?",e:"🥋",a:"China",o:["Japan", "India", "Greece"]},
+{q:"In which country did yoga originate?",e:"🧘",a:"India",o:["China", "Japan", "Egypt"]},
+{q:"What does an athlete use in the pole vault?",e:"🏃",a:"A long flexible pole",o:["Disc", "Javelin", "Hammer"]},
+{q:"What does an athlete throw in the shot put?",e:"🏅",a:"A heavy metal ball",o:["Javelin", "Disc", "Ball"]},
+{q:"What is thrown in the javelin throw?",e:"🥏",a:"Disc",o:["Javelin", "Sphere", "Ball"]},
+{q:"What is thrown in the discus throw?",e:"🥇",a:"A spear",o:["Disc", "Sphere", "Hammer"]},
+{q:"What does an athlete clear in the high jump?",e:"🏃",a:"A high bar",o:["Net", "Wall", "Goalpost"]},
+{q:"Where does an athlete land in the long jump?",e:"🏖️",a:"Sand pit",o:["Grass field", "Pool", "Wooden platform"]},
+{q:"What do athletes pass in a relay race?",e:"🏃",a:"Baton",o:["Ball", "Flag", "Racket"]},
+{q:"What type of athletics event is the 100-metre race?",e:"🏃",a:"Sprint",o:["Long-distance running", "Marathon", "Relay"]},
+{q:"How many events are there in a heptathlon?",e:"🏅",a:"7",o:["5", "8", "10"]},
+{q:"How many events are there in a decathlon?",e:"🏅",a:"10",o:["7", "8", "12"]},
+{q:"Pole vault and javelin throw are disciplines of which sport?",e:"🏟️",a:"Athletics",o:["Gymnastics", "Swimming", "Wrestling"]},
+{q:"What do gymnasts mainly demonstrate?",e:"🤸",a:"Physical skills and poses",o:["Throwing a ball", "Fast swimming", "Horse riding"]},
+{q:"What must a team do to win a trophy in a series?",e:"🏆",a:"Win according to the competition rules",o:["Only win the toss", "Only have more players", "Only start first"]},
+{q:"What is a hat-trick in cricket?",e:"🏏",a:"A bowler takes three wickets with three consecutive deliveries",o:["A batter hits three sixes", "Three maiden overs", "Three players are out"]},
+{q:"What is a duck in cricket?",e:"🏏",a:"Dismissed for zero runs",o:["Scores 10 runs", "Scores 50 runs", "Scores 100 runs"]},
+{q:"How many runs make a century in cricket?",e:"💯",a:"100 runs",o:["50 runs", "75 runs", "200 runs"]},
+{q:"How many runs make a half-century in cricket?",e:"🏏",a:"50 runs",o:["25 runs", "75 runs", "100 runs"]},
+{q:"What is one main duty of an umpire in cricket?",e:"🏏",a:"Apply the rules and make decisions",o:["Select the team", "Control spectators", "Train players"]},
+{q:"How far from the goal is a football penalty kick usually taken?",e:"⚽",a:"11 metres",o:["9 metres", "10 metres", "12 metres"]},
+{q:"When is a corner kick awarded in football?",e:"⚽",a:"The ball crosses the goal line after a defender touches it, without a goal",o:["An attacker sends the ball out", "A foul is committed", "A goal is scored"]},
+{q:"The offside rule is associated with which sport?",e:"⚽",a:"Football",o:["Cricket", "Hockey", "Volleyball"]},
+{q:"What is the maximum number of touches a volleyball team may use to send the ball over the net?",e:"🏐",a:"3",o:["2", "4", "5"]},
+{q:"How many points is a free throw worth in basketball?",e:"🏀",a:"1 points",o:["2 points", "3 points", "4 points"]},
+{q:"Where is a three-point shot taken from in basketball?",e:"🏀",a:"Outside the three-point line",o:["From the free-throw line", "Under the basket", "Inside mid-court"]},
+{q:"What is used to start play in table tennis?",e:"🏓",a:"Serve",o:["Corner", "Penalty", "Throw"]},
+{q:"How is the shuttlecock sent over the net in badminton?",e:"🏸",a:"Hit it with a racket",o:["Kick it", "Throw it by hand", "Hit it with a bat"]},
+{q:"How many opponents are there in badminton singles?",e:"🏸",a:"1  players",o:["2  players", "3  players", "4  players"]},
+{q:"How many players are on each team in badminton doubles?",e:"🏸",a:"2  players",o:["1  players", "3  players", "4  players"]},
+{q:"What is the player who goes on a raid in kabaddi called?",e:"🤼",a:"Raider",o:["Goalkeeper", "Bowler", "Server"]},
+{q:"What is earned by touching an opponent and returning to one's own court in kabaddi?",e:"🤼",a:"A point",o:["Free kick", "Corner", "Over"]},
+{q:"What is used to hit the ball in hockey?",e:"🏑",a:"Stick",o:["Racket", "Bat", "Club"]},
+{q:"On what surface is ice hockey played?",e:"🏒",a:"Ice",o:["Grass", "Sand", "Water"]},
+{q:"What do polo players use to hit the ball?",e:"🐎",a:"Long mallet",o:["Badminton racket", "Cricket bat", "Hockey stick"]},
+{q:"What is used to hit the ball into the hole in golf?",e:"⛳",a:"Golf club",o:["Cricket bat", "Hockey stick", "Tennis racket"]},
+{q:"Where is squash usually played?",e:"🎾",a:"An indoor court with walls",o:["Open football field", "Ice rink", "Swimming pool"]},
+{q:"What do skaters wear on their feet?",e:"🛼",a:"Skates",o:["Cricket pads", "Football boots", "Swimming fins"]},
+{q:"Which sport is the Chess Olympiad associated with?",e:"♟️",a:"Chess",o:["Kabaddi", "Hockey", "Cricket"]},
+{q:"Who are the Paralympic Games primarily held for?",e:"♿",a:"Athletes with disabilities",o:["Only children", "Only coaches", "Only referees"]},
+{q:"Who usually receives the Olympic gold medal?",e:"🥇",a:"First-place finisher",o:["Second-place finisher", "Third-place finisher", "All participants"]},
+{q:"Who usually receives the Olympic silver medal?",e:"🥈",a:"Second-place finisher",o:["First-place finisher", "Third-place finisher", "Fourth-place finisher"]},
+{q:"Who usually receives the Olympic bronze medal?",e:"🥉",a:"Third-place finisher",o:["First-place finisher", "Second-place finisher", "Fifth-place finisher"]}
+];
+/* প্ৰতিটো Questionত সঠিক উত্তৰ আৰু তিনিটা বিকল্প মিহলাই দেখুওৱা হয়। */
+const questions = quiz.map((item, index) => {
+  const options = [...item.o, item.a];
+  // Question অনুসৰি স্থিৰভাৱে বিকল্পৰ ক্ৰম মিহলোৱা
+  for (let i = options.length - 1; i > 0; i--) {
+    const j = (index * 17 + i * 13 + 7) % (i + 1);
+    [options[i], options[j]] = [options[j], options[i]];
+  }
+  return { q: item.q, o: options, a: options.indexOf(item.a) };
+});
+const LEVELS=10,PER_LEVEL=10,STORAGE_KEY="sportsQuizProgress_v1";
+let saved={completed:[],best:{},inProgress:null};try{saved={...saved,...JSON.parse(localStorage.getItem(STORAGE_KEY)||"{}")}}catch(e){}
+let level=0,questionIndex=0,score=0,answered=false;const $=id=>document.getElementById(id);
+function save(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(saved))}catch(e){}}
+function sound(kind){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const ctx=new C(),now=ctx.currentTime;let tones,type,volume,duration,spacing;if(kind==="correct"){tones=[523.25,659.25,783.99,1046.5];type="sine";volume=.13;duration=.23;spacing=.13}else if(kind==="wrong"){tones=[220,165];type="triangle";volume=.07;duration=.23;spacing=.08}else{tones=[587.33,880];type="sine";volume=.045;duration=.12;spacing=.045}tones.forEach((f,i)=>{const t=now+i*spacing,o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(volume,t+.018);g.gain.exponentialRampToValueAtTime(.0001,t+duration);o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+duration+.02)});setTimeout(()=>ctx.close(),1200)}catch(e){}}
+// কোমল টেপ-সাউন্ড: পেজৰ যিকোনো ঠাইত ক্লিক/টেপ কৰিলে বাজিব
+ document.addEventListener("click",()=>sound("tap"),true);
+function isUnlocked(n){return n===0||saved.completed.includes(n-1)}
+function renderLevels(){
+  $("levelScreen").style.display="flex";$("gameScreen").style.display="none";
+  const menu=$("levelMenu");menu.innerHTML="";
+  for(let i=0;i<LEVELS;i++){
+    const done=saved.completed.includes(i),unlocked=isUnlocked(i);
+    const b=document.createElement("button");
+    b.className="level-btn"+(done?" done":"")+(i===level?" current":"")+(!unlocked?" locked":"");
+    b.textContent=done?"✓ "+(i+1):(!unlocked?"🔒 ":"")+(i+1);
+    b.disabled=!unlocked;
+    if(unlocked)b.onclick=()=>startLevel(i);
+    menu.appendChild(b);
+  }
+  const next=saved.completed.length>=LEVELS? "All 10 levels completed!":`Level ${Math.min(LEVELS,saved.completed.length+1)} is unlocked`;
+  $("unlockNote").textContent=next;
+}
+function startLevel(n){
+  if(!isUnlocked(n))return;
+  level=n;questionIndex=0;score=0;answered=false;
+  saved.inProgress={level:n,index:0,score:0};save();
+  $("levelScreen").style.display="none";$("gameScreen").style.display="flex";
+  $("result").style.display="none";$("question").style.display="flex";
+  $("answers").style.display="grid";$("next").style.display="block";
+  $("backBtn").style.display="inline-block";
+  document.querySelector("#gameScreen .media").style.display="flex";
+  document.querySelector("#gameScreen .bottom").style.display="flex";
+  renderQuestion();
+}
+function renderQuestion(){answered=false;const gi=level*10+questionIndex,item=questions[gi];$("levelLabel").textContent=String(level+1);$("counter").textContent=`Question ${questionIndex+1} / 10`;$("scoreTop").textContent=score;$("scoreBottom").textContent=score;$("totalProgress").textContent=`Total ${gi+1} / 100`;$("progressBar").style.width=(questionIndex/10*100)+"%";$("question").textContent=item.q;$("answers").innerHTML="";item.o.forEach((v,i)=>{const b=document.createElement("button");b.className="answer";b.textContent=String.fromCharCode(65+i)+". "+v;b.onclick=()=>choose(i);$("answers").appendChild(b)});$("next").disabled=true;$("next").classList.remove("ready");$("next").textContent=questionIndex===9?"Complete Level":"Next Question"}
+function choose(choice){if(answered)return;answered=true;const correct=questions[level*10+questionIndex].a;[...$("answers").children].forEach((b,i)=>{b.disabled=true;if(i===correct)b.classList.add("correct");else if(i===choice)b.classList.add("wrong")});if(choice===correct){score++;sound("correct")}else sound("wrong");$("scoreTop").textContent=score;$("scoreBottom").textContent=score;$("next").disabled=false;$("next").classList.add("ready");saved.inProgress={level,index:questionIndex,score};save()}
+$("next").onclick=()=>{if(!answered)return;if(questionIndex<9){questionIndex++;saved.inProgress={level,index:questionIndex,score};save();renderQuestion()}else completeLevel()};
+function completeLevel(){
+  const required=level+1;
+  const passed=score>=required;
+  saved.best[level]=Math.max(saved.best[level]||0,score);
+  if(passed&&!saved.completed.includes(level))saved.completed.push(level);
+  saved.inProgress=null;save();
+  $("progressBar").style.width="100%";
+  $("question").style.display="none";$("answers").style.display="none";
+  document.querySelector("#gameScreen .media").style.display="none";
+  document.querySelector("#gameScreen .bottom").style.display="none";
+  $("next").style.display="none";$("backBtn").style.display="none";
+  $("result").style.display="flex";
+  $("finalScore").textContent=`Your Score: ${score} / 10`;
+  $("resultTitle").textContent=passed?"Level Complete!":"Challenge Failed";
+  if(passed){
+    $("resultMessage").textContent=level===LEVELS-1
+      ?"Congratulations! You have completed all 10 levels."
+      :`You answered ${required} or more questions correctly. Level ${level+2} is now unlocked.`;
+    $("retryLevel").style.display="none";
+  }else{
+    $("resultMessage").textContent=`You need at least ${required} correct answers to pass this level. Try again!`;
+    $("retryLevel").style.display="inline-block";
+  }
+}
+$("backBtn").onclick=()=>{saved.inProgress=null;save();renderLevels()};
+$("retryLevel").onclick=()=>startLevel(level);
+$("toLevels").onclick=renderLevels;
+renderLevels();
+</script></body></html>

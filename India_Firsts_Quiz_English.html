@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>India Firsts Quiz</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden}
+body{
+  font-family:Arial,"Noto Sans",sans-serif;
+  color:#172033;
+  background:radial-gradient(circle at 15% 10%,#52677c 0,#182b42 48%,#0d1728 100%);
+  display:flex;align-items:center;justify-content:center;
+  padding:clamp(6px,1.5vw,18px);
+}
+.app{
+  width:min(100%,1050px);height:100%;max-height:950px;
+  display:flex;flex-direction:column;gap:clamp(7px,1.2vh,13px);
+}
+.hero{
+  flex:0 0 clamp(112px,25vh,260px);min-height:0;
+  border-radius:clamp(18px,3vw,34px);
+  background:linear-gradient(110deg,#ff9d21,#ffd16a 55%,#ff9d21);
+  box-shadow:0 7px 24px #ffb33d55,inset 0 0 0 2px #ffffff55;
+  display:flex;align-items:center;justify-content:center;
+  padding:14px;text-align:center;position:relative;overflow:hidden;
+}
+.hero:before,.hero:after{content:"";position:absolute;border:2px solid #fff7;border-radius:50%;width:150px;height:150px}
+.hero:before{left:-65px;top:-80px}.hero:after{right:-70px;bottom:-100px}
+.hero h1{
+  font-size:clamp(27px,5vw,55px);font-weight:900;line-height:1.35;
+  color:#182033;text-shadow:0 2px 0 #fff8,0 4px 10px #6c3b1740;
+  position:relative;z-index:1;
+}
+.quiz{
+  flex:1;min-height:0;background:#fff;border-radius:clamp(20px,3vw,34px);
+  padding:clamp(13px,2.4vw,25px);display:flex;flex-direction:column;
+  gap:clamp(8px,1.35vh,14px);box-shadow:0 8px 30px #0003;overflow:hidden;
+}
+.topline{display:flex;align-items:center;justify-content:space-between;font-size:clamp(14px,2.1vw,22px);font-weight:800}
+.progress{height:clamp(10px,1.7vh,17px);background:#dedfe3;border-radius:99px;overflow:hidden;flex-shrink:0}
+.progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff9b20,#ffca55);border-radius:99px;transition:width .3s}
+.question{
+  font-size:clamp(19px,3.2vw,34px);font-weight:900;line-height:1.35;
+  min-height:2.3em;display:flex;align-items:center;
+}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:clamp(7px,1.3vw,14px);flex-shrink:0}
+.answer{
+  min-height:clamp(48px,8.5vh,84px);border:3px solid #dce1eb;border-radius:clamp(13px,2vw,22px);
+  background:#f2f5fb;color:#1d293b;text-align:left;padding:8px clamp(10px,2vw,22px);
+  font-size:clamp(14px,2.3vw,23px);font-weight:750;cursor:pointer;
+  transition:transform .15s,border-color .15s,background .15s;
+}
+.answer:active{transform:scale(.98)}
+.answer:disabled{cursor:default}
+.answer.correct{background:#d9f7e5;border-color:#20a65a;color:#126b37}
+.answer.wrong{background:#ffe0e0;border-color:#e24b4b;color:#a51e1e}
+.media{
+  flex:1;min-height:70px;border-radius:clamp(14px,2vw,24px);overflow:hidden;
+  background:linear-gradient(135deg,#302e68,#48256b);position:relative;
+  display:flex;align-items:center;justify-content:center;
+}
+.media img{width:100%;height:100%;object-fit:contain;display:block}
+.media:after{content:"";position:absolute;inset:0;pointer-events:none;border:1px solid #ffffff22;border-radius:inherit}
+.bottom{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-shrink:0}
+.score{font-size:clamp(15px,2.4vw,23px);font-weight:850}
+.next{
+  min-height:clamp(48px,7.5vh,72px);border:0;border-radius:18px;
+  background:#a9a9a9;color:#fff;font-size:clamp(17px,2.8vw,26px);font-weight:900;
+  width:100%;cursor:not-allowed;flex-shrink:0;
+}
+.next.ready{background:linear-gradient(100deg,#ff9b20,#f6b83c);cursor:pointer;box-shadow:0 5px 14px #ffae3645}
+.result{display:none;text-align:center;flex:1;align-items:center;justify-content:center;flex-direction:column;gap:14px}
+.result h2{font-size:clamp(25px,5vw,46px)}
+.result p{font-size:clamp(19px,3vw,28px);font-weight:800}
+.restart{border:0;border-radius:14px;padding:13px 30px;background:#ff9f26;color:#172033;font-size:20px;font-weight:900}
+@media (max-width:600px){
+  body{padding:6px}
+  .app{gap:7px}
+  .hero{flex-basis:clamp(105px,22vh,205px);border-radius:24px}
+  .quiz{padding:12px;gap:8px;border-radius:24px}
+  .question{min-height:2.25em}
+  .answer{min-height:clamp(46px,7.5vh,66px);border-width:2px}
+  .media{min-height:65px}
+  .next{min-height:48px}
+}
+@media (max-height:650px){
+  .hero{flex-basis:19vh}
+  .quiz{gap:6px;padding:10px}
+  .answer{min-height:42px}
+  .question{font-size:clamp(17px,2.7vw,25px);min-height:1.8em}
+  .media{min-height:55px}
+  .next{min-height:42px}
+}
+
+.hero{justify-content:flex-start;text-align:left;gap:clamp(14px,3vw,34px)}
+.hero h1{text-align:left}
+.portrait-wrap{height:100%;max-height:220px;aspect-ratio:1;flex:0 0 auto;position:relative;display:grid;place-items:center}
+.portrait-wrap:before{content:"";position:absolute;inset:-7px;border-radius:30px;border:4px solid #fff;box-shadow:0 0 10px #fff,0 0 20px #ff8a00;animation:photoRing 2.5s linear infinite}
+.portrait-wrap:after{content:"";position:absolute;inset:-12px;border-radius:35px;border:2px dashed #fff9;animation:photoSpin 9s linear infinite}
+.portrait{width:100%;height:100%;max-height:none;aspect-ratio:1;border:0;position:relative;z-index:1}
+@keyframes photoRing{0%,100%{box-shadow:0 0 8px #fff,0 0 15px #ff8a00}50%{box-shadow:0 0 18px #fff,0 0 32px #ff5a00}}
+@keyframes photoSpin{to{transform:rotate(360deg)}}
+.level-menu{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;overflow:auto;min-height:0;padding:3px}
+.level-btn{border:2px solid #d8deea;border-radius:14px;background:#f3f5fa;padding:10px 4px;font-weight:900;font-size:clamp(13px,2vw,19px);color:#273449}
+.level-btn.done{background:#d9f7e5;border-color:#1eaa58;color:#087b38}
+.level-btn:disabled{opacity:.48;cursor:not-allowed;filter:grayscale(.5)}
+.level-btn.locked{background:#e8ebf1;color:#7b8494;border-color:#d4d9e2}
+.unlock-note{font-size:clamp(12px,1.8vw,16px);font-weight:800;color:#a15b08;text-align:center}
+.level-btn.current{border-color:#ff9f26;box-shadow:0 0 0 3px #ffbd6540}
+.game-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-shrink:0;font-weight:900;font-size:clamp(13px,2vw,21px)}
+.level-tag{color:#07833d;background:#dcf8e7;border-radius:9px;padding:4px 9px;white-space:nowrap}
+.back-btn{border:0;background:#e9edf5;color:#273449;border-radius:10px;padding:7px 12px;font-weight:800}
+#levelScreen{display:flex;flex-direction:column;gap:12px;min-height:0;flex:1}
+#gameScreen{display:none;flex-direction:column;gap:clamp(8px,1.2vh,13px);min-height:0;flex:1}
+.level-heading{text-align:center;font-size:clamp(18px,3vw,28px);font-weight:900}
+.level-note{text-align:center;color:#64748b;font-size:clamp(12px,1.8vw,16px)}
+.quiz{gap:clamp(8px,1.2vh,13px)}
+@media(max-width:600px){.hero{gap:12px}.portrait-wrap{max-width:42%;height:100%}.level-menu{gap:7px}.level-btn{padding:9px 2px}}
+@media(max-height:650px){.hero{flex-basis:19vh}.level-menu{gap:6px}.level-btn{padding:6px 2px}}
+
+.media{flex:1;min-height:58px;border-radius:18px;overflow:hidden;position:relative;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#252d68,#54266d);isolation:isolate}
+.media:before,.media:after{content:"";position:absolute;border:2px solid #ffffff55;border-radius:50%;z-index:-1;width:clamp(90px,20vw,180px);height:clamp(90px,20vw,180px);animation:orbitGlow 4s ease-in-out infinite}
+.media:before{left:7%;top:5%}.media:after{right:8%;bottom:-40%}
+.media-content{text-align:center;color:#fff;z-index:1;padding:8px}
+.media-title{font-size:clamp(17px,2.8vw,28px);font-weight:900;animation:softPulse 2s ease-in-out infinite}
+.media-subtitle{font-size:clamp(11px,1.5vw,15px);opacity:.85;margin-top:4px}
+.spark{position:absolute;color:#fff;opacity:.8;font-size:22px;animation:twinkle 2.4s ease-in-out infinite}
+.spark.s1{left:22%;top:18%}.spark.s2{right:20%;top:18%;animation-delay:.7s}.spark.s3{right:10%;bottom:20%;animation-delay:1.2s}
+.equalizer{position:absolute;left:10%;right:10%;bottom:9%;height:20px;display:flex;align-items:center;justify-content:center;gap:5px}
+.equalizer i{display:block;width:5px;height:var(--h,12px);border-radius:20px;background:#f3c66b;animation:bars .8s ease-in-out infinite alternate;animation-delay:var(--d,0s)}
+.equalizer i:nth-child(3n){--h:18px;--d:.2s}.equalizer i:nth-child(3n+1){--h:10px;--d:.4s}.equalizer i:nth-child(3n+2){--h:23px;--d:.1s}
+@keyframes bars{from{transform:scaleY(.35);opacity:.65}to{transform:scaleY(1.15);opacity:1}}
+@keyframes softPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
+@keyframes twinkle{0%,100%{transform:scale(.7);opacity:.35}50%{transform:scale(1.2);opacity:1}}
+@keyframes orbitGlow{0%,100%{transform:scale(.94);opacity:.4}50%{transform:scale(1.06);opacity:.9}}
+</style>
+</head>
+<body>
+<main class="app">
+<header class="hero"><div class="portrait-wrap"><img class="portrait" src="https://i.supaimg.com/51a76a25-074e-4631-9720-8cab29dd7f02/e373f4a7-7990-4a86-86b0-c2f97f072a7d.png" alt="India Firsts Quiz"></div><h1>India Firsts<br>Quiz</h1></header>
+<section class="quiz">
+<div id="levelScreen"><div class="level-heading">10 Quiz Levels</div><div class="level-note">Each level has 10 questions. To unlock the next level, you must answer 1, 2, 3... questions correctly, respectively.</div><div class="unlock-note" id="unlockNote">Level 1 is unlocked</div><div class="level-menu" id="levelMenu"></div>
+<div class="media"><div class="media-content"><div class="media-title">🇮🇳 India Firsts 🇮🇳</div><div class="media-subtitle">Indian History and Achievements</div></div><span class="spark s1">✦</span><span class="spark s2">✧</span><span class="spark s3">✦</span><div class="equalizer"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div>
+<div id="gameScreen">
+<div class="game-head"><button class="back-btn" id="backBtn">← Levels</button><span class="level-tag" id="levelLabel">1</span><span id="counter">Question 1 / 10</span></div>
+<div class="topline"><span>Score: <b id="scoreTop">0</b></span><span id="totalProgress">Total 0 / 100</span></div><div class="progress"><span id="progressBar"></span></div>
+<h2 class="question" id="question"></h2><div class="answers" id="answers"></div>
+<div class="media"><span class="spark s1">✦</span><span class="spark s2">✧</span><span class="spark s3">✦</span><div class="media-content"><div class="media-title">🇮🇳 India Firsts 🇮🇳</div><div class="media-subtitle">Indian History and Achievements</div></div><div class="equalizer"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+<div class="bottom"><div class="score">Total Score: <span id="scoreBottom">0</span></div></div><button class="next" id="next" disabled>Next Question</button>
+<div class="result" id="result"><h2 id="resultTitle">Level Completed!</h2><p id="finalScore"></p><p id="resultMessage"></p><button class="restart" id="retryLevel">Try Again</button><button class="restart" id="toLevels">Choose Level</button></div>
+</div></section></main>
+<script>
+const quiz = [
+  {
+    "q": "Who was the first Prime Minister of independent India?",
+    "e": "🇮🇳",
+    "a": "jwahrlal nehru",
+    "o": [
+      "lal bahadur shastri",
+      "srdar bllbhbhai petel",
+      "rajendr prsad"
+    ]
+  },
+  {
+    "q": "Who was the first President of India?",
+    "e": "🇮🇳",
+    "a": "d° rajendr prsad",
+    "o": [
+      "d° srbplli radhakrishnn",
+      "jwahrlal nehru",
+      "jakir huchhein"
+    ]
+  },
+  {
+    "q": "Who was the first Vice President of India?",
+    "e": "🇮🇳",
+    "a": "d° srbplli radhakrishnn",
+    "o": [
+      "d° rajendr prsad",
+      "bhi. bhi. giri",
+      "jakir huchhein"
+    ]
+  },
+  {
+    "q": "Who was the first woman Prime Minister of India?",
+    "e": "🇮🇳",
+    "a": "indira gandhi",
+    "o": [
+      "srojini naidu",
+      "prtibha patil",
+      "sushma sbraj"
+    ]
+  },
+  {
+    "q": "Who was the first woman President of India?",
+    "e": "🇮🇳",
+    "a": "prtibha patil",
+    "o": [
+      "indira gandhi",
+      "droupdi murmu",
+      "srojini naidu"
+    ]
+  },
+  {
+    "q": "Who was the first woman Governor of India?",
+    "e": "🇮🇳",
+    "a": "srojini naidu",
+    "o": [
+      "bijya lkshmi pndit",
+      "pdmja naidu",
+      "sucheta kriplani"
+    ]
+  },
+  {
+    "q": "Who was the first woman Chief Minister of India?",
+    "e": "🇮🇳",
+    "a": "sucheta kriplani",
+    "o": [
+      "jyllita",
+      "mmta benarji",
+      "shila dikshit"
+    ]
+  },
+  {
+    "q": "Who was the first Chief Justice of India?",
+    "e": "🇮🇳",
+    "a": "eich. je. kaniya",
+    "o": [
+      "pi. bi. gjendrgdkar",
+      "em. hidaytullah",
+      "wai. bhi. chndrchud"
+    ]
+  },
+  {
+    "q": "Who was the first Chief Election Commissioner of India?",
+    "e": "🇮🇳",
+    "a": "sukumar sen",
+    "o": [
+      "ti. en. sheshn",
+      "echh. pi. sen bরma",
+      "ke. bhi. ke. sundrm"
+    ]
+  },
+  {
+    "q": "Who was the first Speaker of the Lok Sabha?",
+    "e": "🇮🇳",
+    "a": "ji. bhi. mabhlngkr",
+    "o": [
+      "hukum sing",
+      "nilm snyjiw reddi",
+      "balram jakhr"
+    ]
+  },
+  {
+    "q": "Who was the first Indian Governor-General of India?",
+    "e": "🇮🇳",
+    "a": "chkrwrti rajagopalachari",
+    "o": [
+      "lrd mauntbeten",
+      "waren heshtingchh",
+      "lrd krjn"
+    ]
+  },
+  {
+    "q": "Who was the first Governor-General of independent India?",
+    "e": "🇮🇳",
+    "a": "lrd mauntbeten",
+    "o": [
+      "chkrwrti rajagopalachari",
+      "lrd wabhel",
+      "lrd ripn"
+    ]
+  },
+  {
+    "q": "Who was the first Finance Minister of India?",
+    "e": "🇮🇳",
+    "a": "ar. ke. shnmukhm chetti",
+    "o": [
+      "morarji deshai",
+      "chintamni deshmukh",
+      "yshwntrao chwn"
+    ]
+  },
+  {
+    "q": "Who was the first Education Minister of India?",
+    "e": "🇮🇳",
+    "a": "moulana abul kalam ajad",
+    "o": [
+      "d° srbplli radhakrishnn",
+      "jwahrlal nehru",
+      "bi. ar. ambedkar"
+    ]
+  },
+  {
+    "q": "Who was the first Home Minister of India?",
+    "e": "🇮🇳",
+    "a": "srdar bllbhbhai petel",
+    "o": [
+      "jwahrlal nehru",
+      "gobind bllbh pnt",
+      "lal bahadur shastri"
+    ]
+  },
+  {
+    "q": "Who was the first President of the Constituent Assembly of India?",
+    "e": "🇮🇳",
+    "a": "d° schchidannd sinha",
+    "o": [
+      "d° rajendr prsad",
+      "bi. ar. ambedkar",
+      "jwahrlal nehru"
+    ]
+  },
+  {
+    "q": "Who was the Chairman of the Drafting Committee of the Indian Constitution?",
+    "e": "🇮🇳",
+    "a": "d° bi. ar. ambedkar",
+    "o": [
+      "d° rajendr prsad",
+      "ke. em. munsi",
+      "jwahrlal nehru"
+    ]
+  },
+  {
+    "q": "Who was the first woman IPS officer in India?",
+    "e": "🇮🇳",
+    "a": "kirn bedi",
+    "o": [
+      "onna rajm malhotra",
+      "mira brwangkr",
+      "kanychn choudhuri"
+    ]
+  },
+  {
+    "q": "Who was the first woman IAS officer in India?",
+    "e": "🇮🇳",
+    "a": "onna rajm malhotra",
+    "o": [
+      "kirn bedi",
+      "arti saha",
+      "prtibha patil"
+    ]
+  },
+  {
+    "q": "Who was the first woman astronaut of Indian origin?",
+    "e": "🇮🇳",
+    "a": "klpna chaola",
+    "o": [
+      "sunita uiliyamchh",
+      "techhi thmachh",
+      "ritu kridhal"
+    ]
+  },
+  {
+    "q": "Who was the first Indian to travel into space?",
+    "e": "🇮🇳",
+    "a": "rakesh shrma",
+    "o": [
+      "bikrm sarabhai",
+      "klpna chaola",
+      "stish dhawn"
+    ]
+  },
+  {
+    "q": "Who was the first Indian woman to climb Mount Everest?",
+    "e": "🇮🇳",
+    "a": "bchendri pal",
+    "o": [
+      "sntosh yadw",
+      "orunima sinha",
+      "premlta agrwal"
+    ]
+  },
+  {
+    "q": "Who was the first Indian man to climb Mount Everest?",
+    "e": "🇮🇳",
+    "a": "owtar sing chima",
+    "o": [
+      "tenjing nrge",
+      "nwang gmbu",
+      "em. echh. kohli"
+    ]
+  },
+  {
+    "q": "Who was the first Indian to win an individual Olympic medal?",
+    "e": "🇮🇳",
+    "a": "ke. di. yadw",
+    "o": [
+      "milkha sing",
+      "dhyan chand",
+      "obhinw bindra"
+    ]
+  },
+  {
+    "q": "Who was the first Indian woman to win an Olympic gold medal?",
+    "e": "🇮🇳",
+    "a": "kono bhartiy mhilai etiyao olimpikt sbrn jika nai",
+    "o": [
+      "pi. bhi. sindhu",
+      "mirabai chanu",
+      "saina nehwal"
+    ]
+  },
+  {
+    "q": "Who was the first Indian to win an individual Olympic gold medal?",
+    "e": "🇮🇳",
+    "a": "obhinw bindra",
+    "o": [
+      "nilesh kumar",
+      "rajywrdhn sing rathor",
+      "liyendar pechh"
+    ]
+  },
+  {
+    "q": "Who was India’s first Test cricket captain?",
+    "e": "🇮🇳",
+    "a": "chi. ke. naidu",
+    "o": [
+      "lala omrnath",
+      "bijy hajare",
+      "patoudir nbab"
+    ]
+  },
+  {
+    "q": "Who was India’s first One Day International (ODI) captain?",
+    "e": "🇮🇳",
+    "a": "ojit wadekar",
+    "o": [
+      "kpil dew",
+      "sunil gabhaskar",
+      "em. echh. dhoni"
+    ]
+  },
+  {
+    "q": "When did India win its first Test cricket match?",
+    "e": "🇮🇳",
+    "a": "1952 chnt",
+    "o": [
+      "1948 chnt",
+      "1956 chnt",
+      "1961 chnt"
+    ]
+  },
+  {
+    "q": "Who was India’s first woman ICC umpire?",
+    "e": "🇮🇳",
+    "a": "ji. echh. lkshmi",
+    "o": [
+      "mitali raj",
+      "jhuln gosbami",
+      "onyjli pendkar"
+    ]
+  },
+  {
+    "q": "Who was the first Nobel Prize winner from India?",
+    "e": "🇮🇳",
+    "a": "rbindrnath thakur",
+    "o": [
+      "chi. bhi. rmn",
+      "madar terechha",
+      "omrty sen"
+    ]
+  },
+  {
+    "q": "Who was the first Indian to win a Nobel Prize in science?",
+    "e": "🇮🇳",
+    "a": "chi. bhi. rmn",
+    "o": [
+      "hrgobind khorana",
+      "subrhmnyn chndrshekhr",
+      "bhengktrmn ramkrishnn"
+    ]
+  },
+  {
+    "q": "Who was the first woman recipient of the Bharat Ratna?",
+    "e": "🇮🇳",
+    "a": "indira gandhi",
+    "o": [
+      "madar terechha",
+      "em. echh. subbulkshmi",
+      "lta mnggeshkr"
+    ]
+  },
+  {
+    "q": "Who was the first recipient of the Dadasaheb Phalke Award?",
+    "e": "🇮🇳",
+    "a": "dewika rani",
+    "o": [
+      "prithbiraj kapur",
+      "styjiৎ ray",
+      "lta mnggeshkr"
+    ]
+  },
+  {
+    "q": "Which was the first film to win the National Film Award for Best Feature Film?",
+    "e": "🇮🇳",
+    "a": "shyamchi ai",
+    "o": [
+      "pther panchali",
+      "madar indiya",
+      "do bigha jmin"
+    ]
+  },
+  {
+    "q": "Which was India’s first feature-length film?",
+    "e": "🇮🇳",
+    "a": "raja hrishchndr",
+    "o": [
+      "alm ara",
+      "kishan knya",
+      "pther panchali"
+    ]
+  },
+  {
+    "q": "Which was India’s first talkie film?",
+    "e": "🇮🇳",
+    "a": "alm ara",
+    "o": [
+      "raja hrishchndr",
+      "dewdas",
+      "achhutosh"
+    ]
+  },
+  {
+    "q": "Which film is generally considered India’s first colour film?",
+    "e": "🇮🇳",
+    "a": "kishan knya",
+    "o": [
+      "alm ara",
+      "madar indiya",
+      "jhansir rani"
+    ]
+  },
+  {
+    "q": "Who was the first woman doctor in India?",
+    "e": "🇮🇳",
+    "a": "anndibai yoshi",
+    "o": [
+      "kadmbini gangguli",
+      "muthulkshmi reddi",
+      "rukmabai"
+    ]
+  },
+  {
+    "q": "Who was India’s first woman engineer?",
+    "e": "🇮🇳",
+    "a": "llita",
+    "o": [
+      "techhi thmachh",
+      "e. llita",
+      "klpna chaola"
+    ]
+  },
+  {
+    "q": "Who was India’s first woman pilot?",
+    "e": "🇮🇳",
+    "a": "prem mathur",
+    "o": [
+      "durba benarji",
+      "srla thakral",
+      "bchendri pal"
+    ]
+  },
+  {
+    "q": "Who was India’s first woman commercial pilot?",
+    "e": "🇮🇳",
+    "a": "durba benarji",
+    "o": [
+      "srla thakral",
+      "prem mathur",
+      "kirn bedi"
+    ]
+  },
+  {
+    "q": "Who was India’s first woman train driver?",
+    "e": "🇮🇳",
+    "a": "surekha yadw",
+    "o": [
+      "prem mathur",
+      "onna rajm",
+      "kirn bedi"
+    ]
+  },
+  {
+    "q": "In which city did India’s first metro railway service begin?",
+    "e": "🇮🇳",
+    "a": "klkata",
+    "o": [
+      "dilli",
+      "mumbai",
+      "chennai"
+    ]
+  },
+  {
+    "q": "Between which two places did India’s first train run?",
+    "e": "🇮🇳",
+    "a": "mumbair bori bndr aru thane",
+    "o": [
+      "klkata aru haora",
+      "dilli aru agra",
+      "chennai aru arkt"
+    ]
+  },
+  {
+    "q": "Where was India’s first nuclear test conducted?",
+    "e": "🇮🇳",
+    "a": "pokhran, rajsthan",
+    "o": [
+      "shrihrikota, ondhrprdesh",
+      "tarapur, mharashtr",
+      "kalpakkm, tamilnadu"
+    ]
+  },
+  {
+    "q": "What was the name of India’s first satellite?",
+    "e": "🇮🇳",
+    "a": "arybhtt",
+    "o": [
+      "bhaskr",
+      "rohini",
+      "inchhat-1e"
+    ]
+  },
+  {
+    "q": "What was the name of India’s first lunar mission?",
+    "e": "🇮🇳",
+    "a": "chndryan-1",
+    "o": [
+      "mngglyan",
+      "chndryan-2",
+      "adity-el1"
+    ]
+  },
+  {
+    "q": "What was the name of India’s first Mars mission?",
+    "e": "🇮🇳",
+    "a": "mngglyan",
+    "o": [
+      "chndryan-1",
+      "adity-el1",
+      "ggnyan"
+    ]
+  },
+  {
+    "q": "Where was India’s first nuclear power plant established?",
+    "e": "🇮🇳",
+    "a": "tarapur, mharashtr",
+    "o": [
+      "kakrapar, gujrat",
+      "kaiga, krnatk",
+      "rawtbhata, rajsthan"
+    ]
+  },
+  {
+    "q": "Where was India’s first hydroelectric power station established?",
+    "e": "🇮🇳",
+    "a": "shiwsmudr, krnatk",
+    "o": [
+      "bhakra, pnyjab",
+      "tehri, uttrakhnd",
+      "hirakud, odisha"
+    ]
+  },
+  {
+    "q": "Which was India’s first national park?",
+    "e": "🇮🇳",
+    "a": "jim krbet rashtriy udyan",
+    "o": [
+      "kajirnga rashtriy udyan",
+      "gir rashtriy udyan",
+      "kanha rashtriy udyan"
+    ]
+  },
+  {
+    "q": "What was India’s first biosphere reserve?",
+    "e": "🇮🇳",
+    "a": "nilgiri",
+    "o": [
+      "sundrbn",
+      "nndadewi",
+      "mans"
+    ]
+  },
+  {
+    "q": "Which of these is one of India’s first UNESCO World Heritage Sites?",
+    "e": "🇮🇳",
+    "a": "agrar durg",
+    "o": [
+      "indiya get",
+      "getwe ow indiya",
+      "rashtrpti bhwn"
+    ]
+  },
+  {
+    "q": "What was the former name of India’s first national park?",
+    "e": "🇮🇳",
+    "a": "heili rashtriy udyan",
+    "o": [
+      "mans rashtriy udyan",
+      "bhart rashtriy udyan",
+      "krbet bagh udyan"
+    ]
+  },
+  {
+    "q": "Which was India’s first women’s university?",
+    "e": "🇮🇳",
+    "a": "shrimti nathibai damodr thakrchhe mhila bishbbidyaly",
+    "o": [
+      "klkata bishbbidyaly",
+      "dilli bishbbidyaly",
+      "madraj bishbbidyaly"
+    ]
+  },
+  {
+    "q": "Which of these universities was established in 1857 as one of India’s first universities?",
+    "e": "🇮🇳",
+    "a": "klkata bishbbidyaly",
+    "o": [
+      "bnars hindu bishbbidyaly",
+      "aligd muchhlim bishbbidyaly",
+      "jwahrlal nehru bishbbidyaly"
+    ]
+  },
+  {
+    "q": "Which was India’s first Indian Institute of Technology (IIT)?",
+    "e": "🇮🇳",
+    "a": "ai. ai. ti. khdgpur",
+    "o": [
+      "ai. ai. ti. bmbe",
+      "ai. ai. ti. madraj",
+      "ai. ai. ti. dilli"
+    ]
+  },
+  {
+    "q": "Which was India’s first Indian Institute of Management (IIM)?",
+    "e": "🇮🇳",
+    "a": "ai. ai. em. klkata",
+    "o": [
+      "ai. ai. em. ahmedabad",
+      "ai. ai. em. benggaluru",
+      "ai. ai. em. lkshnou"
+    ]
+  },
+  {
+    "q": "Which institution is referred to as India’s first bank?",
+    "e": "🇮🇳",
+    "a": "bengk ow hindustan",
+    "o": [
+      "shtet bengk ow indiya",
+      "pnyjab nechnel bengk",
+      "bengk ow bmbe"
+    ]
+  },
+  {
+    "q": "Which was the first commercial bank managed by Indians in India?",
+    "e": "🇮🇳",
+    "a": "owdh kmarchiyel bengk",
+    "o": [
+      "bengk ow hindustan",
+      "imperiyel bengk",
+      "bengk ow madraj"
+    ]
+  },
+  {
+    "q": "In which province was India’s first postage stamp issued?",
+    "e": "🇮🇳",
+    "a": "sindh",
+    "o": [
+      "bngg",
+      "madraj",
+      "bmbe"
+    ]
+  },
+  {
+    "q": "Which was India’s first newspaper?",
+    "e": "🇮🇳",
+    "a": "hikir benggl gejet",
+    "o": [
+      "dy hindu",
+      "omritbajar ptrika",
+      "keshri"
+    ]
+  },
+  {
+    "q": "In which city did India’s first radio broadcast begin?",
+    "e": "🇮🇳",
+    "a": "mumbai",
+    "o": [
+      "dilli",
+      "klkata",
+      "chennai"
+    ]
+  },
+  {
+    "q": "Where did India’s first television broadcast begin?",
+    "e": "🇮🇳",
+    "a": "dilli",
+    "o": [
+      "mumbai",
+      "klkata",
+      "chennai"
+    ]
+  },
+  {
+    "q": "In which year did India’s first colour television broadcast begin?",
+    "e": "🇮🇳",
+    "a": "1982 chnt",
+    "o": [
+      "1975 chnt",
+      "1985 chnt",
+      "1991 chnt"
+    ]
+  },
+  {
+    "q": "Who was India’s first woman newspaper editor?",
+    "e": "🇮🇳",
+    "a": "sbrnkumari dewi",
+    "o": [
+      "srojini naidu",
+      "omrita pritm",
+      "kmla das"
+    ]
+  },
+  {
+    "q": "Who was the first woman Speaker of the Lok Sabha?",
+    "e": "🇮🇳",
+    "a": "mira kumar",
+    "o": [
+      "sumitra mhajn",
+      "prtibha patil",
+      "srojini naidu"
+    ]
+  },
+  {
+    "q": "Who was India’s first woman Union Cabinet Minister?",
+    "e": "🇮🇳",
+    "a": "rajkumari omrit kour",
+    "o": [
+      "indira gandhi",
+      "srojini naidu",
+      "sucheta kriplani"
+    ]
+  },
+  {
+    "q": "Who was the first woman Deputy Chairperson of the Rajya Sabha?",
+    "e": "🇮🇳",
+    "a": "najma heptulla",
+    "o": [
+      "bhayolet albha",
+      "margaret albha",
+      "prtibha patil"
+    ]
+  },
+  {
+    "q": "Who was India’s first woman High Court judge?",
+    "e": "🇮🇳",
+    "a": "anna chandi",
+    "o": [
+      "lila chheth",
+      "phatima bibi",
+      "indu malhotra"
+    ]
+  },
+  {
+    "q": "Who was India’s first woman Chief Justice of a High Court?",
+    "e": "🇮🇳",
+    "a": "lila chheth",
+    "o": [
+      "anna chandi",
+      "phatima bibi",
+      "ruma pal"
+    ]
+  },
+  {
+    "q": "Who was the first woman Nobel Prize winner associated with India?",
+    "e": "🇮🇳",
+    "a": "madar terechha",
+    "o": [
+      "omrity sen",
+      "mira nair",
+      "indira gandhi"
+    ]
+  },
+  {
+    "q": "Who was the first woman Jnanpith Award winner?",
+    "e": "🇮🇳",
+    "a": "ashapurna dewi",
+    "o": [
+      "mhashbeta dewi",
+      "omrita pritm",
+      "mhadewi brma"
+    ]
+  },
+  {
+    "q": "Who was the first woman recipient of the Bharat Ratna?",
+    "e": "🇮🇳",
+    "a": "indira gandhi",
+    "o": [
+      "madar terechha",
+      "em. echh. subbulkshmi",
+      "lta mnggeshkr"
+    ]
+  },
+  {
+    "q": "Who was India’s first woman Asian Games gold medallist?",
+    "e": "🇮🇳",
+    "a": "kmljiৎ sandhu",
+    "o": [
+      "pi. ti. usha",
+      "meri km",
+      "saina nehwal"
+    ]
+  },
+  {
+    "q": "Who was India’s first woman Olympic medallist?",
+    "e": "🇮🇳",
+    "a": "krnm mlleshbri",
+    "o": [
+      "pi. bhi. sindhu",
+      "saina nehwal",
+      "meri km"
+    ]
+  },
+  {
+    "q": "Who was India’s first woman world boxing champion?",
+    "e": "🇮🇳",
+    "a": "meri km",
+    "o": [
+      "srita dewi",
+      "lbhlina brgohani",
+      "nikhat jarin"
+    ]
+  },
+  {
+    "q": "Who was India’s first woman chess Grandmaster?",
+    "e": "🇮🇳",
+    "a": "bhijyalkshmi subbramn",
+    "o": [
+      "koneru hampi",
+      "hrika dronabhlli",
+      "taniya schdew"
+    ]
+  },
+  {
+    "q": "Who was India’s first chess Grandmaster?",
+    "e": "🇮🇳",
+    "a": "bishbnathn annd",
+    "o": [
+      "prjnyanannd",
+      "dip sengupt",
+      "bidit gujrathi"
+    ]
+  },
+  {
+    "q": "Who was India’s first Formula One driver?",
+    "e": "🇮🇳",
+    "a": "narayn kartikeyn",
+    "o": [
+      "krun chandk",
+      "jehan daruwala",
+      "orjun maini"
+    ]
+  },
+  {
+    "q": "Who was India’s first Paralympic medal winner?",
+    "e": "🇮🇳",
+    "a": "murlikant petkar",
+    "o": [
+      "dewendr jhajhariya",
+      "mariyappan thanggabhelu",
+      "dipa malik"
+    ]
+  },
+  {
+    "q": "Who was India’s first woman Paralympic medal winner?",
+    "e": "🇮🇳",
+    "a": "dipa malik",
+    "o": [
+      "owni lekhra",
+      "bhawina petel",
+      "priti pal"
+    ]
+  },
+  {
+    "q": "Who was the first captain of the Indian women’s cricket team?",
+    "e": "🇮🇳",
+    "a": "shanta rnggsbami",
+    "o": [
+      "mitali raj",
+      "dayena edulji",
+      "onyjum chopra"
+    ]
+  },
+  {
+    "q": "Who was the first Indian woman captain to lead the team to a Test victory?",
+    "e": "🇮🇳",
+    "a": "shanta rnggsbami",
+    "o": [
+      "mitali raj",
+      "hrmnprit kour",
+      "jhuln gosbami"
+    ]
+  },
+  {
+    "q": "Who was the first captain of India’s women’s T20 international team?",
+    "e": "🇮🇳",
+    "a": "jhuln gosbami",
+    "o": [
+      "mitali raj",
+      "hrmnprit kour",
+      "smriti mandhana"
+    ]
+  },
+  {
+    "q": "Where was Lata Mangeshkar, popularly known as the Nightingale of India, born?",
+    "e": "🇮🇳",
+    "a": "indor",
+    "o": [
+      "mumbai",
+      "pune",
+      "nagpur"
+    ]
+  },
+  {
+    "q": "Who was the first Indian woman to swim across the English Channel?",
+    "e": "🇮🇳",
+    "a": "arti saha",
+    "o": [
+      "bula choudhuri",
+      "mihir sen",
+      "prshant krmkar"
+    ]
+  },
+  {
+    "q": "Who was the first Indian man to swim across the English Channel?",
+    "e": "🇮🇳",
+    "a": "mihir sen",
+    "o": [
+      "bijy hajare",
+      "owtar sing",
+      "rakesh shrma"
+    ]
+  },
+  {
+    "q": "Who was the first Indian woman to climb the highest peaks of all seven continents?",
+    "e": "🇮🇳",
+    "a": "premlta agrwal",
+    "o": [
+      "bchendri pal",
+      "sntosh yadw",
+      "orunima sinha"
+    ]
+  },
+  {
+    "q": "Who was the first Indian woman to climb Mount Everest twice?",
+    "e": "🇮🇳",
+    "a": "sntosh yadw",
+    "o": [
+      "bchendri pal",
+      "orunima sinha",
+      "premlta agrwal"
+    ]
+  },
+  {
+    "q": "On whose birthday is India’s National Sports Day celebrated?",
+    "e": "🇮🇳",
+    "a": "mejr dhyan chand",
+    "o": [
+      "milkha sing",
+      "kpil dew",
+      "schin tendulkar"
+    ]
+  },
+  {
+    "q": "Who was the first Indian woman to climb Everest in 1984?",
+    "e": "🇮🇳",
+    "a": "bchendri pal",
+    "o": [
+      "sntosh yadw",
+      "orunima sinha",
+      "premlta agrwal"
+    ]
+  },
+  {
+    "q": "Who was the first Indian woman to win an Olympic medal in 2000?",
+    "e": "🇮🇳",
+    "a": "krnm mlleshbri",
+    "o": [
+      "pi. ti. usha",
+      "saina nehwal",
+      "pi. bhi. sindhu"
+    ]
+  },
+  {
+    "q": "Who was the first Indian woman to win a badminton medal at the 2012 Olympics?",
+    "e": "🇮🇳",
+    "a": "saina nehwal",
+    "o": [
+      "pi. bhi. sindhu",
+      "mitali raj",
+      "meri km"
+    ]
+  },
+  {
+    "q": "Who was the first Indian woman to win a badminton silver medal at the 2016 Olympics?",
+    "e": "🇮🇳",
+    "a": "pi. bhi. sindhu",
+    "o": [
+      "saina nehwal",
+      "meri km",
+      "krnm mlleshbri"
+    ]
+  },
+  {
+    "q": "Who was the first Indian woman to win an Olympic silver medal in 2021?",
+    "e": "🇮🇳",
+    "a": "mirabai chanu",
+    "o": [
+      "pi. bhi. sindhu",
+      "lbhlina brgohani",
+      "owni lekhra"
+    ]
+  },
+  {
+    "q": "Who was the first Indian woman to win an Olympic bronze medal in 2021?",
+    "e": "🇮🇳",
+    "a": "lbhlina brgohani",
+    "o": [
+      "mirabai chanu",
+      "pi. bhi. sindhu",
+      "owni lekhra"
+    ]
+  },
+  {
+    "q": "Who was the first Indian woman to win a medal at the 2024 Paris Olympics?",
+    "e": "🇮🇳",
+    "a": "mnu bhakr",
+    "o": [
+      "pi. bhi. sindhu",
+      "mirabai chanu",
+      "lbhlina brgohani"
+    ]
+  },
+  {
+    "q": "Who was the first Indian woman to win two medals at a single Olympic Games in 2024?",
+    "e": "🇮🇳",
+    "a": "mnu bhakr",
+    "o": [
+      "pi. bhi. sindhu",
+      "owni lekhra",
+      "mirabai chanu"
+    ]
+  }
+];
+/* The correct answer is shuffled with the three other options for each question. */
+const questions = quiz.map((item, index) => {
+  const options = [...item.o, item.a];
+  // Shuffle the options in a consistent order for each question
+  for (let i = options.length - 1; i > 0; i--) {
+    const j = (index * 17 + i * 13 + 7) % (i + 1);
+    [options[i], options[j]] = [options[j], options[i]];
+  }
+  return { q: item.q, o: options, a: options.indexOf(item.a) };
+});
+const LEVELS=10,PER_LEVEL=10,STORAGE_KEY="indiaFirstsQuizProgress_v1";
+let saved={completed:[],best:{},inProgress:null};try{saved={...saved,...JSON.parse(localStorage.getItem(STORAGE_KEY)||"{}")}}catch(e){}
+let level=0,questionIndex=0,score=0,answered=false;const $=id=>document.getElementById(id);
+function save(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(saved))}catch(e){}}
+function sound(kind){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const ctx=new C(),now=ctx.currentTime;let tones,type,volume,duration,spacing;if(kind==="correct"){tones=[523.25,659.25,783.99,1046.5];type="sine";volume=.13;duration=.23;spacing=.13}else if(kind==="wrong"){tones=[220,165];type="triangle";volume=.07;duration=.23;spacing=.08}else{tones=[587.33,880];type="sine";volume=.045;duration=.12;spacing=.045}tones.forEach((f,i)=>{const t=now+i*spacing,o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(volume,t+.018);g.gain.exponentialRampToValueAtTime(.0001,t+duration);o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+duration+.02)});setTimeout(()=>ctx.close(),1200)}catch(e){}}
+// কোমল টেপ-সাউন্ড: পেজৰ যিকোনো ঠাইত ক্লিক/টেপ কৰিলে বাজিব
+ document.addEventListener("click",()=>sound("tap"),true);
+function isUnlocked(n){return n===0||saved.completed.includes(n-1)}
+function renderLevels(){
+  $("levelScreen").style.display="flex";$("gameScreen").style.display="none";
+  const menu=$("levelMenu");menu.innerHTML="";
+  for(let i=0;i<LEVELS;i++){
+    const done=saved.completed.includes(i),unlocked=isUnlocked(i);
+    const b=document.createElement("button");
+    b.className="level-btn"+(done?" done":"")+(i===level?" current":"")+(!unlocked?" locked":"");
+    b.textContent=done?"✓ "+(i+1):(!unlocked?"🔒 ":"")+(i+1);
+    b.disabled=!unlocked;
+    if(unlocked)b.onclick=()=>startLevel(i);
+    menu.appendChild(b);
+  }
+  const next=saved.completed.length>=LEVELS? "All 10 levels completed!":`Level ${Math.min(LEVELS,saved.completed.length+1)} is unlocked`;
+  $("unlockNote").textContent=next;
+}
+function startLevel(n){
+  if(!isUnlocked(n))return;
+  level=n;questionIndex=0;score=0;answered=false;
+  saved.inProgress={level:n,index:0,score:0};save();
+  $("levelScreen").style.display="none";$("gameScreen").style.display="flex";
+  $("result").style.display="none";$("question").style.display="flex";
+  $("answers").style.display="grid";$("next").style.display="block";
+  $("backBtn").style.display="inline-block";
+  document.querySelector("#gameScreen .media").style.display="flex";
+  document.querySelector("#gameScreen .bottom").style.display="flex";
+  renderQuestion();
+}
+function renderQuestion(){answered=false;const gi=level*10+questionIndex,item=questions[gi];$("levelLabel").textContent=String(level+1);$("counter").textContent=`Question ${questionIndex+1} / 10`;$("scoreTop").textContent=score;$("scoreBottom").textContent=score;$("totalProgress").textContent=`Total ${gi+1} / 100`;$("progressBar").style.width=(questionIndex/10*100)+"%";$("question").textContent=item.q;$("answers").innerHTML="";item.o.forEach((v,i)=>{const b=document.createElement("button");b.className="answer";b.textContent=String.fromCharCode(65+i)+". "+v;b.onclick=()=>choose(i);$("answers").appendChild(b)});$("next").disabled=true;$("next").classList.remove("ready");$("next").textContent=questionIndex===9?"Complete Level":"Next Question"}
+function choose(choice){if(answered)return;answered=true;const correct=questions[level*10+questionIndex].a;[...$("answers").children].forEach((b,i)=>{b.disabled=true;if(i===correct)b.classList.add("correct");else if(i===choice)b.classList.add("wrong")});if(choice===correct){score++;sound("correct")}else sound("wrong");$("scoreTop").textContent=score;$("scoreBottom").textContent=score;$("next").disabled=false;$("next").classList.add("ready");saved.inProgress={level,index:questionIndex,score};save()}
+$("next").onclick=()=>{if(!answered)return;if(questionIndex<9){questionIndex++;saved.inProgress={level,index:questionIndex,score};save();renderQuestion()}else completeLevel()};
+function completeLevel(){
+  const required=level+1;
+  const passed=score>=required;
+  saved.best[level]=Math.max(saved.best[level]||0,score);
+  if(passed&&!saved.completed.includes(level))saved.completed.push(level);
+  saved.inProgress=null;save();
+  $("progressBar").style.width="100%";
+  $("question").style.display="none";$("answers").style.display="none";
+  document.querySelector("#gameScreen .media").style.display="none";
+  document.querySelector("#gameScreen .bottom").style.display="none";
+  $("next").style.display="none";$("backBtn").style.display="none";
+  $("result").style.display="flex";
+  $("finalScore").textContent=`Your Score: ${score} / 10`;
+  $("resultTitle").textContent=passed?"Level Completed!":"Level Not Completed";
+  if(passed){
+    $("resultMessage").textContent=level===LEVELS-1
+      ?"Congratulations! You have completed all 10 levels."
+      :`You answered ${required} or more questions correctly. Level ${level+2} is now unlocked.`;
+    $("retryLevel").style.display="none";
+  }else{
+    $("resultMessage").textContent=`You need at least ${required} correct answers to unlock this level. Try Again!`;
+    $("retryLevel").style.display="inline-block";
+  }
+}
+$("backBtn").onclick=()=>{saved.inProgress=null;save();renderLevels()};
+$("retryLevel").onclick=()=>startLevel(level);
+$("toLevels").onclick=renderLevels;
+renderLevels();
+</script></body></html>

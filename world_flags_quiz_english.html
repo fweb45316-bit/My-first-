@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>World Countries Flag Quiz</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden}
+body{
+  font-family:"Arial",sans-serif;
+  color:#172033;
+  background:radial-gradient(circle at 15% 10%,#52677c 0,#182b42 48%,#0d1728 100%);
+  display:flex;align-items:center;justify-content:center;
+  padding:clamp(6px,1.5vw,18px);
+}
+.app{
+  width:min(100%,1050px);height:100%;max-height:950px;
+  display:flex;flex-direction:column;gap:clamp(7px,1.2vh,13px);
+}
+.hero{
+  flex:0 0 clamp(112px,25vh,260px);min-height:0;
+  border-radius:clamp(18px,3vw,34px);
+  background:linear-gradient(110deg,#ff9d21,#ffd16a 55%,#ff9d21);
+  box-shadow:0 7px 24px #ffb33d55,inset 0 0 0 2px #ffffff55;
+  display:flex;align-items:center;justify-content:center;
+  padding:14px;text-align:center;position:relative;overflow:hidden;
+}
+.hero:before,.hero:after{content:"";position:absolute;border:2px solid #fff7;border-radius:50%;width:150px;height:150px}
+.hero:before{left:-65px;top:-80px}.hero:after{right:-70px;bottom:-100px}
+.hero h1{
+  font-size:clamp(27px,5vw,55px);font-weight:900;line-height:1.35;
+  color:#182033;text-shadow:0 2px 0 #fff8,0 4px 10px #6c3b1740;
+  position:relative;z-index:1;
+}
+.quiz{
+  flex:1;min-height:0;background:#fff;border-radius:clamp(20px,3vw,34px);
+  padding:clamp(13px,2.4vw,25px);display:flex;flex-direction:column;
+  gap:clamp(8px,1.35vh,14px);box-shadow:0 8px 30px #0003;overflow:hidden;
+}
+.topline{display:flex;align-items:center;justify-content:space-between;font-size:clamp(14px,2.1vw,22px);font-weight:800}
+.progress{height:clamp(10px,1.7vh,17px);background:#dedfe3;border-radius:99px;overflow:hidden;flex-shrink:0}
+.progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff9b20,#ffca55);border-radius:99px;transition:width .3s}
+.question{
+  font-size:clamp(19px,3.2vw,34px);font-weight:900;line-height:1.35;
+  min-height:2.3em;display:flex;align-items:center;
+}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:clamp(7px,1.3vw,14px);flex-shrink:0}
+.answer{
+  min-height:clamp(48px,8.5vh,84px);border:3px solid #dce1eb;border-radius:clamp(13px,2vw,22px);
+  background:#f2f5fb;color:#1d293b;text-align:left;padding:8px clamp(10px,2vw,22px);
+  font-size:clamp(14px,2.3vw,23px);font-weight:750;cursor:pointer;
+  transition:transform .15s,border-color .15s,background .15s;
+}
+.answer:active{transform:scale(.98)}
+.answer:disabled{cursor:default}
+.answer.correct{background:#d9f7e5;border-color:#20a65a;color:#126b37}
+.answer.wrong{background:#ffe0e0;border-color:#e24b4b;color:#a51e1e}
+.media{
+  flex:1;min-height:70px;border-radius:clamp(14px,2vw,24px);overflow:hidden;
+  background:linear-gradient(135deg,#302e68,#48256b);position:relative;
+  display:flex;align-items:center;justify-content:center;
+}
+.media img{width:100%;height:100%;object-fit:contain;display:block}
+.flag-display{font-size:clamp(76px,18vw,170px);line-height:1.1;text-align:center;filter:drop-shadow(0 8px 12px #0005);z-index:2}
+.flag-caption{font-size:clamp(12px,2vw,18px);color:#fff;font-weight:800;text-align:center;margin-top:6px}
+.media:after{content:"";position:absolute;inset:0;pointer-events:none;border:1px solid #ffffff22;border-radius:inherit}
+.bottom{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-shrink:0}
+.score{font-size:clamp(15px,2.4vw,23px);font-weight:850}
+.next{
+  min-height:clamp(48px,7.5vh,72px);border:0;border-radius:18px;
+  background:#a9a9a9;color:#fff;font-size:clamp(17px,2.8vw,26px);font-weight:900;
+  width:100%;cursor:not-allowed;flex-shrink:0;
+}
+.next.ready{background:linear-gradient(100deg,#ff9b20,#f6b83c);cursor:pointer;box-shadow:0 5px 14px #ffae3645}
+.result{display:none;text-align:center;flex:1;align-items:center;justify-content:center;flex-direction:column;gap:14px}
+.result h2{font-size:clamp(25px,5vw,46px)}
+.result p{font-size:clamp(19px,3vw,28px);font-weight:800}
+.restart{border:0;border-radius:14px;padding:13px 30px;background:#ff9f26;color:#172033;font-size:20px;font-weight:900}
+@media (max-width:600px){
+  body{padding:6px}
+  .app{gap:7px}
+  .hero{flex-basis:clamp(105px,22vh,205px);border-radius:24px}
+  .quiz{padding:12px;gap:8px;border-radius:24px}
+  .question{min-height:2.25em}
+  .answer{min-height:clamp(46px,7.5vh,66px);border-width:2px}
+  .media{min-height:65px}
+  .next{min-height:48px}
+}
+@media (max-height:650px){
+  .hero{flex-basis:19vh}
+  .quiz{gap:6px;padding:10px}
+  .answer{min-height:42px}
+  .question{font-size:clamp(17px,2.7vw,25px);min-height:1.8em}
+  .media{min-height:55px}
+  .next{min-height:42px}
+}
+
+.hero{justify-content:flex-start;text-align:left;gap:clamp(14px,3vw,34px)}
+.hero h1{text-align:left}
+.portrait-wrap{height:100%;max-height:220px;aspect-ratio:1;flex:0 0 auto;position:relative;display:grid;place-items:center}
+.portrait-wrap:before{content:"";position:absolute;inset:-7px;border-radius:30px;border:4px solid #fff;box-shadow:0 0 10px #fff,0 0 20px #ff8a00;animation:photoRing 2.5s linear infinite}
+.portrait-wrap:after{content:"";position:absolute;inset:-12px;border-radius:35px;border:2px dashed #fff9;animation:photoSpin 9s linear infinite}
+.portrait{width:100%;height:100%;max-height:none;aspect-ratio:1;border:0;position:relative;z-index:1}
+@keyframes photoRing{0%,100%{box-shadow:0 0 8px #fff,0 0 15px #ff8a00}50%{box-shadow:0 0 18px #fff,0 0 32px #ff5a00}}
+@keyframes photoSpin{to{transform:rotate(360deg)}}
+.level-menu{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;overflow:auto;min-height:0;padding:3px}
+.level-btn{border:2px solid #d8deea;border-radius:14px;background:#f3f5fa;padding:10px 4px;font-weight:900;font-size:clamp(13px,2vw,19px);color:#273449}
+.level-btn.done{background:#d9f7e5;border-color:#1eaa58;color:#087b38}
+.level-btn:disabled{opacity:.48;cursor:not-allowed;filter:grayscale(.5)}
+.level-btn.locked{background:#e8ebf1;color:#7b8494;border-color:#d4d9e2}
+.unlock-note{font-size:clamp(12px,1.8vw,16px);font-weight:800;color:#a15b08;text-align:center}
+.level-btn.current{border-color:#ff9f26;box-shadow:0 0 0 3px #ffbd6540}
+.game-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-shrink:0;font-weight:900;font-size:clamp(13px,2vw,21px)}
+.level-tag{color:#07833d;background:#dcf8e7;border-radius:9px;padding:4px 9px;white-space:nowrap}
+.back-btn{border:0;background:#e9edf5;color:#273449;border-radius:10px;padding:7px 12px;font-weight:800}
+#levelScreen{display:flex;flex-direction:column;gap:12px;min-height:0;flex:1}
+#gameScreen{display:none;flex-direction:column;gap:clamp(8px,1.2vh,13px);min-height:0;flex:1}
+.level-heading{text-align:center;font-size:clamp(18px,3vw,28px);font-weight:900}
+.level-note{text-align:center;color:#64748b;font-size:clamp(12px,1.8vw,16px)}
+.quiz{gap:clamp(8px,1.2vh,13px)}
+@media(max-width:600px){.hero{gap:12px}.portrait-wrap{max-width:42%;height:100%}.level-menu{gap:7px}.level-btn{padding:9px 2px}}
+@media(max-height:650px){.hero{flex-basis:19vh}.level-menu{gap:6px}.level-btn{padding:6px 2px}}
+.question-area{display:flex;align-items:center;justify-content:center;gap:clamp(12px,3vw,28px);min-height:clamp(110px,22vh,210px);padding:8px 12px;border-radius:clamp(14px,2vw,22px);background:#f7f8fc;border:2px solid #e4e8f0;flex-shrink:0}
+.question-area .flag-display{font-size:clamp(76px,17vw,150px);line-height:1.1;filter:drop-shadow(0 6px 8px #0002);flex:0 0 auto}
+.question-area .question{flex:1;min-height:0;justify-content:flex-start}
+@media(max-width:600px){.question-area{gap:10px;min-height:clamp(100px,19vh,155px);padding:7px}.question-area .flag-display{font-size:clamp(62px,17vw,105px)}.question-area .question{font-size:clamp(17px,4.5vw,25px)}}
+@media(max-height:650px){.question-area{min-height:90px}.question-area .flag-display{font-size:clamp(60px,13vh,100px)}}
+
+.media{flex:1;min-height:58px;border-radius:18px;overflow:hidden;position:relative;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#252d68,#54266d);isolation:isolate}
+.media:before,.media:after{content:"";position:absolute;border:2px solid #ffffff55;border-radius:50%;z-index:-1;width:clamp(90px,20vw,180px);height:clamp(90px,20vw,180px);animation:orbitGlow 4s ease-in-out infinite}
+.media:before{left:7%;top:5%}.media:after{right:8%;bottom:-40%}
+.media-content{text-align:center;color:#fff;z-index:1;padding:8px}
+.media-title{font-size:clamp(17px,2.8vw,28px);font-weight:900;animation:softPulse 2s ease-in-out infinite}
+.media-subtitle{font-size:clamp(11px,1.5vw,15px);opacity:.85;margin-top:4px}
+.spark{position:absolute;color:#fff;opacity:.8;font-size:22px;animation:twinkle 2.4s ease-in-out infinite}
+.spark.s1{left:22%;top:18%}.spark.s2{right:20%;top:18%;animation-delay:.7s}.spark.s3{right:10%;bottom:20%;animation-delay:1.2s}
+.equalizer{position:absolute;left:10%;right:10%;bottom:9%;height:20px;display:flex;align-items:center;justify-content:center;gap:5px}
+.equalizer i{display:block;width:5px;height:var(--h,12px);border-radius:20px;background:#f3c66b;animation:bars .8s ease-in-out infinite alternate;animation-delay:var(--d,0s)}
+.equalizer i:nth-child(3n){--h:18px;--d:.2s}.equalizer i:nth-child(3n+1){--h:10px;--d:.4s}.equalizer i:nth-child(3n+2){--h:23px;--d:.1s}
+@keyframes bars{from{transform:scaleY(.35);opacity:.65}to{transform:scaleY(1.15);opacity:1}}
+@keyframes softPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
+@keyframes twinkle{0%,100%{transform:scale(.7);opacity:.35}50%{transform:scale(1.2);opacity:1}}
+@keyframes orbitGlow{0%,100%{transform:scale(.94);opacity:.4}50%{transform:scale(1.06);opacity:.9}}
+</style>
+</head>
+<body>
+<main class="app">
+<header class="hero"><div class="portrait-wrap"><img class="portrait" src="https://i.supaimg.com/51a76a25-074e-4631-9720-8cab29dd7f02/7f88715d-7d94-4759-b4a3-a6075a96ff5a.png" alt="World Countries Flags"></div><h1>World Countries<br>Flag Quiz</h1></header>
+<section class="quiz">
+<div id="levelScreen"><div class="level-heading">10 Quiz Levels</div><div class="level-note">The first 9 levels have 20 questions each, and the final level has 15 questions. To unlock the next level, you must answer at least 1, 2, 3... questions correctly, respectively.</div><div class="unlock-note" id="unlockNote">Level 1 is unlocked</div><div class="level-menu" id="levelMenu"></div>
+<div class="media"><div class="media-content"><div class="media-title">🌍 World Countries Flag Quiz 🌍</div><div class="media-subtitle">Identify the flags of 195 countries</div></div><span class="spark s1">✦</span><span class="spark s2">✧</span><span class="spark s3">✦</span><div class="equalizer"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div>
+<div id="gameScreen">
+<div class="game-head"><button class="back-btn" id="backBtn">← Levels</button><span class="level-tag" id="levelLabel">1</span><span id="counter">Question 1 / 10</span></div>
+<div class="topline"><span>Score: <b id="scoreTop">0</b></span><span id="totalProgress">Total 0 / 100</span></div><div class="progress"><span id="progressBar"></span></div>
+<div class="question-area"><div class="flag-display" id="flagDisplay">🌍</div><h2 class="question" id="question"></h2></div><div class="answers" id="answers"></div>
+<div class="bottom"><div class="score">Total Score: <span id="scoreBottom">0</span></div></div><button class="next" id="next" disabled>Next Question</button>
+<div class="result" id="result"><h2 id="resultTitle">Level Complete!</h2><p id="finalScore"></p><p id="resultMessage"></p><button class="restart" id="retryLevel">Try Again</button><button class="restart" id="toLevels">Choose a Level</button></div>
+</div></section></main>
+<script>
+const quiz = [{"q":"Which country does this flag belong to?","flag":"🇦🇫","a":"Afghanistan","o":["Belize","Gabon","Mongolia"]},{"q":"Which country does this flag belong to?","flag":"🇦🇱","a":"Albania","o":["Benin","Gambia","Montenegro"]},{"q":"Which country does this flag belong to?","flag":"🇩🇿","a":"Algeria","o":["Bhutan","Georgia","Morocco"]},{"q":"Which country does this flag belong to?","flag":"🇦🇩","a":"Andorra","o":["Bolivia","Germany","Mozambique"]},{"q":"Which country does this flag belong to?","flag":"🇦🇴","a":"Angola","o":["Bosnia and Herzegovina","Ghana","Myanmar"]},{"q":"Which country does this flag belong to?","flag":"🇦🇬","a":"Antigua and Barbuda","o":["Botswana","Greece","Namibia"]},{"q":"Which country does this flag belong to?","flag":"🇦🇷","a":"Argentina","o":["Brazil","Grenada","Nauru"]},{"q":"Which country does this flag belong to?","flag":"🇦🇲","a":"Armenia","o":["Brunei Darussalam","Guatemala","Nepal"]},{"q":"Which country does this flag belong to?","flag":"🇦🇺","a":"Australia","o":["Bulgaria","Guinea","Netherlands"]},{"q":"Which country does this flag belong to?","flag":"🇦🇹","a":"Austria","o":["Burkina Faso","Guinea-Bissau","New Zealand"]},{"q":"Which country does this flag belong to?","flag":"🇦🇿","a":"Azerbaijan","o":["Burundi","Guyana","Nicaragua"]},{"q":"Which country does this flag belong to?","flag":"🇧🇸","a":"Bahamas","o":["Cabo Verde","Haiti","Niger"]},{"q":"Which country does this flag belong to?","flag":"🇧🇭","a":"Bahrain","o":["Cambodia","Honduras","Nigeria"]},{"q":"Which country does this flag belong to?","flag":"🇧🇩","a":"Bangladesh","o":["Cameroon","Hungary","North Korea"]},{"q":"Which country does this flag belong to?","flag":"🇧🇧","a":"Barbados","o":["Canada","Iceland","North Macedonia"]},{"q":"Which country does this flag belong to?","flag":"🇧🇾","a":"Belarus","o":["Central African Republic","India","Norway"]},{"q":"Which country does this flag belong to?","flag":"🇧🇪","a":"Belgium","o":["Chad","Indonesia","Oman"]},{"q":"Which country does this flag belong to?","flag":"🇧🇿","a":"Belize","o":["Chile","Iran","Pakistan"]},{"q":"Which country does this flag belong to?","flag":"🇧🇯","a":"Benin","o":["China","Iraq","Palau"]},{"q":"Which country does this flag belong to?","flag":"🇧🇹","a":"Bhutan","o":["Colombia","Ireland","Palestine, State of"]},{"q":"Which country does this flag belong to?","flag":"🇧🇴","a":"Bolivia","o":["Comoros","Israel","Panama"]},{"q":"Which country does this flag belong to?","flag":"🇧🇦","a":"Bosnia and Herzegovina","o":["Congo","Italy","Papua New Guinea"]},{"q":"Which country does this flag belong to?","flag":"🇧🇼","a":"Botswana","o":["Costa Rica","Jamaica","Paraguay"]},{"q":"Which country does this flag belong to?","flag":"🇧🇷","a":"Brazil","o":["Côte d'Ivoire","Japan","Peru"]},{"q":"Which country does this flag belong to?","flag":"🇧🇳","a":"Brunei Darussalam","o":["Croatia","Jordan","Philippines"]},{"q":"Which country does this flag belong to?","flag":"🇧🇬","a":"Bulgaria","o":["Cuba","Kazakhstan","Poland"]},{"q":"Which country does this flag belong to?","flag":"🇧🇫","a":"Burkina Faso","o":["Cyprus","Kenya","Portugal"]},{"q":"Which country does this flag belong to?","flag":"🇧🇮","a":"Burundi","o":["Czechia","Kiribati","Qatar"]},{"q":"Which country does this flag belong to?","flag":"🇨🇻","a":"Cabo Verde","o":["Congo, The Democratic Republic of the","Kuwait","Romania"]},{"q":"Which country does this flag belong to?","flag":"🇰🇭","a":"Cambodia","o":["Denmark","Kyrgyzstan","Russian Federation"]},{"q":"Which country does this flag belong to?","flag":"🇨🇲","a":"Cameroon","o":["Djibouti","Laos","Rwanda"]},{"q":"Which country does this flag belong to?","flag":"🇨🇦","a":"Canada","o":["Dominica","Latvia","Saint Kitts and Nevis"]},{"q":"Which country does this flag belong to?","flag":"🇨🇫","a":"Central African Republic","o":["Dominican Republic","Lebanon","Saint Lucia"]},{"q":"Which country does this flag belong to?","flag":"🇹🇩","a":"Chad","o":["Ecuador","Lesotho","Saint Vincent and the Grenadines"]},{"q":"Which country does this flag belong to?","flag":"🇨🇱","a":"Chile","o":["Egypt","Liberia","Samoa"]},{"q":"Which country does this flag belong to?","flag":"🇨🇳","a":"China","o":["El Salvador","Libya","San Marino"]},{"q":"Which country does this flag belong to?","flag":"🇨🇴","a":"Colombia","o":["Equatorial Guinea","Liechtenstein","Sao Tome and Principe"]},{"q":"Which country does this flag belong to?","flag":"🇰🇲","a":"Comoros","o":["Eritrea","Lithuania","Saudi Arabia"]},{"q":"Which country does this flag belong to?","flag":"🇨🇬","a":"Congo","o":["Estonia","Luxembourg","Senegal"]},{"q":"Which country does this flag belong to?","flag":"🇨🇷","a":"Costa Rica","o":["Eswatini","Madagascar","Serbia"]},{"q":"Which country does this flag belong to?","flag":"🇨🇮","a":"Côte d'Ivoire","o":["Ethiopia","Malawi","Seychelles"]},{"q":"Which country does this flag belong to?","flag":"🇭🇷","a":"Croatia","o":["Fiji","Malaysia","Sierra Leone"]},{"q":"Which country does this flag belong to?","flag":"🇨🇺","a":"Cuba","o":["Finland","Maldives","Singapore"]},{"q":"Which country does this flag belong to?","flag":"🇨🇾","a":"Cyprus","o":["France","Mali","Slovakia"]},{"q":"Which country does this flag belong to?","flag":"🇨🇿","a":"Czechia","o":["Gabon","Malta","Slovenia"]},{"q":"Which country does this flag belong to?","flag":"🇨🇩","a":"Congo, The Democratic Republic of the","o":["Gambia","Marshall Islands","Solomon Islands"]},{"q":"Which country does this flag belong to?","flag":"🇩🇰","a":"Denmark","o":["Georgia","Mauritania","Somalia"]},{"q":"Which country does this flag belong to?","flag":"🇩🇯","a":"Djibouti","o":["Germany","Mauritius","South Africa"]},{"q":"Which country does this flag belong to?","flag":"🇩🇲","a":"Dominica","o":["Ghana","Mexico","South Korea"]},{"q":"Which country does this flag belong to?","flag":"🇩🇴","a":"Dominican Republic","o":["Greece","Micronesia, Federated States of","South Sudan"]},{"q":"Which country does this flag belong to?","flag":"🇪🇨","a":"Ecuador","o":["Grenada","Moldova","Spain"]},{"q":"Which country does this flag belong to?","flag":"🇪🇬","a":"Egypt","o":["Guatemala","Monaco","Sri Lanka"]},{"q":"Which country does this flag belong to?","flag":"🇸🇻","a":"El Salvador","o":["Guinea","Mongolia","Sudan"]},{"q":"Which country does this flag belong to?","flag":"🇬🇶","a":"Equatorial Guinea","o":["Guinea-Bissau","Montenegro","Suriname"]},{"q":"Which country does this flag belong to?","flag":"🇪🇷","a":"Eritrea","o":["Guyana","Morocco","Sweden"]},{"q":"Which country does this flag belong to?","flag":"🇪🇪","a":"Estonia","o":["Haiti","Mozambique","Switzerland"]},{"q":"Which country does this flag belong to?","flag":"🇸🇿","a":"Eswatini","o":["Honduras","Myanmar","Syria"]},{"q":"Which country does this flag belong to?","flag":"🇪🇹","a":"Ethiopia","o":["Hungary","Namibia","Tajikistan"]},{"q":"Which country does this flag belong to?","flag":"🇫🇯","a":"Fiji","o":["Iceland","Nauru","Tanzania"]},{"q":"Which country does this flag belong to?","flag":"🇫🇮","a":"Finland","o":["India","Nepal","Thailand"]},{"q":"Which country does this flag belong to?","flag":"🇫🇷","a":"France","o":["Indonesia","Netherlands","Timor-Leste"]},{"q":"Which country does this flag belong to?","flag":"🇬🇦","a":"Gabon","o":["Iran","New Zealand","Togo"]},{"q":"Which country does this flag belong to?","flag":"🇬🇲","a":"Gambia","o":["Iraq","Nicaragua","Tonga"]},{"q":"Which country does this flag belong to?","flag":"🇬🇪","a":"Georgia","o":["Ireland","Niger","Trinidad and Tobago"]},{"q":"Which country does this flag belong to?","flag":"🇩🇪","a":"Germany","o":["Israel","Nigeria","Tunisia"]},{"q":"Which country does this flag belong to?","flag":"🇬🇭","a":"Ghana","o":["Italy","North Korea","Türkiye"]},{"q":"Which country does this flag belong to?","flag":"🇬🇷","a":"Greece","o":["Jamaica","North Macedonia","Turkmenistan"]},{"q":"Which country does this flag belong to?","flag":"🇬🇩","a":"Grenada","o":["Japan","Norway","Tuvalu"]},{"q":"Which country does this flag belong to?","flag":"🇬🇹","a":"Guatemala","o":["Jordan","Oman","Uganda"]},{"q":"Which country does this flag belong to?","flag":"🇬🇳","a":"Guinea","o":["Kazakhstan","Pakistan","Ukraine"]},{"q":"Which country does this flag belong to?","flag":"🇬🇼","a":"Guinea-Bissau","o":["Kenya","Palau","United Arab Emirates"]},{"q":"Which country does this flag belong to?","flag":"🇬🇾","a":"Guyana","o":["Kiribati","Palestine, State of","United Kingdom"]},{"q":"Which country does this flag belong to?","flag":"🇭🇹","a":"Haiti","o":["Kuwait","Panama","United States"]},{"q":"Which country does this flag belong to?","flag":"🇭🇳","a":"Honduras","o":["Kyrgyzstan","Papua New Guinea","Uruguay"]},{"q":"Which country does this flag belong to?","flag":"🇭🇺","a":"Hungary","o":["Laos","Paraguay","Uzbekistan"]},{"q":"Which country does this flag belong to?","flag":"🇮🇸","a":"Iceland","o":["Latvia","Peru","Vanuatu"]},{"q":"Which country does this flag belong to?","flag":"🇮🇳","a":"India","o":["Lebanon","Philippines","Holy See (Vatican City State)"]},{"q":"Which country does this flag belong to?","flag":"🇮🇩","a":"Indonesia","o":["Lesotho","Poland","Venezuela"]},{"q":"Which country does this flag belong to?","flag":"🇮🇷","a":"Iran","o":["Liberia","Portugal","Vietnam"]},{"q":"Which country does this flag belong to?","flag":"🇮🇶","a":"Iraq","o":["Libya","Qatar","Yemen"]},{"q":"Which country does this flag belong to?","flag":"🇮🇪","a":"Ireland","o":["Liechtenstein","Romania","Zambia"]},{"q":"Which country does this flag belong to?","flag":"🇮🇱","a":"Israel","o":["Lithuania","Russian Federation","Zimbabwe"]},{"q":"Which country does this flag belong to?","flag":"🇮🇹","a":"Italy","o":["Luxembourg","Rwanda","Afghanistan"]},{"q":"Which country does this flag belong to?","flag":"🇯🇲","a":"Jamaica","o":["Madagascar","Saint Kitts and Nevis","Albania"]},{"q":"Which country does this flag belong to?","flag":"🇯🇵","a":"Japan","o":["Malawi","Saint Lucia","Algeria"]},{"q":"Which country does this flag belong to?","flag":"🇯🇴","a":"Jordan","o":["Malaysia","Saint Vincent and the Grenadines","Andorra"]},{"q":"Which country does this flag belong to?","flag":"🇰🇿","a":"Kazakhstan","o":["Maldives","Samoa","Angola"]},{"q":"Which country does this flag belong to?","flag":"🇰🇪","a":"Kenya","o":["Mali","San Marino","Antigua and Barbuda"]},{"q":"Which country does this flag belong to?","flag":"🇰🇮","a":"Kiribati","o":["Malta","Sao Tome and Principe","Argentina"]},{"q":"Which country does this flag belong to?","flag":"🇰🇼","a":"Kuwait","o":["Marshall Islands","Saudi Arabia","Armenia"]},{"q":"Which country does this flag belong to?","flag":"🇰🇬","a":"Kyrgyzstan","o":["Mauritania","Senegal","Australia"]},{"q":"Which country does this flag belong to?","flag":"🇱🇦","a":"Laos","o":["Mauritius","Serbia","Austria"]},{"q":"Which country does this flag belong to?","flag":"🇱🇻","a":"Latvia","o":["Mexico","Seychelles","Azerbaijan"]},{"q":"Which country does this flag belong to?","flag":"🇱🇧","a":"Lebanon","o":["Micronesia, Federated States of","Sierra Leone","Bahamas"]},{"q":"Which country does this flag belong to?","flag":"🇱🇸","a":"Lesotho","o":["Moldova","Singapore","Bahrain"]},{"q":"Which country does this flag belong to?","flag":"🇱🇷","a":"Liberia","o":["Monaco","Slovakia","Bangladesh"]},{"q":"Which country does this flag belong to?","flag":"🇱🇾","a":"Libya","o":["Mongolia","Slovenia","Barbados"]},{"q":"Which country does this flag belong to?","flag":"🇱🇮","a":"Liechtenstein","o":["Montenegro","Solomon Islands","Belarus"]},{"q":"Which country does this flag belong to?","flag":"🇱🇹","a":"Lithuania","o":["Morocco","Somalia","Belgium"]},{"q":"Which country does this flag belong to?","flag":"🇱🇺","a":"Luxembourg","o":["Mozambique","South Africa","Belize"]},{"q":"Which country does this flag belong to?","flag":"🇲🇬","a":"Madagascar","o":["Myanmar","South Korea","Benin"]},{"q":"Which country does this flag belong to?","flag":"🇲🇼","a":"Malawi","o":["Namibia","South Sudan","Bhutan"]},{"q":"Which country does this flag belong to?","flag":"🇲🇾","a":"Malaysia","o":["Nauru","Spain","Bolivia"]},{"q":"Which country does this flag belong to?","flag":"🇲🇻","a":"Maldives","o":["Nepal","Sri Lanka","Bosnia and Herzegovina"]},{"q":"Which country does this flag belong to?","flag":"🇲🇱","a":"Mali","o":["Netherlands","Sudan","Botswana"]},{"q":"Which country does this flag belong to?","flag":"🇲🇹","a":"Malta","o":["New Zealand","Suriname","Brazil"]},{"q":"Which country does this flag belong to?","flag":"🇲🇭","a":"Marshall Islands","o":["Nicaragua","Sweden","Brunei Darussalam"]},{"q":"Which country does this flag belong to?","flag":"🇲🇷","a":"Mauritania","o":["Niger","Switzerland","Bulgaria"]},{"q":"Which country does this flag belong to?","flag":"🇲🇺","a":"Mauritius","o":["Nigeria","Syria","Burkina Faso"]},{"q":"Which country does this flag belong to?","flag":"🇲🇽","a":"Mexico","o":["North Korea","Tajikistan","Burundi"]},{"q":"Which country does this flag belong to?","flag":"🇫🇲","a":"Micronesia, Federated States of","o":["North Macedonia","Tanzania","Cabo Verde"]},{"q":"Which country does this flag belong to?","flag":"🇲🇩","a":"Moldova","o":["Norway","Thailand","Cambodia"]},{"q":"Which country does this flag belong to?","flag":"🇲🇨","a":"Monaco","o":["Oman","Timor-Leste","Cameroon"]},{"q":"Which country does this flag belong to?","flag":"🇲🇳","a":"Mongolia","o":["Pakistan","Togo","Canada"]},{"q":"Which country does this flag belong to?","flag":"🇲🇪","a":"Montenegro","o":["Palau","Tonga","Central African Republic"]},{"q":"Which country does this flag belong to?","flag":"🇲🇦","a":"Morocco","o":["Palestine, State of","Trinidad and Tobago","Chad"]},{"q":"Which country does this flag belong to?","flag":"🇲🇿","a":"Mozambique","o":["Panama","Tunisia","Chile"]},{"q":"Which country does this flag belong to?","flag":"🇲🇲","a":"Myanmar","o":["Papua New Guinea","Türkiye","China"]},{"q":"Which country does this flag belong to?","flag":"🇳🇦","a":"Namibia","o":["Paraguay","Turkmenistan","Colombia"]},{"q":"Which country does this flag belong to?","flag":"🇳🇷","a":"Nauru","o":["Peru","Tuvalu","Comoros"]},{"q":"Which country does this flag belong to?","flag":"🇳🇵","a":"Nepal","o":["Philippines","Uganda","Congo"]},{"q":"Which country does this flag belong to?","flag":"🇳🇱","a":"Netherlands","o":["Poland","Ukraine","Costa Rica"]},{"q":"Which country does this flag belong to?","flag":"🇳🇿","a":"New Zealand","o":["Portugal","United Arab Emirates","Côte d'Ivoire"]},{"q":"Which country does this flag belong to?","flag":"🇳🇮","a":"Nicaragua","o":["Qatar","United Kingdom","Croatia"]},{"q":"Which country does this flag belong to?","flag":"🇳🇪","a":"Niger","o":["Romania","United States","Cuba"]},{"q":"Which country does this flag belong to?","flag":"🇳🇬","a":"Nigeria","o":["Russian Federation","Uruguay","Cyprus"]},{"q":"Which country does this flag belong to?","flag":"🇰🇵","a":"North Korea","o":["Rwanda","Uzbekistan","Czechia"]},{"q":"Which country does this flag belong to?","flag":"🇲🇰","a":"North Macedonia","o":["Saint Kitts and Nevis","Vanuatu","Congo, The Democratic Republic of the"]},{"q":"Which country does this flag belong to?","flag":"🇳🇴","a":"Norway","o":["Saint Lucia","Holy See (Vatican City State)","Denmark"]},{"q":"Which country does this flag belong to?","flag":"🇴🇲","a":"Oman","o":["Saint Vincent and the Grenadines","Venezuela","Djibouti"]},{"q":"Which country does this flag belong to?","flag":"🇵🇰","a":"Pakistan","o":["Samoa","Vietnam","Dominica"]},{"q":"Which country does this flag belong to?","flag":"🇵🇼","a":"Palau","o":["San Marino","Yemen","Dominican Republic"]},{"q":"Which country does this flag belong to?","flag":"🇵🇸","a":"Palestine, State of","o":["Sao Tome and Principe","Zambia","Ecuador"]},{"q":"Which country does this flag belong to?","flag":"🇵🇦","a":"Panama","o":["Saudi Arabia","Zimbabwe","Egypt"]},{"q":"Which country does this flag belong to?","flag":"🇵🇬","a":"Papua New Guinea","o":["Senegal","Afghanistan","El Salvador"]},{"q":"Which country does this flag belong to?","flag":"🇵🇾","a":"Paraguay","o":["Serbia","Albania","Equatorial Guinea"]},{"q":"Which country does this flag belong to?","flag":"🇵🇪","a":"Peru","o":["Seychelles","Algeria","Eritrea"]},{"q":"Which country does this flag belong to?","flag":"🇵🇭","a":"Philippines","o":["Sierra Leone","Andorra","Estonia"]},{"q":"Which country does this flag belong to?","flag":"🇵🇱","a":"Poland","o":["Singapore","Angola","Eswatini"]},{"q":"Which country does this flag belong to?","flag":"🇵🇹","a":"Portugal","o":["Slovakia","Antigua and Barbuda","Ethiopia"]},{"q":"Which country does this flag belong to?","flag":"🇶🇦","a":"Qatar","o":["Slovenia","Argentina","Fiji"]},{"q":"Which country does this flag belong to?","flag":"🇷🇴","a":"Romania","o":["Solomon Islands","Armenia","Finland"]},{"q":"Which country does this flag belong to?","flag":"🇷🇺","a":"Russian Federation","o":["Somalia","Australia","France"]},{"q":"Which country does this flag belong to?","flag":"🇷🇼","a":"Rwanda","o":["South Africa","Austria","Gabon"]},{"q":"Which country does this flag belong to?","flag":"🇰🇳","a":"Saint Kitts and Nevis","o":["South Korea","Azerbaijan","Gambia"]},{"q":"Which country does this flag belong to?","flag":"🇱🇨","a":"Saint Lucia","o":["South Sudan","Bahamas","Georgia"]},{"q":"Which country does this flag belong to?","flag":"🇻🇨","a":"Saint Vincent and the Grenadines","o":["Spain","Bahrain","Germany"]},{"q":"Which country does this flag belong to?","flag":"🇼🇸","a":"Samoa","o":["Sri Lanka","Bangladesh","Ghana"]},{"q":"Which country does this flag belong to?","flag":"🇸🇲","a":"San Marino","o":["Sudan","Barbados","Greece"]},{"q":"Which country does this flag belong to?","flag":"🇸🇹","a":"Sao Tome and Principe","o":["Suriname","Belarus","Grenada"]},{"q":"Which country does this flag belong to?","flag":"🇸🇦","a":"Saudi Arabia","o":["Sweden","Belgium","Guatemala"]},{"q":"Which country does this flag belong to?","flag":"🇸🇳","a":"Senegal","o":["Switzerland","Belize","Guinea"]},{"q":"Which country does this flag belong to?","flag":"🇷🇸","a":"Serbia","o":["Syria","Benin","Guinea-Bissau"]},{"q":"Which country does this flag belong to?","flag":"🇸🇨","a":"Seychelles","o":["Tajikistan","Bhutan","Guyana"]},{"q":"Which country does this flag belong to?","flag":"🇸🇱","a":"Sierra Leone","o":["Tanzania","Bolivia","Haiti"]},{"q":"Which country does this flag belong to?","flag":"🇸🇬","a":"Singapore","o":["Thailand","Bosnia and Herzegovina","Honduras"]},{"q":"Which country does this flag belong to?","flag":"🇸🇰","a":"Slovakia","o":["Timor-Leste","Botswana","Hungary"]},{"q":"Which country does this flag belong to?","flag":"🇸🇮","a":"Slovenia","o":["Togo","Brazil","Iceland"]},{"q":"Which country does this flag belong to?","flag":"🇸🇧","a":"Solomon Islands","o":["Tonga","Brunei Darussalam","India"]},{"q":"Which country does this flag belong to?","flag":"🇸🇴","a":"Somalia","o":["Trinidad and Tobago","Bulgaria","Indonesia"]},{"q":"Which country does this flag belong to?","flag":"🇿🇦","a":"South Africa","o":["Tunisia","Burkina Faso","Iran"]},{"q":"Which country does this flag belong to?","flag":"🇰🇷","a":"South Korea","o":["Türkiye","Burundi","Iraq"]},{"q":"Which country does this flag belong to?","flag":"🇸🇸","a":"South Sudan","o":["Turkmenistan","Cabo Verde","Ireland"]},{"q":"Which country does this flag belong to?","flag":"🇪🇸","a":"Spain","o":["Tuvalu","Cambodia","Israel"]},{"q":"Which country does this flag belong to?","flag":"🇱🇰","a":"Sri Lanka","o":["Uganda","Cameroon","Italy"]},{"q":"Which country does this flag belong to?","flag":"🇸🇩","a":"Sudan","o":["Ukraine","Canada","Jamaica"]},{"q":"Which country does this flag belong to?","flag":"🇸🇷","a":"Suriname","o":["United Arab Emirates","Central African Republic","Japan"]},{"q":"Which country does this flag belong to?","flag":"🇸🇪","a":"Sweden","o":["United Kingdom","Chad","Jordan"]},{"q":"Which country does this flag belong to?","flag":"🇨🇭","a":"Switzerland","o":["United States","Chile","Kazakhstan"]},{"q":"Which country does this flag belong to?","flag":"🇸🇾","a":"Syria","o":["Uruguay","China","Kenya"]},{"q":"Which country does this flag belong to?","flag":"🇹🇯","a":"Tajikistan","o":["Uzbekistan","Colombia","Kiribati"]},{"q":"Which country does this flag belong to?","flag":"🇹🇿","a":"Tanzania","o":["Vanuatu","Comoros","Kuwait"]},{"q":"Which country does this flag belong to?","flag":"🇹🇭","a":"Thailand","o":["Holy See (Vatican City State)","Congo","Kyrgyzstan"]},{"q":"Which country does this flag belong to?","flag":"🇹🇱","a":"Timor-Leste","o":["Venezuela","Costa Rica","Laos"]},{"q":"Which country does this flag belong to?","flag":"🇹🇬","a":"Togo","o":["Vietnam","Côte d'Ivoire","Latvia"]},{"q":"Which country does this flag belong to?","flag":"🇹🇴","a":"Tonga","o":["Yemen","Croatia","Lebanon"]},{"q":"Which country does this flag belong to?","flag":"🇹🇹","a":"Trinidad and Tobago","o":["Zambia","Cuba","Lesotho"]},{"q":"Which country does this flag belong to?","flag":"🇹🇳","a":"Tunisia","o":["Zimbabwe","Cyprus","Liberia"]},{"q":"Which country does this flag belong to?","flag":"🇹🇷","a":"Türkiye","o":["Afghanistan","Czechia","Libya"]},{"q":"Which country does this flag belong to?","flag":"🇹🇲","a":"Turkmenistan","o":["Albania","Congo, The Democratic Republic of the","Liechtenstein"]},{"q":"Which country does this flag belong to?","flag":"🇹🇻","a":"Tuvalu","o":["Algeria","Denmark","Lithuania"]},{"q":"Which country does this flag belong to?","flag":"🇺🇬","a":"Uganda","o":["Andorra","Djibouti","Luxembourg"]},{"q":"Which country does this flag belong to?","flag":"🇺🇦","a":"Ukraine","o":["Angola","Dominica","Madagascar"]},{"q":"Which country does this flag belong to?","flag":"🇦🇪","a":"United Arab Emirates","o":["Antigua and Barbuda","Dominican Republic","Malawi"]},{"q":"Which country does this flag belong to?","flag":"🇬🇧","a":"United Kingdom","o":["Argentina","Ecuador","Malaysia"]},{"q":"Which country does this flag belong to?","flag":"🇺🇸","a":"United States","o":["Armenia","Egypt","Maldives"]},{"q":"Which country does this flag belong to?","flag":"🇺🇾","a":"Uruguay","o":["Australia","El Salvador","Mali"]},{"q":"Which country does this flag belong to?","flag":"🇺🇿","a":"Uzbekistan","o":["Austria","Equatorial Guinea","Malta"]},{"q":"Which country does this flag belong to?","flag":"🇻🇺","a":"Vanuatu","o":["Azerbaijan","Eritrea","Marshall Islands"]},{"q":"Which country does this flag belong to?","flag":"🇻🇦","a":"Holy See (Vatican City State)","o":["Bahamas","Estonia","Mauritania"]},{"q":"Which country does this flag belong to?","flag":"🇻🇪","a":"Venezuela","o":["Bahrain","Eswatini","Mauritius"]},{"q":"Which country does this flag belong to?","flag":"🇻🇳","a":"Vietnam","o":["Bangladesh","Ethiopia","Mexico"]},{"q":"Which country does this flag belong to?","flag":"🇾🇪","a":"Yemen","o":["Barbados","Fiji","Micronesia, Federated States of"]},{"q":"Which country does this flag belong to?","flag":"🇿🇲","a":"Zambia","o":["Belarus","Finland","Moldova"]},{"q":"Which country does this flag belong to?","flag":"🇿🇼","a":"Zimbabwe","o":["Belgium","France","Monaco"]}];
+/* Each question displays the correct answer mixed with three options. */
+const questions = quiz.map((item, index) => {
+  const options = [...item.o, item.a];
+  // Shuffle the answer options in a stable order for each question.
+  for (let i = options.length - 1; i > 0; i--) {
+    const j = (index * 17 + i * 13 + 7) % (i + 1);
+    [options[i], options[j]] = [options[j], options[i]];
+  }
+  return { q: item.q, flag: item.flag, o: options, a: options.indexOf(item.a) };
+});
+const LEVELS=10,PER_LEVEL=20,TOTAL=questions.length,STORAGE_KEY="worldFlagsQuizProgress_v1";
+function levelStart(n){return n*20}
+function levelSize(n){return Math.min(20,TOTAL-levelStart(n))}
+let saved={completed:[],best:{},inProgress:null};try{saved={...saved,...JSON.parse(localStorage.getItem(STORAGE_KEY)||"{}")}}catch(e){}
+let level=0,questionIndex=0,score=0,answered=false;const $=id=>document.getElementById(id);
+function save(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(saved))}catch(e){}}
+function sound(kind){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const ctx=new C(),now=ctx.currentTime;let tones,type,volume,duration,spacing;if(kind==="correct"){tones=[523.25,659.25,783.99,1046.5];type="sine";volume=.13;duration=.23;spacing=.13}else if(kind==="wrong"){tones=[220,165];type="triangle";volume=.07;duration=.23;spacing=.08}else{tones=[587.33,880];type="sine";volume=.045;duration=.12;spacing=.045}tones.forEach((f,i)=>{const t=now+i*spacing,o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(volume,t+.018);g.gain.exponentialRampToValueAtTime(.0001,t+duration);o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+duration+.02)});setTimeout(()=>ctx.close(),1200)}catch(e){}}
+// Soft tap sound plays when any part of the page is clicked or tapped.
+ document.addEventListener("click",()=>sound("tap"),true);
+function isUnlocked(n){return n===0||saved.completed.includes(n-1)}
+function renderLevels(){
+  $("levelScreen").style.display="flex";$("gameScreen").style.display="none";
+  const menu=$("levelMenu");menu.innerHTML="";
+  for(let i=0;i<LEVELS;i++){
+    const done=saved.completed.includes(i),unlocked=isUnlocked(i);
+    const b=document.createElement("button");
+    b.className="level-btn"+(done?" done":"")+(i===level?" current":"")+(!unlocked?" locked":"");
+    b.textContent=done?"✓ "+(i+1):(!unlocked?"🔒 ":"")+(i+1);
+    b.disabled=!unlocked;
+    if(unlocked)b.onclick=()=>startLevel(i);
+    menu.appendChild(b);
+  }
+  const next=saved.completed.length>=LEVELS? "All 10 levels have been completed!":`Level ${Math.min(LEVELS,saved.completed.length+1)} is unlocked`;
+  $("unlockNote").textContent=next;
+}
+function startLevel(n){
+  if(!isUnlocked(n))return;
+  level=n;questionIndex=0;score=0;answered=false;
+  saved.inProgress={level:n,index:0,score:0};save();
+  $("levelScreen").style.display="none";$("gameScreen").style.display="flex";
+  $("result").style.display="none";$("question").style.display="flex";
+  $("answers").style.display="grid";$("next").style.display="block";
+  $("backBtn").style.display="inline-block";
+  document.querySelector("#gameScreen .bottom").style.display="flex";
+  renderQuestion();
+}
+function renderQuestion(){answered=false;const gi=levelStart(level)+questionIndex,item=questions[gi],size=levelSize(level);$("levelLabel").textContent=String(level+1);$("counter").textContent=`Question ${questionIndex+1} / ${size}`;$("scoreTop").textContent=score;$("scoreBottom").textContent=score;$("totalProgress").textContent=`Total ${gi+1} / ${TOTAL}`;$("progressBar").style.width=(questionIndex/size*100)+"%";$("question").textContent=item.q;$("flagDisplay").textContent=item.flag;$("answers").innerHTML="";item.o.forEach((v,i)=>{const b=document.createElement("button");b.className="answer";b.textContent=String.fromCharCode(65+i)+". "+v;b.onclick=()=>choose(i);$("answers").appendChild(b)});$("next").disabled=true;$("next").classList.remove("ready");$("next").textContent=questionIndex===size-1?"Complete Level":"Next Question"}
+function choose(choice){if(answered)return;answered=true;const correct=questions[levelStart(level)+questionIndex].a;[...$("answers").children].forEach((b,i)=>{b.disabled=true;if(i===correct)b.classList.add("correct");else if(i===choice)b.classList.add("wrong")});if(choice===correct){score++;sound("correct")}else sound("wrong");$("scoreTop").textContent=score;$("scoreBottom").textContent=score;$("next").disabled=false;$("next").classList.add("ready");saved.inProgress={level,index:questionIndex,score};save()}
+$("next").onclick=()=>{if(!answered)return;if(questionIndex<levelSize(level)-1){questionIndex++;saved.inProgress={level,index:questionIndex,score};save();renderQuestion()}else completeLevel()};
+function completeLevel(){
+  const required=level+1;
+  const passed=score>=required;
+  saved.best[level]=Math.max(saved.best[level]||0,score);
+  if(passed&&!saved.completed.includes(level))saved.completed.push(level);
+  saved.inProgress=null;save();
+  $("progressBar").style.width="100%";
+  $("question").style.display="none";$("answers").style.display="none";
+  document.querySelector("#gameScreen .bottom").style.display="none";
+  $("next").style.display="none";$("backBtn").style.display="none";
+  $("result").style.display="flex";
+  $("finalScore").textContent=`Your Score: ${score} / ${levelSize(level)}`;
+  $("resultTitle").textContent=passed?"Level Complete!":"Challenge Not Completed";
+  if(passed){
+    $("resultMessage").textContent=level===LEVELS-1
+      ?"Congratulations! You have completed all 10 levels."
+      :`You answered ${required} or more questions correctly. Level ${level+2} is now unlocked.`;
+    $("retryLevel").style.display="none";
+  }else{
+    $("resultMessage").textContent=`You need at least ${required} correct answer(s) to unlock this level. Try again!`;
+    $("retryLevel").style.display="inline-block";
+  }
+}
+$("backBtn").onclick=()=>{saved.inProgress=null;save();renderLevels()};
+$("retryLevel").onclick=()=>startLevel(level);
+$("toLevels").onclick=renderLevels;
+renderLevels();
+</script></body></html>

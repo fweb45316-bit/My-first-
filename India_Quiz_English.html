@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>India Quiz</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden}
+body{
+  font-family:"Noto Sans Bengali","Noto Sans Assamese","Arial",sans-serif;
+  color:#172033;
+  background:radial-gradient(circle at 15% 10%,#52677c 0,#182b42 48%,#0d1728 100%);
+  display:flex;align-items:center;justify-content:center;
+  padding:clamp(6px,1.5vw,18px);
+}
+.app{
+  width:min(100%,1050px);height:100%;max-height:950px;
+  display:flex;flex-direction:column;gap:clamp(7px,1.2vh,13px);
+}
+.hero{
+  flex:0 0 clamp(112px,25vh,260px);min-height:0;
+  border-radius:clamp(18px,3vw,34px);
+  background:linear-gradient(110deg,#ff9d21,#ffd16a 55%,#ff9d21);
+  box-shadow:0 7px 24px #ffb33d55,inset 0 0 0 2px #ffffff55;
+  display:flex;align-items:center;justify-content:center;
+  padding:14px;text-align:center;position:relative;overflow:hidden;
+}
+.hero:before,.hero:after{content:"";position:absolute;border:2px solid #fff7;border-radius:50%;width:150px;height:150px}
+.hero:before{left:-65px;top:-80px}.hero:after{right:-70px;bottom:-100px}
+.hero h1{
+  font-size:clamp(27px,5vw,55px);font-weight:900;line-height:1.35;
+  color:#182033;text-shadow:0 2px 0 #fff8,0 4px 10px #6c3b1740;
+  position:relative;z-index:1;
+}
+.quiz{
+  flex:1;min-height:0;background:#fff;border-radius:clamp(20px,3vw,34px);
+  padding:clamp(13px,2.4vw,25px);display:flex;flex-direction:column;
+  gap:clamp(8px,1.35vh,14px);box-shadow:0 8px 30px #0003;overflow:hidden;
+}
+.topline{display:flex;align-items:center;justify-content:space-between;font-size:clamp(14px,2.1vw,22px);font-weight:800}
+.progress{height:clamp(10px,1.7vh,17px);background:#dedfe3;border-radius:99px;overflow:hidden;flex-shrink:0}
+.progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff9b20,#ffca55);border-radius:99px;transition:width .3s}
+.question{
+  font-size:clamp(19px,3.2vw,34px);font-weight:900;line-height:1.35;
+  min-height:2.3em;display:flex;align-items:center;
+}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:clamp(7px,1.3vw,14px);flex-shrink:0}
+.answer{
+  min-height:clamp(48px,8.5vh,84px);border:3px solid #dce1eb;border-radius:clamp(13px,2vw,22px);
+  background:#f2f5fb;color:#1d293b;text-align:left;padding:8px clamp(10px,2vw,22px);
+  font-size:clamp(14px,2.3vw,23px);font-weight:750;cursor:pointer;
+  transition:transform .15s,border-color .15s,background .15s;
+}
+.answer:active{transform:scale(.98)}
+.answer:disabled{cursor:default}
+.answer.correct{background:#d9f7e5;border-color:#20a65a;color:#126b37}
+.answer.wrong{background:#ffe0e0;border-color:#e24b4b;color:#a51e1e}
+.media{
+  flex:1;min-height:70px;border-radius:clamp(14px,2vw,24px);overflow:hidden;
+  background:linear-gradient(135deg,#302e68,#48256b);position:relative;
+  display:flex;align-items:center;justify-content:center;
+}
+.media img{width:100%;height:100%;object-fit:contain;display:block}
+.media:after{content:"";position:absolute;inset:0;pointer-events:none;border:1px solid #ffffff22;border-radius:inherit}
+.bottom{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-shrink:0}
+.score{font-size:clamp(15px,2.4vw,23px);font-weight:850}
+.next{
+  min-height:clamp(48px,7.5vh,72px);border:0;border-radius:18px;
+  background:#a9a9a9;color:#fff;font-size:clamp(17px,2.8vw,26px);font-weight:900;
+  width:100%;cursor:not-allowed;flex-shrink:0;
+}
+.next.ready{background:linear-gradient(100deg,#ff9b20,#f6b83c);cursor:pointer;box-shadow:0 5px 14px #ffae3645}
+.result{display:none;text-align:center;flex:1;align-items:center;justify-content:center;flex-direction:column;gap:14px}
+.result h2{font-size:clamp(25px,5vw,46px)}
+.result p{font-size:clamp(19px,3vw,28px);font-weight:800}
+.restart{border:0;border-radius:14px;padding:13px 30px;background:#ff9f26;color:#172033;font-size:20px;font-weight:900}
+@media (max-width:600px){
+  body{padding:6px}
+  .app{gap:7px}
+  .hero{flex-basis:clamp(105px,22vh,205px);border-radius:24px}
+  .quiz{padding:12px;gap:8px;border-radius:24px}
+  .question{min-height:2.25em}
+  .answer{min-height:clamp(46px,7.5vh,66px);border-width:2px}
+  .media{min-height:65px}
+  .next{min-height:48px}
+}
+@media (max-height:650px){
+  .hero{flex-basis:19vh}
+  .quiz{gap:6px;padding:10px}
+  .answer{min-height:42px}
+  .question{font-size:clamp(17px,2.7vw,25px);min-height:1.8em}
+  .media{min-height:55px}
+  .next{min-height:42px}
+}
+
+.hero{justify-content:flex-start;text-align:left;gap:clamp(14px,3vw,34px)}
+.hero h1{text-align:left}
+.portrait-wrap{height:100%;max-height:220px;aspect-ratio:1;flex:0 0 auto;position:relative;display:grid;place-items:center}
+.portrait-wrap:before{content:"";position:absolute;inset:-7px;border-radius:30px;border:4px solid #fff;box-shadow:0 0 10px #fff,0 0 20px #ff8a00;animation:photoRing 2.5s linear infinite}
+.portrait-wrap:after{content:"";position:absolute;inset:-12px;border-radius:35px;border:2px dashed #fff9;animation:photoSpin 9s linear infinite}
+.portrait{width:100%;height:100%;max-height:none;aspect-ratio:1;border:0;position:relative;z-index:1}
+@keyframes photoRing{0%,100%{box-shadow:0 0 8px #fff,0 0 15px #ff8a00}50%{box-shadow:0 0 18px #fff,0 0 32px #ff5a00}}
+@keyframes photoSpin{to{transform:rotate(360deg)}}
+.level-menu{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;overflow:auto;min-height:0;padding:3px}
+.level-btn{border:2px solid #d8deea;border-radius:14px;background:#f3f5fa;padding:10px 4px;font-weight:900;font-size:clamp(13px,2vw,19px);color:#273449}
+.level-btn.done{background:#d9f7e5;border-color:#1eaa58;color:#087b38}
+.level-btn:disabled{opacity:.48;cursor:not-allowed;filter:grayscale(.5)}
+.level-btn.locked{background:#e8ebf1;color:#7b8494;border-color:#d4d9e2}
+.unlock-note{font-size:clamp(12px,1.8vw,16px);font-weight:800;color:#a15b08;text-align:center}
+.level-btn.current{border-color:#ff9f26;box-shadow:0 0 0 3px #ffbd6540}
+.game-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-shrink:0;font-weight:900;font-size:clamp(13px,2vw,21px)}
+.level-tag{color:#07833d;background:#dcf8e7;border-radius:9px;padding:4px 9px;white-space:nowrap}
+.back-btn{border:0;background:#e9edf5;color:#273449;border-radius:10px;padding:7px 12px;font-weight:800}
+#levelScreen{display:flex;flex-direction:column;gap:12px;min-height:0;flex:1}
+#gameScreen{display:none;flex-direction:column;gap:clamp(8px,1.2vh,13px);min-height:0;flex:1}
+.level-heading{text-align:center;font-size:clamp(18px,3vw,28px);font-weight:900}
+.level-note{text-align:center;color:#64748b;font-size:clamp(12px,1.8vw,16px)}
+.quiz{gap:clamp(8px,1.2vh,13px)}
+@media(max-width:600px){.hero{gap:12px}.portrait-wrap{max-width:42%;height:100%}.level-menu{gap:7px}.level-btn{padding:9px 2px}}
+@media(max-height:650px){.hero{flex-basis:19vh}.level-menu{gap:6px}.level-btn{padding:6px 2px}}
+
+.media{flex:1;min-height:58px;border-radius:18px;overflow:hidden;position:relative;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#252d68,#54266d);isolation:isolate}
+.media:before,.media:after{content:"";position:absolute;border:2px solid #ffffff55;border-radius:50%;z-index:-1;width:clamp(90px,20vw,180px);height:clamp(90px,20vw,180px);animation:orbitGlow 4s ease-in-out infinite}
+.media:before{left:7%;top:5%}.media:after{right:8%;bottom:-40%}
+.media-content{text-align:center;color:#fff;z-index:1;padding:8px}
+.media-title{font-size:clamp(17px,2.8vw,28px);font-weight:900;animation:softPulse 2s ease-in-out infinite}
+.media-subtitle{font-size:clamp(11px,1.5vw,15px);opacity:.85;margin-top:4px}
+.spark{position:absolute;color:#fff;opacity:.8;font-size:22px;animation:twinkle 2.4s ease-in-out infinite}
+.spark.s1{left:22%;top:18%}.spark.s2{right:20%;top:18%;animation-delay:.7s}.spark.s3{right:10%;bottom:20%;animation-delay:1.2s}
+.equalizer{position:absolute;left:10%;right:10%;bottom:9%;height:20px;display:flex;align-items:center;justify-content:center;gap:5px}
+.equalizer i{display:block;width:5px;height:var(--h,12px);border-radius:20px;background:#f3c66b;animation:bars .8s ease-in-out infinite alternate;animation-delay:var(--d,0s)}
+.equalizer i:nth-child(3n){--h:18px;--d:.2s}.equalizer i:nth-child(3n+1){--h:10px;--d:.4s}.equalizer i:nth-child(3n+2){--h:23px;--d:.1s}
+@keyframes bars{from{transform:scaleY(.35);opacity:.65}to{transform:scaleY(1.15);opacity:1}}
+@keyframes softPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
+@keyframes twinkle{0%,100%{transform:scale(.7);opacity:.35}50%{transform:scale(1.2);opacity:1}}
+@keyframes orbitGlow{0%,100%{transform:scale(.94);opacity:.4}50%{transform:scale(1.06);opacity:.9}}
+</style>
+</head>
+<body>
+<main class="app">
+<header class="hero"><div class="portrait-wrap"><img class="portrait" src="https://i.supaimg.com/51a76a25-074e-4631-9720-8cab29dd7f02/9b382afc-9477-4dd0-9fac-a10bf25b75cd.png" alt="India Quiz"></div><h1>India<br>Quiz</h1></header>
+<section class="quiz">
+<div id="levelScreen"><div class="level-heading">10 Quiz Levels</div><div class="level-note">Each level has 10 questions. Answer at least 1, 2, 3... questions correctly to unlock the next level.</div><div class="unlock-note" id="unlockNote">Level 1 is unlocked</div><div class="level-menu" id="levelMenu"></div>
+<div class="media"><div class="media-content"><div class="media-title">🇮🇳 Knowledge of India, Pride of India 🇮🇳</div><div class="media-subtitle">Indian History, Geography and General Knowledge</div></div><span class="spark s1">✦</span><span class="spark s2">✧</span><span class="spark s3">✦</span><div class="equalizer"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div>
+<div id="gameScreen">
+<div class="game-head"><button class="back-btn" id="backBtn">← Levels</button><span class="level-tag" id="levelLabel">1</span><span id="counter">Question 1 / 10</span></div>
+<div class="topline"><span>Score: <b id="scoreTop">0</b></span><span id="totalProgress">Total 0 / 100</span></div><div class="progress"><span id="progressBar"></span></div>
+<h2 class="question" id="question"></h2><div class="answers" id="answers"></div>
+<div class="media"><span class="spark s1">✦</span><span class="spark s2">✧</span><span class="spark s3">✦</span><div class="media-content"><div class="media-title">🇮🇳 Knowledge of India, Pride of India 🇮🇳</div><div class="media-subtitle">Indian History, Geography and General Knowledge</div></div><div class="equalizer"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+<div class="bottom"><div class="score">Total Score: <span id="scoreBottom">0</span></div></div><button class="next" id="next" disabled>Next Question</button>
+<div class="result" id="result"><h2 id="resultTitle">Level Completed!</h2><p id="finalScore"></p><p id="resultMessage"></p><button class="restart" id="retryLevel">Try Again</button><button class="restart" id="toLevels">Choose Level</button></div>
+</div></section></main>
+<script>
+const quiz = [
+{q:"What is the capital of India?",e:"🏛️",a:"New Delhi",o:["Mumbai", "Kolkata", "Chennai"]},
+{q:"What is India's national flag called?",e:"🇮🇳",a:"Tricolour",o:["Five-coloured flag", "Blue flag", "Ashoka flag"]},
+{q:"Who composed India's national anthem?",e:"🎵",a:"Rabindranath Tagore",o:["Bankim Chandra Chatterjee", "Subhas Chandra Bose", "Sarojini Naidu"]},
+{q:"What is India's national song?",e:"🎶",a:"Vande Mataram",o:["Jana Gana Mana", "Saare Jahan Se Achha", "Jai Hind"]},
+{q:"When was Jana Gana Mana first sung?",e:"📅",a:"1911",o:["1905", "1920", "1947"]},
+{q:"When is Independence Day celebrated?",e:"🗓️",a:"15 August",o:["26 January", "2 October", "14 November"]},
+{q:"When is Republic Day celebrated?",e:"🇮🇳",a:"26 January",o:["15 August", "1 May", "5 September"]},
+{q:"When did India become independent?",e:"🕊️",a:"15 August 1947",o:["26 January 1950", "8 August 1942", "26 January 1930"]},
+{q:"When did the Constitution of India come into effect?",e:"📜",a:"26 January 1950",o:["15 August 1947", "26 November 1949", "1 January 1952"]},
+{q:"Who was the President of the Constituent Assembly?",e:"⚖️",a:"Dr. Rajendra Prasad",o:["Dr. B. R. Ambedkar", "Jawaharlal Nehru", "Sardar Patel"]},
+{q:"Who chaired the Drafting Committee of the Constitution?",e:"📖",a:"Dr. B. R. Ambedkar",o:["Dr. Rajendra Prasad", "Maulana Azad", "K. M. Munshi"]},
+{q:"Who was India's first President?",e:"👤",a:"Dr. Rajendra Prasad",o:["Dr. S. Radhakrishnan", "Jawaharlal Nehru", "Zakir Husain"]},
+{q:"Who was India's first Prime Minister?",e:"🏛️",a:"Jawaharlal Nehru",o:["Lal Bahadur Shastri", "Indira Gandhi", "Morarji Desai"]},
+{q:"Who was India's first woman Prime Minister?",e:"👩",a:"Indira Gandhi",o:["Sarojini Naidu", "Pratibha Patil", "Sushma Swaraj"]},
+{q:"Who was India's first woman President?",e:"🌟",a:"Pratibha Patil",o:["Droupadi Murmu", "Indira Gandhi", "Meira Kumar"]},
+{q:"How many Parts did the original Constitution have?",e:"📚",a:"22",o:["12", "18", "25"]},
+{q:"What is India's national animal?",e:"🐅",a:"Tiger",o:["Lion", "Elephant", "Leopard"]},
+{q:"What is India's national bird?",e:"🦚",a:"Peacock",o:["Pigeon", "Eagle", "Swan"]},
+{q:"What is India's national flower?",e:"🌸",a:"Lotus",o:["Rose", "Sunflower", "Hibiscus"]},
+{q:"What is India's national fruit?",e:"🥭",a:"Mango",o:["Banana", "Apple", "Orange"]},
+{q:"What is India's national tree?",e:"🌳",a:"Banyan tree",o:["Neem tree", "Mango tree", "Coconut tree"]},
+{q:"What is India's national aquatic animal?",e:"🐬",a:"Ganges river dolphin",o:["Blue whale", "Crocodile", "Sea turtle"]},
+{q:"What is India's currency called?",e:"💰",a:"Indian Rupee",o:["Dollar", "Yen", "Pound"]},
+{q:"Who designed the Indian Rupee symbol?",e:"₹",a:"D. Udaya Kumar",o:["Satyajit Ray", "A. P. J. Abdul Kalam", "M. F. Husain"]},
+{q:"What is India's space research organisation called?",e:"🚀",a:"ISRO",o:["NASA", "DRDO", "WHO"]},
+{q:"Where is ISRO's headquarters?",e:"🛰️",a:"Bengaluru",o:["New Delhi", "Hyderabad", "Mumbai"]},
+{q:"What was India's first satellite?",e:"🪐",a:"Aryabhata",o:["Rohini", "Bhaskara", "INSAT-1A"]},
+{q:"What is the Chandrayaan-3 lander called?",e:"🌕",a:"Vikram",o:["Pragyan", "Dhruv", "Aditya"]},
+{q:"What is the Chandrayaan-3 rover called?",e:"🤖",a:"Pragyan",o:["Vikram", "Aryabhata", "Rohini"]},
+{q:"Who is known as the Missile Man of India?",e:"🚀",a:"Dr. A. P. J. Abdul Kalam",o:["Homi J. Bhabha", "Vikram Sarabhai", "C. V. Raman"]},
+{q:"What was India's first nuclear test called?",e:"⚛️",a:"Smiling Buddha",o:["Operation Shakti", "Agni", "Prithvi"]},
+{q:"What is India's highest civilian award?",e:"🏅",a:"Bharat Ratna",o:["Padma Shri", "Padma Bhushan", "Padma Vibhushan"]},
+{q:"What is India's highest military gallantry award?",e:"🎖️",a:"Param Vir Chakra",o:["Ashoka Chakra", "Maha Vir Chakra", "Kirti Chakra"]},
+{q:"What is India's national calendar?",e:"📆",a:"Saka Calendar",o:["Vikram Samvat", "Hijri Calendar", "Gregorian Calendar"]},
+{q:"Which is India's national river?",e:"🌊",a:"Ganga",o:["Yamuna", "Brahmaputra", "Godavari"]},
+{q:"Which is the longest river flowing within India?",e:"🏞️",a:"Ganga",o:["Narmada", "Kaveri", "Tapti"]},
+{q:"Which is the highest mountain peak in Indian territory?",e:"⛰️",a:"Kangchenjunga",o:["Nanda Devi", "Anamudi", "Guru Shikhar"]},
+{q:"Which is India's largest desert?",e:"🏜️",a:"Thar Desert",o:["Gobi Desert", "Kalahari Desert", "Sahara Desert"]},
+{q:"Which is India's largest state by area?",e:"🗺️",a:"Rajasthan",o:["Madhya Pradesh", "Maharashtra", "Uttar Pradesh"]},
+{q:"Which is India's most populous state?",e:"👥",a:"Uttar Pradesh",o:["Bihar", "Maharashtra", "West Bengal"]},
+{q:"Which is India's smallest state by area?",e:"📍",a:"Goa",o:["Sikkim", "Tripura", "Mizoram"]},
+{q:"What is the southernmost point of mainland India?",e:"📌",a:"Kanyakumari",o:["Indira Point", "Rameswaram", "Kochi"]},
+{q:"Which state has India's longest coastline?",e:"🏖️",a:"Gujarat",o:["Tamil Nadu", "Kerala", "Odisha"]},
+{q:"Which is India's largest freshwater lake?",e:"💧",a:"Wular Lake",o:["Chilika Lake", "Loktak Lake", "Dal Lake"]},
+{q:"Which is India's largest brackish-water coastal lake?",e:"🦩",a:"Chilika Lake",o:["Wular Lake", "Dal Lake", "Loktak Lake"]},
+{q:"Kaziranga National Park is in which state?",e:"🦏",a:"Assam",o:["Meghalaya", "Arunachal Pradesh", "Nagaland"]},
+{q:"What is Kaziranga National Park famous for?",e:"🦏",a:"One-horned rhinoceros",o:["Asiatic lion", "Snow leopard", "Camel"]},
+{q:"Which was India's first national park?",e:"🌲",a:"Jim Corbett National Park",o:["Kaziranga National Park", "Kanha National Park", "Gir National Park"]},
+{q:"Gir National Park is famous for which animal?",e:"🦁",a:"Asiatic lion",o:["One-horned rhinoceros", "Tiger", "Elephant"]},
+{q:"The Sundarbans are in which state?",e:"🌿",a:"West Bengal",o:["Assam", "Odisha", "Kerala"]},
+{q:"Which city is called the Pink City?",e:"🏙️",a:"Jaipur",o:["Udaipur", "Jodhpur", "Agra"]},
+{q:"Which city is known as the Blue City?",e:"🏘️",a:"Jodhpur",o:["Jaipur", "Bhopal", "Lucknow"]},
+{q:"In which city is the Taj Mahal?",e:"🕌",a:"Agra",o:["Delhi", "Jaipur", "Lucknow"]},
+{q:"Who commissioned the Taj Mahal?",e:"🏛️",a:"Emperor Shah Jahan",o:["Akbar", "Jahangir", "Aurangzeb"]},
+{q:"Where is Qutub Minar located?",e:"🗼",a:"Delhi",o:["Agra", "Hyderabad", "Lahore"]},
+{q:"In which city is the Red Fort?",e:"🏰",a:"New Delhi",o:["Agra", "Mumbai", "Kolkata"]},
+{q:"Where is the Gateway of India?",e:"🌉",a:"Mumbai",o:["Chennai", "Kolkata", "Kochi"]},
+{q:"In which city did India's first metro service begin?",e:"🚇",a:"Kolkata",o:["Delhi", "Mumbai", "Bengaluru"]},
+{q:"Where is Indian Railways' headquarters?",e:"🚆",a:"New Delhi",o:["Mumbai", "Kolkata", "Chennai"]},
+{q:"Between which places did India's first passenger train run?",e:"🚂",a:"Bori Bunder and Thane",o:["Delhi and Agra", "Kolkata and Howrah", "Chennai and Bengaluru"]},
+{q:"Who was India's first woman IPS officer?",e:"👮‍♀️",a:"Kiran Bedi",o:["Anna Rajam Malhotra", "P. T. Usha", "Mary Kom"]},
+{q:"Who was the first Indian-born woman in space?",e:"👩‍🚀",a:"Kalpana Chawla",o:["Sunita Williams", "Tessy Thomas", "Bhavana Kanth"]},
+{q:"Who was India's first woman Olympic medal winner?",e:"🏋️‍♀️",a:"Karnam Malleswari",o:["P. V. Sindhu", "Mary Kom", "Saina Nehwal"]},
+{q:"Who won India's first individual Olympic gold medal?",e:"🥇",a:"Abhinav Bindra",o:["Neeraj Chopra", "Leander Paes", "Rajyavardhan Rathore"]},
+{q:"Who won javelin gold at the Tokyo Olympics?",e:"🏅",a:"Neeraj Chopra",o:["Abhinav Bindra", "Milkha Singh", "P. T. Usha"]},
+{q:"In which year did India win its first Cricket World Cup?",e:"🏏",a:"1983",o:["1975", "1992", "2011"]},
+{q:"Who captained India in the 1983 Cricket World Cup?",e:"🏏",a:"Kapil Dev",o:["Sunil Gavaskar", "M. S. Dhoni", "Sourav Ganguly"]},
+{q:"Who captained India in the 2011 Cricket World Cup?",e:"🏆",a:"M. S. Dhoni",o:["Virat Kohli", "Sachin Tendulkar", "Yuvraj Singh"]},
+{q:"Which cricketer is known as the Master Blaster?",e:"🏏",a:"Sachin Tendulkar",o:["Virat Kohli", "Rahul Dravid", "Kapil Dev"]},
+{q:"Who is known as the Wizard of Hockey?",e:"🏑",a:"Major Dhyan Chand",o:["Balbir Singh", "P. T. Usha", "Milkha Singh"]},
+{q:"When is National Sports Day celebrated?",e:"🏅",a:"29 August",o:["15 August", "26 January", "5 September"]},
+{q:"Who was India's first Nobel Prize winner?",e:"📚",a:"Rabindranath Tagore",o:["C. V. Raman", "Mother Teresa", "Amartya Sen"]},
+{q:"For which book did Tagore receive the Nobel Prize in Literature?",e:"📖",a:"Gitanjali",o:["The Home and the World", "Gora", "Chokher Bali"]},
+{q:"Who was India's first Nobel laureate in science?",e:"🔬",a:"C. V. Raman",o:["Homi Bhabha", "J. C. Bose", "Meghnad Saha"]},
+{q:"Who discovered the Raman Effect?",e:"🧪",a:"C. V. Raman",o:["A. P. J. Abdul Kalam", "Homi Bhabha", "S. N. Bose"]},
+{q:"Who is known as the Iron Man of India?",e:"🗿",a:"Sardar Vallabhbhai Patel",o:["Subhas Chandra Bose", "Lal Bahadur Shastri", "Bal Gangadhar Tilak"]},
+{q:"Which freedom fighter was known as Netaji?",e:"🇮🇳",a:"Subhas Chandra Bose",o:["Bhagat Singh", "Chandra Shekhar Azad", "Bipin Chandra Pal"]},
+{q:"Who gave the slogan Jai Jawan, Jai Kisan?",e:"📢",a:"Lal Bahadur Shastri",o:["Jawaharlal Nehru", "Mahatma Gandhi", "Subhas Chandra Bose"]},
+{q:"'Do or Die' is associated with which movement?",e:"✊",a:"Quit India Movement",o:["Non-Cooperation Movement", "Khilafat Movement", "Swadeshi Movement"]},
+{q:"In which year did the Quit India Movement begin?",e:"📅",a:"1942",o:["1919", "1920", "1930"]},
+{q:"The Dandi March was associated with which movement?",e:"🚶",a:"Salt Satyagraha",o:["Quit India Movement", "Non-Cooperation Movement", "Khilafat Movement"]},
+{q:"In which year did the Jallianwala Bagh massacre occur?",e:"📜",a:"1919",o:["1905", "1922", "1942"]},
+{q:"Who said, Swaraj is my birthright?",e:"🗣️",a:"Bal Gangadhar Tilak",o:["Gopal Krishna Gokhale", "Mahatma Gandhi", "Jawaharlal Nehru"]},
+{q:"Which leader was associated with the Azad Hind Fauj?",e:"🪖",a:"Subhas Chandra Bose",o:["Bhagat Singh", "Mahatma Gandhi", "Dadabhai Naoroji"]},
+{q:"Who was India's first Vice-President?",e:"👨‍🏫",a:"Dr. S. Radhakrishnan",o:["Dr. Rajendra Prasad", "Zakir Husain", "V. V. Giri"]},
+{q:"When is Teachers' Day celebrated in India?",e:"🍎",a:"5 September",o:["14 November", "2 October", "12 January"]},
+{q:"When is Children's Day celebrated in India?",e:"🧒",a:"14 November",o:["5 September", "26 January", "15 August"]},
+{q:"When is National Youth Day celebrated?",e:"🌱",a:"12 January",o:["23 January", "2 October", "14 November"]},
+{q:"When was Swami Vivekananda born?",e:"🧘",a:"12 January",o:["5 September", "23 January", "15 August"]},
+{q:"When is National Science Day celebrated?",e:"🔭",a:"28 February",o:["5 June", "11 May", "15 August"]},
+{q:"When is World Environment Day celebrated?",e:"🌍",a:"5 June",o:["22 April", "28 February", "16 September"]},
+{q:"What are the two Houses of the Indian Parliament?",e:"🏛️",a:"Lok Sabha and Rajya Sabha",o:["Legislative Assembly and Panchayat", "Lok Sabha and Legislative Council", "Rajya Sabha and High Court"]},
+{q:"Who elects the members of the Lok Sabha?",e:"🗳️",a:"The people, directly",o:["The President", "The Governors", "The Supreme Court"]},
+{q:"What is India's highest court?",e:"⚖️",a:"Supreme Court",o:["Delhi High Court", "District Court", "Parliament"]},
+{q:"What is the main responsibility of the Election Commission?",e:"🗳️",a:"Conducting elections",o:["Printing currency", "Running trains", "Managing schools"]},
+{q:"What is India's central bank called?",e:"🏦",a:"Reserve Bank of India",o:["State Bank of India", "NABARD", "Punjab National Bank"]},
+{q:"In which year was the Reserve Bank of India established?",e:"💹",a:"1935",o:["1947", "1950", "1969"]},
+{q:"In which state is Jim Corbett National Park located?",e:"🌳",a:"Uttarakhand",o:["Assam", "Gujarat", "Madhya Pradesh"]},
+{q:"Who was India's first woman Governor?",e:"🌺",a:"Sarojini Naidu",o:["Indira Gandhi", "Vijaya Lakshmi Pandit", "Pratibha Patil"]},
+{q:"Who is known as the Nightingale of India?",e:"🎤",a:"Sarojini Naidu",o:["Lata Mangeshkar", "Aruna Asaf Ali", "Kasturba Gandhi"]}
+];
+const questions = quiz.map((item, index) => {
+  const options = [...item.o, item.a];
+  // Shuffle answer options in a fixed order for each question
+  for (let i = options.length - 1; i > 0; i--) {
+    const j = (index * 17 + i * 13 + 7) % (i + 1);
+    [options[i], options[j]] = [options[j], options[i]];
+  }
+  return { q: item.q, o: options, a: options.indexOf(item.a) };
+});
+const LEVELS=10,PER_LEVEL=10,STORAGE_KEY="bharatQuizProgress_v1";
+let saved={completed:[],best:{},inProgress:null};try{saved={...saved,...JSON.parse(localStorage.getItem(STORAGE_KEY)||"{}")}}catch(e){}
+let level=0,questionIndex=0,score=0,answered=false;const $=id=>document.getElementById(id);
+function save(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(saved))}catch(e){}}
+function sound(kind){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const ctx=new C(),now=ctx.currentTime;let tones,type,volume,duration,spacing;if(kind==="correct"){tones=[523.25,659.25,783.99,1046.5];type="sine";volume=.13;duration=.23;spacing=.13}else if(kind==="wrong"){tones=[220,165];type="triangle";volume=.07;duration=.23;spacing=.08}else{tones=[587.33,880];type="sine";volume=.045;duration=.12;spacing=.045}tones.forEach((f,i)=>{const t=now+i*spacing,o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(volume,t+.018);g.gain.exponentialRampToValueAtTime(.0001,t+duration);o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+duration+.02)});setTimeout(()=>ctx.close(),1200)}catch(e){}}
+// কোমল টেপ-সাউন্ড: পেজৰ যিকোনো ঠাইত ক্লিক/টেপ কৰিলে বাজিব
+ document.addEventListener("click",()=>sound("tap"),true);
+function isUnlocked(n){return n===0||saved.completed.includes(n-1)}
+function renderLevels(){
+  $("levelScreen").style.display="flex";$("gameScreen").style.display="none";
+  const menu=$("levelMenu");menu.innerHTML="";
+  for(let i=0;i<LEVELS;i++){
+    const done=saved.completed.includes(i),unlocked=isUnlocked(i);
+    const b=document.createElement("button");
+    b.className="level-btn"+(done?" done":"")+(i===level?" current":"")+(!unlocked?" locked":"");
+    b.textContent=done?"✓ "+(i+1):(!unlocked?"🔒 ":"")+(i+1);
+    b.disabled=!unlocked;
+    if(unlocked)b.onclick=()=>startLevel(i);
+    menu.appendChild(b);
+  }
+  const next=saved.completed.length>=LEVELS? "All 10 levels have been completed!":`Level ${Math.min(LEVELS,saved.completed.length+1)} is unlocked`;
+  $("unlockNote").textContent=next;
+}
+function startLevel(n){
+  if(!isUnlocked(n))return;
+  level=n;questionIndex=0;score=0;answered=false;
+  saved.inProgress={level:n,index:0,score:0};save();
+  $("levelScreen").style.display="none";$("gameScreen").style.display="flex";
+  $("result").style.display="none";$("question").style.display="flex";
+  $("answers").style.display="grid";$("next").style.display="block";
+  $("backBtn").style.display="inline-block";
+  document.querySelector("#gameScreen .media").style.display="flex";
+  document.querySelector("#gameScreen .bottom").style.display="flex";
+  renderQuestion();
+}
+function renderQuestion(){answered=false;const gi=level*10+questionIndex,item=questions[gi];$("levelLabel").textContent=String(level+1);$("counter").textContent=`Question ${questionIndex+1} / 10`;$("scoreTop").textContent=score;$("scoreBottom").textContent=score;$("totalProgress").textContent=`Total ${gi+1} / 100`;$("progressBar").style.width=(questionIndex/10*100)+"%";$("question").textContent=item.q;$("answers").innerHTML="";item.o.forEach((v,i)=>{const b=document.createElement("button");b.className="answer";b.textContent=String.fromCharCode(65+i)+". "+v;b.onclick=()=>choose(i);$("answers").appendChild(b)});$("next").disabled=true;$("next").classList.remove("ready");$("next").textContent=questionIndex===9?"Level Complete":"Next Question"}
+function choose(choice){if(answered)return;answered=true;const correct=questions[level*10+questionIndex].a;[...$("answers").children].forEach((b,i)=>{b.disabled=true;if(i===correct)b.classList.add("correct");else if(i===choice)b.classList.add("wrong")});if(choice===correct){score++;sound("correct")}else sound("wrong");$("scoreTop").textContent=score;$("scoreBottom").textContent=score;$("next").disabled=false;$("next").classList.add("ready");saved.inProgress={level,index:questionIndex,score};save()}
+$("next").onclick=()=>{if(!answered)return;if(questionIndex<9){questionIndex++;saved.inProgress={level,index:questionIndex,score};save();renderQuestion()}else completeLevel()};
+function completeLevel(){
+  const required=level+1;
+  const passed=score>=required;
+  saved.best[level]=Math.max(saved.best[level]||0,score);
+  if(passed&&!saved.completed.includes(level))saved.completed.push(level);
+  saved.inProgress=null;save();
+  $("progressBar").style.width="100%";
+  $("question").style.display="none";$("answers").style.display="none";
+  document.querySelector("#gameScreen .media").style.display="none";
+  document.querySelector("#gameScreen .bottom").style.display="none";
+  $("next").style.display="none";$("backBtn").style.display="none";
+  $("result").style.display="flex";
+  $("finalScore").textContent=`Your Score: ${score} / 10`;
+  $("resultTitle").textContent=passed?"Level Completed!":"Challenge Not Completed";
+  if(passed){
+    $("resultMessage").textContent=level===LEVELS-1
+      ?"Congratulations! You have completed all 10 levels."
+      :`You answered at least ${required} questions correctly. Level ${level+2} is now unlocked.`;
+    $("retryLevel").style.display="none";
+  }else{
+    $("resultMessage").textContent=`এই Level খুলিবলৈ কমেও ${required}টা শুদ্ধ উত্তৰ লাগিব। Try Again!`;
+    $("retryLevel").style.display="inline-block";
+  }
+}
+$("backBtn").onclick=()=>{saved.inProgress=null;save();renderLevels()};
+$("retryLevel").onclick=()=>startLevel(level);
+$("toLevels").onclick=renderLevels;
+renderLevels();
+</script></body></html>
