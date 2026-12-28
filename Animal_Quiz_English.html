@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Animal Quiz</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden}
+body{
+  font-family:"Noto Sans Bengali","Noto Sans Assamese","Arial",sans-serif;
+  color:#172033;
+  background:radial-gradient(circle at 15% 10%,#52677c 0,#182b42 48%,#0d1728 100%);
+  display:flex;align-items:center;justify-content:center;
+  padding:clamp(6px,1.5vw,18px);
+}
+.app{
+  width:min(100%,1050px);height:100%;max-height:950px;
+  display:flex;flex-direction:column;gap:clamp(7px,1.2vh,13px);
+}
+.hero{
+  flex:0 0 clamp(112px,25vh,260px);min-height:0;
+  border-radius:clamp(18px,3vw,34px);
+  background:linear-gradient(110deg,#ff9d21,#ffd16a 55%,#ff9d21);
+  box-shadow:0 7px 24px #ffb33d55,inset 0 0 0 2px #ffffff55;
+  display:flex;align-items:center;justify-content:center;
+  padding:14px;text-align:center;position:relative;overflow:hidden;
+}
+.hero:before,.hero:after{content:"";position:absolute;border:2px solid #fff7;border-radius:50%;width:150px;height:150px}
+.hero:before{left:-65px;top:-80px}.hero:after{right:-70px;bottom:-100px}
+.hero h1{
+  font-size:clamp(27px,5vw,55px);font-weight:900;line-height:1.35;
+  color:#182033;text-shadow:0 2px 0 #fff8,0 4px 10px #6c3b1740;
+  position:relative;z-index:1;
+}
+.quiz{
+  flex:1;min-height:0;background:#fff;border-radius:clamp(20px,3vw,34px);
+  padding:clamp(13px,2.4vw,25px);display:flex;flex-direction:column;
+  gap:clamp(8px,1.35vh,14px);box-shadow:0 8px 30px #0003;overflow:hidden;
+}
+.topline{display:flex;align-items:center;justify-content:space-between;font-size:clamp(14px,2.1vw,22px);font-weight:800}
+.progress{height:clamp(10px,1.7vh,17px);background:#dedfe3;border-radius:99px;overflow:hidden;flex-shrink:0}
+.progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff9b20,#ffca55);border-radius:99px;transition:width .3s}
+.question{
+  font-size:clamp(19px,3.2vw,34px);font-weight:900;line-height:1.35;
+  min-height:2.3em;display:flex;align-items:center;
+}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:clamp(7px,1.3vw,14px);flex-shrink:0}
+.answer{
+  min-height:clamp(48px,8.5vh,84px);border:3px solid #dce1eb;border-radius:clamp(13px,2vw,22px);
+  background:#f2f5fb;color:#1d293b;text-align:left;padding:8px clamp(10px,2vw,22px);
+  font-size:clamp(14px,2.3vw,23px);font-weight:750;cursor:pointer;
+  transition:transform .15s,border-color .15s,background .15s;
+}
+.answer:active{transform:scale(.98)}
+.answer:disabled{cursor:default}
+.answer.correct{background:#d9f7e5;border-color:#20a65a;color:#126b37}
+.answer.wrong{background:#ffe0e0;border-color:#e24b4b;color:#a51e1e}
+.media{
+  flex:1;min-height:70px;border-radius:clamp(14px,2vw,24px);overflow:hidden;
+  background:linear-gradient(135deg,#302e68,#48256b);position:relative;
+  display:flex;align-items:center;justify-content:center;
+}
+.media img{width:100%;height:100%;object-fit:contain;display:block}
+.media:after{content:"";position:absolute;inset:0;pointer-events:none;border:1px solid #ffffff22;border-radius:inherit}
+.bottom{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-shrink:0}
+.score{font-size:clamp(15px,2.4vw,23px);font-weight:850}
+.next{
+  min-height:clamp(48px,7.5vh,72px);border:0;border-radius:18px;
+  background:#a9a9a9;color:#fff;font-size:clamp(17px,2.8vw,26px);font-weight:900;
+  width:100%;cursor:not-allowed;flex-shrink:0;
+}
+.next.ready{background:linear-gradient(100deg,#ff9b20,#f6b83c);cursor:pointer;box-shadow:0 5px 14px #ffae3645}
+.result{display:none;text-align:center;flex:1;align-items:center;justify-content:center;flex-direction:column;gap:14px}
+.result h2{font-size:clamp(25px,5vw,46px)}
+.result p{font-size:clamp(19px,3vw,28px);font-weight:800}
+.restart{border:0;border-radius:14px;padding:13px 30px;background:#ff9f26;color:#172033;font-size:20px;font-weight:900}
+@media (max-width:600px){
+  body{padding:6px}
+  .app{gap:7px}
+  .hero{flex-basis:clamp(105px,22vh,205px);border-radius:24px}
+  .quiz{padding:12px;gap:8px;border-radius:24px}
+  .question{min-height:2.25em}
+  .answer{min-height:clamp(46px,7.5vh,66px);border-width:2px}
+  .media{min-height:65px}
+  .next{min-height:48px}
+}
+@media (max-height:650px){
+  .hero{flex-basis:19vh}
+  .quiz{gap:6px;padding:10px}
+  .answer{min-height:42px}
+  .question{font-size:clamp(17px,2.7vw,25px);min-height:1.8em}
+  .media{min-height:55px}
+  .next{min-height:42px}
+}
+
+.hero{justify-content:flex-start;text-align:left;gap:clamp(14px,3vw,34px)}
+.hero h1{text-align:left}
+.portrait-wrap{height:100%;max-height:220px;aspect-ratio:1;flex:0 0 auto;position:relative;display:grid;place-items:center}
+.portrait-wrap:before{content:"";position:absolute;inset:-7px;border-radius:30px;border:4px solid #fff;box-shadow:0 0 10px #fff,0 0 20px #ff8a00;animation:photoRing 2.5s linear infinite}
+.portrait-wrap:after{content:"";position:absolute;inset:-12px;border-radius:35px;border:2px dashed #fff9;animation:photoSpin 9s linear infinite}
+.portrait{width:100%;height:100%;max-height:none;aspect-ratio:1;border:0;position:relative;z-index:1;object-fit:cover;border-radius:20px}
+@keyframes photoRing{0%,100%{box-shadow:0 0 8px #fff,0 0 15px #ff8a00}50%{box-shadow:0 0 18px #fff,0 0 32px #ff5a00}}
+@keyframes photoSpin{to{transform:rotate(360deg)}}
+.level-menu{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;overflow:auto;min-height:0;padding:3px}
+.level-btn{border:2px solid #d8deea;border-radius:14px;background:#f3f5fa;padding:10px 4px;font-weight:900;font-size:clamp(13px,2vw,19px);color:#273449}
+.level-btn.done{background:#d9f7e5;border-color:#1eaa58;color:#087b38}
+.level-btn:disabled{opacity:.48;cursor:not-allowed;filter:grayscale(.5)}
+.level-btn.locked{background:#e8ebf1;color:#7b8494;border-color:#d4d9e2}
+.unlock-note{font-size:clamp(12px,1.8vw,16px);font-weight:800;color:#a15b08;text-align:center}
+.level-btn.current{border-color:#ff9f26;box-shadow:0 0 0 3px #ffbd6540}
+.game-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-shrink:0;font-weight:900;font-size:clamp(13px,2vw,21px)}
+.level-tag{color:#07833d;background:#dcf8e7;border-radius:9px;padding:4px 9px;white-space:nowrap}
+.back-btn{border:0;background:#e9edf5;color:#273449;border-radius:10px;padding:7px 12px;font-weight:800}
+#levelScreen{display:flex;flex-direction:column;gap:12px;min-height:0;flex:1}
+#gameScreen{display:none;flex-direction:column;gap:clamp(8px,1.2vh,13px);min-height:0;flex:1}
+.level-heading{text-align:center;font-size:clamp(18px,3vw,28px);font-weight:900}
+.level-note{text-align:center;color:#64748b;font-size:clamp(12px,1.8vw,16px)}
+.quiz{gap:clamp(8px,1.2vh,13px)}
+@media(max-width:600px){.hero{gap:12px}.portrait-wrap{max-width:42%;height:100%}.level-menu{gap:7px}.level-btn{padding:9px 2px}}
+@media(max-height:650px){.hero{flex-basis:19vh}.level-menu{gap:6px}.level-btn{padding:6px 2px}}
+
+.media{flex:1;min-height:58px;border-radius:18px;overflow:hidden;position:relative;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#252d68,#54266d);isolation:isolate}
+.media:before,.media:after{content:"";position:absolute;border:2px solid #ffffff55;border-radius:50%;z-index:-1;width:clamp(90px,20vw,180px);height:clamp(90px,20vw,180px);animation:orbitGlow 4s ease-in-out infinite}
+.media:before{left:7%;top:5%}.media:after{right:8%;bottom:-40%}
+.media-content{text-align:center;color:#fff;z-index:1;padding:8px}
+.media-title{font-size:clamp(17px,2.8vw,28px);font-weight:900;animation:softPulse 2s ease-in-out infinite}
+.media-subtitle{font-size:clamp(11px,1.5vw,15px);opacity:.85;margin-top:4px}
+.spark{position:absolute;color:#fff;opacity:.8;font-size:22px;animation:twinkle 2.4s ease-in-out infinite}
+.spark.s1{left:22%;top:18%}.spark.s2{right:20%;top:18%;animation-delay:.7s}.spark.s3{right:10%;bottom:20%;animation-delay:1.2s}
+.equalizer{position:absolute;left:10%;right:10%;bottom:9%;height:20px;display:flex;align-items:center;justify-content:center;gap:5px}
+.equalizer i{display:block;width:5px;height:var(--h,12px);border-radius:20px;background:#f3c66b;animation:bars .8s ease-in-out infinite alternate;animation-delay:var(--d,0s)}
+.equalizer i:nth-child(3n){--h:18px;--d:.2s}.equalizer i:nth-child(3n+1){--h:10px;--d:.4s}.equalizer i:nth-child(3n+2){--h:23px;--d:.1s}
+@keyframes bars{from{transform:scaleY(.35);opacity:.65}to{transform:scaleY(1.15);opacity:1}}
+@keyframes softPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
+@keyframes twinkle{0%,100%{transform:scale(.7);opacity:.35}50%{transform:scale(1.2);opacity:1}}
+@keyframes orbitGlow{0%,100%{transform:scale(.94);opacity:.4}50%{transform:scale(1.06);opacity:.9}}
+</style>
+</head>
+<body>
+<main class="app">
+<header class="hero"><div class="portrait-wrap"><img class="portrait" src="https://i.supaimg.com/ad054955-8497-4a46-a57a-d32ab8732ea1/0883f340-8e16-45dd-a86f-ec0cc640f010.png" alt="Animals"></div><h1>Animal<br>Quiz</h1></header>
+<section class="quiz">
+<div id="levelScreen"><div class="level-heading">10 Quiz Levels</div><div class="level-note">Each level has 10 questions. To unlock the next level, you need 1, 2, 3... correct answers, depending on the level.</div><div class="unlock-note" id="unlockNote">Level 1 is unlocked</div><div class="level-menu" id="levelMenu"></div>
+<div class="media"><div class="media-content"><div class="media-title">🦁 King of the Jungle and Friends 🦁</div><div class="media-subtitle">Discover the Wonders of the Animal Kingdom</div></div><span class="spark s1">✦</span><span class="spark s2">✧</span><span class="spark s3">✦</span><div class="equalizer"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div>
+<div id="gameScreen">
+<div class="game-head"><button class="back-btn" id="backBtn">← Levels</button><span class="level-tag" id="levelLabel">1</span><span id="counter">Question 1 / 10</span></div>
+<div class="topline"><span>Score: <b id="scoreTop">0</b></span><span id="totalProgress">Total 0 / 100</span></div><div class="progress"><span id="progressBar"></span></div>
+<h2 class="question" id="question"></h2><div class="answers" id="answers"></div>
+<div class="media"><span class="spark s1">✦</span><span class="spark s2">✧</span><span class="spark s3">✦</span><div class="media-content"><div class="media-title">🦁 King of the Jungle and Friends 🦁</div><div class="media-subtitle">Discover the Wonders of the Animal Kingdom</div></div><div class="equalizer"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+<div class="bottom"><div class="score">Total Score: <span id="scoreBottom">0</span></div></div><button class="next" id="next" disabled>Next Question</button>
+<div class="result" id="result"><h2 id="resultTitle">Level Complete!</h2><p id="finalScore"></p><p id="resultMessage"></p><button class="restart" id="retryLevel">Try Again</button><button class="restart" id="toLevels">Select Level</button></div>
+</div></section></main>
+<script>
+const quiz = [
+{q:"What is the largest land animal in the world?",e:"🐘",a:"Elephant",o:["Rhinoceros", "Giraffe", "Cow"]},
+{q:"Which animal is known as the king of the jungle?",e:"🦁",a:"Lion",o:["Tiger", "Leopard", "Bear"]},
+{q:"What is the national animal of India?",e:"🐅",a:"Tiger",o:["Lion", "Elephant", "Deer"]},
+{q:"Why does a giraffe have such a long neck?",e:"🦒",a:"To eat leaves from tall trees",o:["To run fast", "To protect itself from enemies", "To drink water"]},
+{q:"How much food can a cow consume in a day?",e:"🐄",a:"About 40–50 kg",o:["10 kg", "100 kg", "5 kg"]},
+{q:"What can dogs understand about humans?",e:"🐕",a:"Human emotions and body language",o:["Only food", "Only games", "Nothing"]},
+{q:"How many hours a day do cats sleep?",e:"🐱",a:"12 to 16 hours",o:["4 hours", "8 hours", "20 hours"]},
+{q:"What are elephant tusks made of?",e:"🦷",a:"Ivory",o:["Bone", "Horn", "Nails"]},
+{q:"How do tigers hunt?",e:"🐅",a:"Alone and at night",o:["In groups during the day", "By climbing trees", "In water"]},
+{q:"What is the hair around a lion's head called?",e:"🦁",a:"Mane",o:["Fur", "Horn", "Tail"]},
+{q:"How thick is a rhinoceros's skin?",e:"🦏",a:"About 5 cm",o:["1 cm", "10 cm", "20 cm"]},
+{q:"How long is a giraffe's tongue?",e:"👅",a:"About 45–50 cm",o:["10 cm", "1 metre", "20 cm"]},
+{q:"When do deer shed their antlers?",e:"🦌",a:"Every year",o:["Never", "Once every 5 years", "At birth"]},
+{q:"What do bears do in winter?",e:"🐻",a:"Hibernate (long sleep)",o:["Run", "Swim", "Climb trees"]},
+{q:"How much stronger is a dog's sense of smell than a human's?",e:"👃",a:"About 10,000 to 100,000 times",o:["10 times", "100 times", "1,000 times"]},
+{q:"Why do cats groom themselves?",e:"😺",a:"To stay clean and hide their scent",o:["To play", "To eat", "To sleep"]},
+{q:"How do elephants communicate?",e:"📢",a:"Through infrasound (very low-frequency sound)",o:["Only with their eyes", "Only with their limbs", "By speaking"]},
+{q:"What is distinctive about a tiger's stripes?",e:"🐅",a:"Each tiger has a unique stripe pattern",o:["All have the same pattern", "100 stripes", "50 stripes"]},
+{q:"When do lions hunt?",e:"🌙",a:"At night or at dusk",o:["Always during the day", "Only in the morning", "Only at noon"]},
+{q:"How fast can a rhinoceros run?",e:"🦏",a:"Up to 50 km/h",o:["10 km/h", "100 km/h", "20 km/h"]},
+{q:"How much does a giraffe's heart weigh?",e:"❤️",a:"About 11 kg",o:["1 kg", "5 kg", "20 kg"]},
+{q:"How many stomach compartments does a cow have?",e:"🐄",a:"Four",o:["One", "Two", "Three"]},
+{q:"Which colours can dogs mainly see?",e:"👀",a:"Blue and yellow",o:["All colours", "Only black and white", "Only red"]},
+{q:"How many teeth does an adult cat have?",e:"🦷",a:"30",o:["20", "40", "25"]},
+{q:"How much water does an elephant drink in a day?",e:"💧",a:"About 150–200 litres",o:["50 litres", "500 litres", "10 litres"]},
+{q:"How well can tigers swim?",e:"🏊",a:"They can swim very well",o:["They cannot swim", "They can only walk", "They can fly"]},
+{q:"How far away can a lion's roar be heard?",e:"🔊",a:"Up to about 8 km",o:["1 km", "20 km", "500 metres"]},
+{q:"What is a rhinoceros horn made of?",e:"🦏",a:"Keratin (like hair)",o:["Bone", "Teeth", "Nails"]},
+{q:"How many bones are in a giraffe's neck?",e:"🦒",a:"7 (like humans)",o:["10", "15", "5"]},
+{q:"How fast can a deer run?",e:"🦌",a:"Up to 60 km/h",o:["20 km/h", "100 km/h", "30 km/h"]},
+{q:"What do bears mainly eat?",e:"🐻",a:"Fruit, fish, insects and meat",o:["Only meat", "Only grass", "Only fruit"]},
+{q:"When are puppies born?",e:"🐶",a:"About 63 days after conception",o:["After 30 days", "After 90 days", "After 120 days"]},
+{q:"Why can cats see well at night?",e:"🌙",a:"Because of a special layer in their eyes",o:["Because of their large eyes", "Because of their red eyes", "Some cannot see at all"]},
+{q:"How much does an elephant's brain weigh?",e:"🧠",a:"About 5 kg",o:["1 kg", "10 kg", "500 grams"]},
+{q:"What is the lifespan of a tiger?",e:"🐅",a:"About 10–15 years in the wild",o:["5 years", "30 years", "50 years"]},
+{q:"What is the main habitat of lions?",e:"🌍",a:"African savannas",o:["Asian jungles", "The Arctic", "Australia"]},
+{q:"What are the two main geographical groups of rhinoceroses?",e:"🦏",a:"African and Asian",o:["Northern and Southern", "White and Black", "Large and Small"]},
+{q:"How do giraffes eat?",e:"🍃",a:"By pulling off leaves with their long tongues",o:["With their teeth", "With their hands", "With their noses"]},
+{q:"Why is cow's milk white?",e:"🥛",a:"Because of casein protein",o:["Because of fat", "Because of water", "Because of sugar"]},
+{q:"How many dog breeds are there in the world?",e:"🐕",a:"More than about 340 recognised breeds",o:["50", "100", "1,000"]},
+{q:"How do cats usually land on the ground?",e:"🐱",a:"On their feet (righting reflex)",o:["On their heads", "On their stomachs", "They never fall"]},
+{q:"How do elephants sleep?",e:"😴",a:"Standing or lying down",o:["Only lying down", "Only standing up", "In trees"]},
+{q:"How far can a tiger jump?",e:"🐅",a:"Up to about 10 metres",o:["2 metres", "20 metres", "50 metres"]},
+{q:"What is a female lion called?",e:"🦁",a:"Lioness",o:["Tigress", "Queen", "She-lion"]},
+{q:"Why is a rhinoceros's horn important?",e:"🦏",a:"For defence and obtaining food",o:["For flying", "For swimming", "For sleeping"]},
+{q:"Why do giraffes have spotted coats?",e:"🦒",a:"For camouflage and temperature regulation",o:["To look beautiful", "For eating", "For running"]},
+{q:"Which deer usually have antlers?",e:"🦌",a:"Mainly male deer",o:["Female deer", "Both equally", "Neither"]},
+{q:"What is the largest species of bear?",e:"🐻",a:"Polar bear",o:["Brown bear", "Black bear", "Panda"]},
+{q:"Why do dogs wag their tails?",e:"🐕",a:"To express joy, excitement or communicate",o:["Only out of fear", "Only out of anger", "Only out of hunger"]},
+{q:"How many species of wild cats are there?",e:"🐱",a:"About 40 species",o:["10", "100", "5"]},
+{q:"How many muscles are in an elephant's trunk?",e:"🐘",a:"More than about 40,000",o:["100", "1,000", "10,000"]},
+{q:"Which national parks in India are known for tigers?",e:"🏞️",a:"Jim Corbett, Kaziranga and others",o:["Only one", "None", "Only abroad"]},
+{q:"How do lions live?",e:"🦁",a:"In groups called prides",o:["Alone", "In pairs", "In trees"]},
+{q:"How good is a rhinoceros's eyesight?",e:"👀",a:"Poor",o:["Very sharp", "Like human eyesight", "No eyesight"]},
+{q:"How do giraffes sleep?",e:"🦒",a:"Standing or sitting for short periods",o:["Lying down for long periods", "In trees", "In water"]},
+{q:"Why do cows produce dung?",e:"🐄",a:"It is part of digestion",o:["For playing", "For protection", "For communication"]},
+{q:"What is the smallest dog breed?",e:"🐕",a:"Chihuahua",o:["Labrador", "German Shepherd", "Great Dane"]},
+{q:"Why do cats meow?",e:"😺",a:"To communicate with humans",o:["Only out of fear", "Only when hungry", "They never meow"]},
+{q:"How do elephants remember the dead?",e:"🐘",a:"They have a very strong memory",o:["They forget them", "They remember only their mothers", "They remember only food"]},
+{q:"How many living subspecies of tigers are there?",e:"🐅",a:"About 6 subspecies",o:["1", "10", "20"]},
+{q:"What do lions mainly eat?",e:"🍖",a:"Meat from wild animals",o:["Grass", "Fruit", "Fish"]},
+{q:"How many horns do African rhinoceroses have?",e:"🦏",a:"Two",o:["One", "Three", "Four"]},
+{q:"How high is a giraffe's blood pressure?",e:"🦒",a:"Twice that of a human",o:["The same", "Lower", "Three times as high"]},
+{q:"How do deer protect themselves from predators?",e:"🦌",a:"By running fast and hiding",o:["By fighting", "By flying", "By swimming"]},
+{q:"How do bears catch fish?",e:"🐻",a:"By waiting beside rivers",o:["By climbing trees", "By digging in the ground", "By flying"]},
+{q:"Why do dogs not need frequent baths?",e:"🐕",a:"Because of their natural oils",o:["Because of fear", "Because of laziness", "Because of anger"]},
+{q:"How strong is a cat's sense of smell?",e:"👃",a:"14 times stronger than a human's",o:["Weaker", "The same", "100 times stronger"]},
+{q:"How do elephants spray water?",e:"🐘",a:"With their trunks",o:["With their hands", "With their mouths", "With their feet"]},
+{q:"How long can a tiger wait for prey?",e:"🐅",a:"For hours",o:["5 minutes", "1 day", "It never waits"]},
+{q:"Why do male lions protect their pride?",e:"🦁",a:"To protect their offspring and territory",o:["To play", "To sleep", "To eat"]},
+{q:"Why does a rhinoceros have folded skin?",e:"🦏",a:"For flexibility and protection",o:["For beauty", "For eating", "For running"]},
+{q:"How does a giraffe drink water?",e:"🦒",a:"By spreading its legs",o:["By standing upright", "By climbing trees", "It does not drink"]},
+{q:"Why do cows rub their bodies?",e:"🐄",a:"To remove insects and clean their hair",o:["To play", "Out of anger", "Out of fear"]},
+{q:"Which is among the largest dog breeds?",e:"🐕",a:"Great Dane or English Mastiff",o:["Chihuahua", "Pug", "Beagle"]},
+{q:"How do cats keep themselves warm?",e:"🐱",a:"With their fur and by sleeping",o:["By running", "By swimming", "By flying"]},
+{q:"How long is an elephant's pregnancy?",e:"🐘",a:"About 22 months",o:["9 months", "12 months", "6 months"]},
+{q:"How does a tiger catch its prey?",e:"🐅",a:"By biting its neck",o:["With its feet", "With its trunk", "With its tail"]},
+{q:"What is a baby lion called?",e:"🦁",a:"Cub",o:["Pup", "Calf", "Kitten"]},
+{q:"What is the largest species of rhinoceros?",e:"🦏",a:"White rhinoceros",o:["Black rhinoceros", "Indian rhinoceros", "Javan rhinoceros"]},
+{q:"What is the lifespan of a giraffe?",e:"🦒",a:"About 20–25 years",o:["10 years", "50 years", "5 years"]},
+{q:"What is a baby deer called?",e:"🦌",a:"Fawn",o:["Calf", "Cub", "Pup"]},
+{q:"How long do bears hibernate?",e:"🐻",a:"Up to 5–7 months",o:["1 month", "1 year", "15 days"]},
+{q:"How do dogs help humans?",e:"🐕",a:"As guides, guards and search dogs",o:["Only by playing", "Only with food", "They do not help"]},
+{q:"Why do cats rub against things?",e:"😺",a:"To leave scent marks",o:["To clean themselves", "To play", "To sleep"]},
+{q:"How do elephants attack enemies?",e:"🐘",a:"With their trunks and tusks",o:["With their tails", "With their feet", "With their noses"]},
+{q:"What is the lifespan of a tiger in captivity?",e:"🐅",a:"Up to 20 years",o:["5 years", "50 years", "10 years"]},
+{q:"How do lions communicate?",e:"🦁",a:"Through roars, scent and body language",o:["Only with their eyes", "Only with their tails", "By speaking"]},
+{q:"How long is a rhinoceros's pregnancy?",e:"🦏",a:"About 15–16 months",o:["9 months", "6 months", "24 months"]},
+{q:"How do giraffes run?",e:"🦒",a:"By moving pairs of legs together",o:["One leg at a time", "By jumping", "By swimming"]},
+{q:"Why do cows chew cud?",e:"🐄",a:"For digestion",o:["For playing", "For protection", "For communication"]},
+{q:"How many teeth does an adult dog have?",e:"🦷",a:"42",o:["30", "20", "50"]},
+{q:"How do cats hunt?",e:"🐱",a:"By quietly approaching and pouncing",o:["By running", "By roaring", "By flying"]},
+{q:"What is a baby elephant called?",e:"🐘",a:"Calf",o:["Cub", "Fawn", "Pup"]},
+{q:"Why can tigers swim well?",e:"🏊",a:"Because of their strong muscles and tail",o:["Because of feathers", "Because of a trunk", "They cannot swim"]},
+{q:"What is the lifespan of a lion?",e:"🦁",a:"About 10–14 years in the wild",o:["5 years", "30 years", "50 years"]},
+{q:"What is a baby rhinoceros called?",e:"🦏",a:"Calf",o:["Cub", "Fawn", "Pup"]},
+{q:"How tall is a baby giraffe at birth?",e:"🦒",a:"About 1.8 metres",o:["50 cm", "3 metres", "1 metre"]},
+{q:"How do deer grow their antlers?",e:"🦌",a:"They grow new ones every year",o:["They grow once at birth", "They never grow", "Once every 5 years"]},
+{q:"What is the smallest bear species?",e:"🐻",a:"Sun bear",o:["Polar bear", "Brown bear", "Black bear"]},
+{q:"How do dogs find food?",e:"🐕",a:"By smell",o:["By sight", "By hearing", "By taste"]}
+];
+/* The correct answer and three alternatives are shuffled for each question. */
+const questions = quiz.map((item, index) => {
+  const options = [...item.o, item.a];
+  // Shuffle the options deterministically for each question.
+  for (let i = options.length - 1; i > 0; i--) {
+    const j = (index * 17 + i * 13 + 7) % (i + 1);
+    [options[i], options[j]] = [options[j], options[i]];
+  }
+  return { q: item.q, o: options, a: options.indexOf(item.a) };
+});
+const LEVELS=10,PER_LEVEL=10,STORAGE_KEY="animalQuizProgress_v1";
+let saved={completed:[],best:{},inProgress:null};try{saved={...saved,...JSON.parse(localStorage.getItem(STORAGE_KEY)||"{}")}}catch(e){}
+let level=0,questionIndex=0,score=0,answered=false;const $=id=>document.getElementById(id);
+function save(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(saved))}catch(e){}}
+function sound(kind){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const ctx=new C(),now=ctx.currentTime;let tones,type,volume,duration,spacing;if(kind==="correct"){tones=[523.25,659.25,783.99,1046.5];type="sine";volume=.13;duration=.23;spacing=.13}else if(kind==="wrong"){tones=[220,165];type="triangle";volume=.07;duration=.23;spacing=.08}else{tones=[587.33,880];type="sine";volume=.045;duration=.12;spacing=.045}tones.forEach((f,i)=>{const t=now+i*spacing,o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(volume,t+.018);g.gain.exponentialRampToValueAtTime(.0001,t+duration);o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+duration+.02)});setTimeout(()=>ctx.close(),1200)}catch(e){}}
+// Soft tap sound: plays whenever the page is clicked or tapped.
+ document.addEventListener("click",()=>sound("tap"),true);
+function isUnlocked(n){return n===0||saved.completed.includes(n-1)}
+function renderLevels(){
+  $("levelScreen").style.display="flex";$("gameScreen").style.display="none";
+  const menu=$("levelMenu");menu.innerHTML="";
+  for(let i=0;i<LEVELS;i++){
+    const done=saved.completed.includes(i),unlocked=isUnlocked(i);
+    const b=document.createElement("button");
+    b.className="level-btn"+(done?" done":"")+(i===level?" current":"")+(!unlocked?" locked":"");
+    b.textContent=done?"✓ "+(i+1):(!unlocked?"🔒 ":"")+(i+1);
+    b.disabled=!unlocked;
+    if(unlocked)b.onclick=()=>startLevel(i);
+    menu.appendChild(b);
+  }
+  const next=saved.completed.length>=LEVELS? "All 10 levels are complete!":`Level ${Math.min(LEVELS,saved.completed.length+1)} is unlocked`;
+  $("unlockNote").textContent=next;
+}
+function startLevel(n){
+  if(!isUnlocked(n))return;
+  level=n;questionIndex=0;score=0;answered=false;
+  saved.inProgress={level:n,index:0,score:0};save();
+  $("levelScreen").style.display="none";$("gameScreen").style.display="flex";
+  $("result").style.display="none";$("question").style.display="flex";
+  $("answers").style.display="grid";$("next").style.display="block";
+  $("backBtn").style.display="inline-block";
+  document.querySelector("#gameScreen .media").style.display="flex";
+  document.querySelector("#gameScreen .bottom").style.display="flex";
+  renderQuestion();
+}
+function renderQuestion(){answered=false;const gi=level*10+questionIndex,item=questions[gi];$("levelLabel").textContent=String(level+1);$("counter").textContent=`Question ${questionIndex+1} / 10`;$("scoreTop").textContent=score;$("scoreBottom").textContent=score;$("totalProgress").textContent=`Total ${gi+1} / 100`;$("progressBar").style.width=(questionIndex/10*100)+"%";$("question").textContent=item.q;$("answers").innerHTML="";item.o.forEach((v,i)=>{const b=document.createElement("button");b.className="answer";b.textContent=String.fromCharCode(65+i)+". "+v;b.onclick=()=>choose(i);$("answers").appendChild(b)});$("next").disabled=true;$("next").classList.remove("ready");$("next").textContent=questionIndex===9?"Complete Level":"Next Question"}
+function choose(choice){if(answered)return;answered=true;const correct=questions[level*10+questionIndex].a;[...$("answers").children].forEach((b,i)=>{b.disabled=true;if(i===correct)b.classList.add("correct");else if(i===choice)b.classList.add("wrong")});if(choice===correct){score++;sound("correct")}else sound("wrong");$("scoreTop").textContent=score;$("scoreBottom").textContent=score;$("next").disabled=false;$("next").classList.add("ready");saved.inProgress={level,index:questionIndex,score};save()}
+$("next").onclick=()=>{if(!answered)return;if(questionIndex<9){questionIndex++;saved.inProgress={level,index:questionIndex,score};save();renderQuestion()}else completeLevel()};
+function completeLevel(){
+  const required=level+1;
+  const passed=score>=required;
+  saved.best[level]=Math.max(saved.best[level]||0,score);
+  if(passed&&!saved.completed.includes(level))saved.completed.push(level);
+  saved.inProgress=null;save();
+  $("progressBar").style.width="100%";
+  $("question").style.display="none";$("answers").style.display="none";
+  document.querySelector("#gameScreen .media").style.display="none";
+  document.querySelector("#gameScreen .bottom").style.display="none";
+  $("next").style.display="none";$("backBtn").style.display="none";
+  $("result").style.display="flex";
+  $("finalScore").textContent=`Your Score: ${score} / 10`;
+  $("resultTitle").textContent=passed?"Level Complete!":"Challenge not completed";
+  if(passed){
+    $("resultMessage").textContent=level===LEVELS-1
+      ?"Congratulations! You have conquered all 10 levels."
+      :`You gave ${required} or more correct answers. Level ${level+2} is now unlocked.`;
+    $("retryLevel").style.display="none";
+  }else{
+    $("resultMessage").textContent=`You need at least ${required} correct answers to pass this level. Try Again!`;
+    $("retryLevel").style.display="inline-block";
+  }
+}
+$("backBtn").onclick=()=>{saved.inProgress=null;save();renderLevels()};
+$("retryLevel").onclick=()=>startLevel(level);
+$("toLevels").onclick=renderLevels;
+renderLevels();
+</script></body></html>
