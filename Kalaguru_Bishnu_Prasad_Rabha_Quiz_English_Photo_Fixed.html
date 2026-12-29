@@ -1,0 +1,226 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kalaguru Bishnu Prasad Rabha Quiz</title><style>@charset "utf-8";
+
+* { box-sizing: border-box; margin: 0px; padding: 0px; }
+
+html, body { width: 100%; height: 100%; overflow: hidden; }
+
+body { font-family: Arial, Helvetica, sans-serif; color: rgb(23, 32, 51); background: radial-gradient(circle at 15% 10%, rgb(82, 103, 124) 0px, rgb(24, 43, 66) 48%, rgb(13, 23, 40) 100%); display: flex; align-items: center; justify-content: center; padding: clamp(6px, 1.5vw, 18px); }
+
+.app { width: min(100%, 1050px); height: 100%; max-height: 950px; display: flex; flex-direction: column; gap: clamp(7px, 1.2vh, 13px); }
+
+.hero { flex: 0 0 clamp(112px, 25vh, 260px); min-height: 0px; border-radius: clamp(18px, 3vw, 34px); background: linear-gradient(110deg, rgb(255, 157, 33), rgb(255, 209, 106) 55%, rgb(255, 157, 33)); box-shadow: rgba(255, 179, 61, 0.333) 0px 7px 24px, rgba(255, 255, 255, 0.333) 0px 0px 0px 2px inset; display: flex; align-items: center; justify-content: center; padding: 14px; text-align: center; position: relative; overflow: hidden; }
+
+.hero::before, .hero::after { content: ""; position: absolute; border: 2px solid rgba(255, 255, 255, 0.467); border-radius: 50%; width: 150px; height: 150px; }
+
+.hero::before { left: -65px; top: -80px; }
+
+.hero::after { right: -70px; bottom: -100px; }
+
+.hero h1 { font-size: clamp(27px, 5vw, 55px); font-weight: 900; line-height: 1.35; color: rgb(24, 32, 51); text-shadow: rgba(255, 255, 255, 0.533) 0px 2px 0px, rgba(108, 59, 23, 0.25) 0px 4px 10px; position: relative; z-index: 1; }
+
+.quiz { flex: 1 1 0%; min-height: 0px; background: rgb(255, 255, 255); border-radius: clamp(20px, 3vw, 34px); padding: clamp(13px, 2.4vw, 25px); display: flex; flex-direction: column; gap: clamp(8px, 1.35vh, 14px); box-shadow: rgba(0, 0, 0, 0.2) 0px 8px 30px; overflow: hidden; }
+
+.topline { display: flex; align-items: center; justify-content: space-between; font-size: clamp(14px, 2.1vw, 22px); font-weight: 800; }
+
+.progress { height: clamp(10px, 1.7vh, 17px); background: rgb(222, 223, 227); border-radius: 99px; overflow: hidden; flex-shrink: 0; }
+
+.progress span { display: block; height: 100%; width: 0px; background: linear-gradient(90deg, rgb(255, 155, 32), rgb(255, 202, 85)); border-radius: 99px; transition: width 0.3s; }
+
+.question { font-size: clamp(19px, 3.2vw, 34px); font-weight: 900; line-height: 1.35; min-height: 2.3em; display: flex; align-items: center; }
+
+.answers { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(7px, 1.3vw, 14px); flex-shrink: 0; }
+
+.answer { min-height: clamp(48px, 8.5vh, 84px); border: 3px solid rgb(220, 225, 235); border-radius: clamp(13px, 2vw, 22px); background: rgb(242, 245, 251); color: rgb(29, 41, 59); text-align: left; padding: 8px clamp(10px, 2vw, 22px); font-size: clamp(14px, 2.3vw, 23px); font-weight: 750; cursor: pointer; transition: transform 0.15s, border-color 0.15s, background 0.15s; }
+
+.answer:active { transform: scale(0.98); }
+
+.answer:disabled { cursor: default; }
+
+.answer.correct { background: rgb(217, 247, 229); border-color: rgb(32, 166, 90); color: rgb(18, 107, 55); }
+
+.answer.wrong { background: rgb(255, 224, 224); border-color: rgb(226, 75, 75); color: rgb(165, 30, 30); }
+
+.media { flex: 1 1 0%; min-height: 70px; border-radius: clamp(14px, 2vw, 24px); overflow: hidden; background: linear-gradient(135deg, rgb(48, 46, 104), rgb(72, 37, 107)); position: relative; display: flex; align-items: center; justify-content: center; }
+
+.media img { width: 100%; height: 100%; object-fit: contain; display: block; }
+
+.media::after { content: ""; position: absolute; inset: 0px; pointer-events: none; border: 1px solid rgba(255, 255, 255, 0.133); border-radius: inherit; }
+
+.bottom { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-shrink: 0; }
+
+.score { font-size: clamp(15px, 2.4vw, 23px); font-weight: 850; }
+
+.next { min-height: clamp(48px, 7.5vh, 72px); border: 0px; border-radius: 18px; background: rgb(169, 169, 169); color: rgb(255, 255, 255); font-size: clamp(17px, 2.8vw, 26px); font-weight: 900; width: 100%; cursor: not-allowed; flex-shrink: 0; }
+
+.next.ready { background: linear-gradient(100deg, rgb(255, 155, 32), rgb(246, 184, 60)); cursor: pointer; box-shadow: rgba(255, 174, 54, 0.27) 0px 5px 14px; }
+
+.result { display: none; text-align: center; flex: 1 1 0%; align-items: center; justify-content: center; flex-direction: column; gap: 14px; }
+
+.result h2 { font-size: clamp(25px, 5vw, 46px); }
+
+.result p { font-size: clamp(19px, 3vw, 28px); font-weight: 800; }
+
+.restart { border: 0px; border-radius: 14px; padding: 13px 30px; background: rgb(255, 159, 38); color: rgb(23, 32, 51); font-size: 20px; font-weight: 900; }
+
+@media (max-width: 600px) {
+  body { padding: 6px; }
+  .app { gap: 7px; }
+  .hero { flex-basis: clamp(105px, 22vh, 205px); border-radius: 24px; }
+  .quiz { padding: 12px; gap: 8px; border-radius: 24px; }
+  .question { min-height: 2.25em; }
+  .answer { min-height: clamp(46px, 7.5vh, 66px); border-width: 2px; }
+  .media { min-height: 65px; }
+  .next { min-height: 48px; }
+}
+
+@media (max-height: 650px) {
+  .hero { flex-basis: 19vh; }
+  .quiz { gap: 6px; padding: 10px; }
+  .answer { min-height: 42px; }
+  .question { font-size: clamp(17px, 2.7vw, 25px); min-height: 1.8em; }
+  .media { min-height: 55px; }
+  .next { min-height: 42px; }
+}
+
+.hero { justify-content: flex-start; text-align: left; gap: clamp(14px, 3vw, 34px); }
+
+.hero h1 { text-align: left; }
+
+.portrait-wrap { height: 100%; max-height: 220px; aspect-ratio: 1 / 1; flex: 0 0 auto; position: relative; display: grid; place-items: center; }
+
+.portrait-wrap::before { content: ""; position: absolute; inset: -7px; border-radius: 30px; border: 4px solid rgb(255, 255, 255); box-shadow: rgb(255, 255, 255) 0px 0px 10px, rgb(255, 138, 0) 0px 0px 20px; animation: 2.5s linear 0s infinite normal none running photoRing; }
+
+.portrait-wrap::after { content: ""; position: absolute; inset: -12px; border-radius: 35px; border: 2px dashed rgba(255, 255, 255, 0.6); animation: 9s linear 0s infinite normal none running photoSpin; }
+
+.portrait { width: 100%; height: 100%; max-height: none; aspect-ratio: 1 / 1; border: 0px; position: relative; z-index: 1; }
+
+@keyframes photoRing { 
+  0%, 100% { box-shadow: rgb(255, 255, 255) 0px 0px 8px, rgb(255, 138, 0) 0px 0px 15px; }
+  50% { box-shadow: rgb(255, 255, 255) 0px 0px 18px, rgb(255, 90, 0) 0px 0px 32px; }
+}
+
+@keyframes photoSpin { 
+  100% { transform: rotate(360deg); }
+}
+
+.level-menu { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; overflow: auto; min-height: 0px; padding: 3px; }
+
+.level-btn { border: 2px solid rgb(216, 222, 234); border-radius: 14px; background: rgb(243, 245, 250); padding: 10px 4px; font-weight: 900; font-size: clamp(13px, 2vw, 19px); color: rgb(39, 52, 73); }
+
+.level-btn.done { background: rgb(217, 247, 229); border-color: rgb(30, 170, 88); color: rgb(8, 123, 56); }
+
+.level-btn:disabled { opacity: 0.48; cursor: not-allowed; filter: grayscale(0.5); }
+
+.level-btn.locked { background: rgb(232, 235, 241); color: rgb(123, 132, 148); border-color: rgb(212, 217, 226); }
+
+.unlock-note { font-size: clamp(12px, 1.8vw, 16px); font-weight: 800; color: rgb(161, 91, 8); text-align: center; }
+
+.level-btn.current { border-color: rgb(255, 159, 38); box-shadow: rgba(255, 189, 101, 0.25) 0px 0px 0px 3px; }
+
+.game-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-shrink: 0; font-weight: 900; font-size: clamp(13px, 2vw, 21px); }
+
+.level-tag { color: rgb(7, 131, 61); background: rgb(220, 248, 231); border-radius: 9px; padding: 4px 9px; white-space: nowrap; }
+
+.back-btn { border: 0px; background: rgb(233, 237, 245); color: rgb(39, 52, 73); border-radius: 10px; padding: 7px 12px; font-weight: 800; }
+
+#levelScreen { display: flex; flex-direction: column; gap: 12px; min-height: 0px; flex: 1 1 0%; }
+
+#gameScreen { display: none; flex-direction: column; gap: clamp(8px, 1.2vh, 13px); min-height: 0px; flex: 1 1 0%; }
+
+.level-heading { text-align: center; font-size: clamp(18px, 3vw, 28px); font-weight: 900; }
+
+.level-note { text-align: center; color: rgb(100, 116, 139); font-size: clamp(12px, 1.8vw, 16px); }
+
+.quiz { gap: clamp(8px, 1.2vh, 13px); }
+
+@media (max-width: 600px) {
+  .hero { gap: 12px; }
+  .portrait-wrap { max-width: 42%; height: 100%; }
+  .level-menu { gap: 7px; }
+  .level-btn { padding: 9px 2px; }
+}
+
+@media (max-height: 650px) {
+  .hero { flex-basis: 19vh; }
+  .level-menu { gap: 6px; }
+  .level-btn { padding: 6px 2px; }
+}
+
+.media { flex: 1 1 0%; min-height: 58px; border-radius: 18px; overflow: hidden; position: relative; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, rgb(37, 45, 104), rgb(84, 38, 109)); isolation: isolate; }
+
+.media::before, .media::after { content: ""; position: absolute; border: 2px solid rgba(255, 255, 255, 0.333); border-radius: 50%; z-index: -1; width: clamp(90px, 20vw, 180px); height: clamp(90px, 20vw, 180px); animation: 4s ease-in-out 0s infinite normal none running orbitGlow; }
+
+.media::before { left: 7%; top: 5%; }
+
+.media::after { right: 8%; bottom: -40%; }
+
+.media-content { text-align: center; color: rgb(255, 255, 255); z-index: 1; padding: 8px; }
+
+.media-title { font-size: clamp(17px, 2.8vw, 28px); font-weight: 900; animation: 2s ease-in-out 0s infinite normal none running softPulse; }
+
+.media-subtitle { font-size: clamp(11px, 1.5vw, 15px); opacity: 0.85; margin-top: 4px; }
+
+.spark { position: absolute; color: rgb(255, 255, 255); opacity: 0.8; font-size: 22px; animation: 2.4s ease-in-out 0s infinite normal none running twinkle; }
+
+.spark.s1 { left: 22%; top: 18%; }
+
+.spark.s2 { right: 20%; top: 18%; animation-delay: 0.7s; }
+
+.spark.s3 { right: 10%; bottom: 20%; animation-delay: 1.2s; }
+
+.equalizer { position: absolute; left: 10%; right: 10%; bottom: 9%; height: 20px; display: flex; align-items: center; justify-content: center; gap: 5px; }
+
+.equalizer i { display: block; width: 5px; height: var(--h,12px); border-radius: 20px; background: rgb(243, 198, 107); animation-duration: 0.8s; animation-timing-function: ease-in-out; animation-iteration-count: infinite; animation-direction: alternate; animation-fill-mode: none; animation-play-state: running; animation-name: bars; animation-timeline: auto; animation-range: normal; animation-delay: var(--d,0s); }
+
+.equalizer i:nth-child(3n) { --h: 18px; --d: .2s; }
+
+.equalizer i:nth-child(3n+1) { --h: 10px; --d: .4s; }
+
+.equalizer i:nth-child(3n+2) { --h: 23px; --d: .1s; }
+
+@keyframes bars { 
+  0% { transform: scaleY(0.35); opacity: 0.65; }
+  100% { transform: scaleY(1.15); opacity: 1; }
+}
+
+@keyframes softPulse { 
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.035); }
+}
+
+@keyframes twinkle { 
+  0%, 100% { transform: scale(0.7); opacity: 0.35; }
+  50% { transform: scale(1.2); opacity: 1; }
+}
+
+@keyframes orbitGlow { 
+  0%, 100% { transform: scale(0.94); opacity: 0.4; }
+  50% { transform: scale(1.06); opacity: 0.9; }
+}
+.portrait-wrap{width:clamp(95px,18%,170px);height:100%;display:flex;align-items:center;justify-content:center;position:relative;flex-shrink:0}
+.portrait-wrap::before{content:"";position:absolute;inset:4px;border:3px solid rgba(255,255,255,.8);border-radius:50%;animation:photoSpin 9s linear infinite}
+.portrait{width:calc(100% - 15px);height:calc(100% - 15px);object-fit:cover;border-radius:50%;position:relative;z-index:1;border:4px solid white}
+.hero{gap:18px} .hero h1{font-size:clamp(22px,4.3vw,48px)}
+.level-menu{overflow-y:auto;grid-template-columns:repeat(5,minmax(0,1fr))}
+.level-btn{cursor:pointer} .level-btn:disabled{cursor:not-allowed}
+.level-note{line-height:1.35} .unlock-note{line-height:1.3}
+@media(max-width:600px){.hero{gap:8px;padding:8px}.portrait-wrap{width:30%;max-width:120px}.hero h1{font-size:clamp(19px,5vw,30px)}.level-menu{grid-template-columns:repeat(5,minmax(0,1fr))}}
+</style></head><body><main class="app">
+<header class="hero"><div class="portrait-wrap"><img class="portrait" src="https://asomipune.org/wp-content/uploads/Bishnu-Rabha-HD.jpg" alt="Kalaguru Bishnu Prasad Rabha" loading="eager" referrerpolicy="no-referrer"></div><h1>Kalaguru Bishnu Prasad Rabha<br>Quiz</h1></header>
+<section class="quiz"><div id="levelScreen"><div class="level-heading">10 Quiz Levels</div><div class="level-note">Each level has 10 questions. Answer correctly to unlock the next level.</div><div class="unlock-note" id="unlockNote">Level 1 is unlocked. Start playing!</div><div class="level-menu" id="levelMenu"></div><div class="media"><div class="media-content"><div class="media-title">🎭 Art, Culture and Struggle 🎭</div><div class="media-subtitle">In memory of Kalaguru Bishnu Prasad Rabha</div></div><span class="spark s1">✦</span><span class="spark s2">✧</span><span class="spark s3">✦</span><div class="equalizer"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div>
+<div id="gameScreen"><div class="game-head"><button class="back-btn" id="backBtn">← Levels</button><span class="level-tag" id="levelLabel">Level 1</span><span id="counter">Question 1 / 10</span></div><div class="topline"><span>Score: <b id="scoreTop">0</b></span><span id="totalProgress">Total 0 / 100</span></div><div class="progress"><span id="progressBar"></span></div><h2 class="question" id="question"></h2><div class="answers" id="answers"></div><div class="media"><span class="spark s1">✦</span><span class="spark s2">✧</span><span class="spark s3">✦</span><div class="media-content"><div class="media-title">🎭 Art, Culture and Struggle 🎭</div><div class="media-subtitle">Learn about the life and legacy of Kalaguru</div></div><div class="equalizer"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><div class="bottom"><div class="score">Total Score: <span id="scoreBottom">0</span></div></div><button class="next" id="next" disabled>Next Question</button><div class="result" id="result"><h2 id="resultTitle">Level Complete!</h2><p id="finalScore"></p><p id="resultMessage"></p><button class="restart" id="retryLevel">Try Again</button><button class="restart" id="toLevels">Select Level</button></div></div></section></main>
+<script>
+const quizData=[[["What was the full name of Kalaguru Rabha?", ["Bishnu Prasad Rabha", "Jyoti Prasad Agarwala", "Lakshminath Bezbarua", "Bhupen Hazarika"], 0], ["In which year was Bishnu Prasad Rabha born?", ["1901", "1909", "1915", "1922"], 1], ["On which date was he born?", ["15 August", "31 January", "2 October", "20 June"], 1], ["Where was Bishnu Prasad Rabha born?", ["Tezpur", "Sivasagar", "Dhaka", "Guwahati"], 2], ["Bishnu Prasad Rabha is popularly known by which title?", ["Lokpriya", "Kalaguru", "Rupkonwar", "Sudhakantha"], 1], ["The word 'Kalaguru' is associated with which field?", ["Art", "Medicine", "Mathematics", "Astronomy"], 0], ["Bishnu Prasad Rabha was a famous artist from which Indian state?", ["Punjab", "Assam", "Kerala", "Gujarat"], 1], ["Which language and culture is he especially associated with?", ["Assamese", "Tamil", "Kashmiri", "Marathi"], 0], ["Which of these best describes Bishnu Prasad Rabha?", ["Only a sportsperson", "A multi-talented cultural figure", "Only a scientist", "Only a businessman"], 1], ["What is the main focus of this quiz?", ["Modern technology", "Kalaguru Bishnu Prasad Rabha", "World geography", "Space science"], 1]], [["Bishnu Prasad Rabha was known as a singer and what else?", ["Dancer", "Pilot", "Doctor", "Cricketer"], 0], ["Which creative field was part of Rabha's work?", ["Painting", "Rocket engineering", "Banking", "Architecture only"], 0], ["Rabha contributed greatly to the cultural life of which region?", ["Assam", "Goa", "Rajasthan", "Ladakh"], 0], ["What does 'multi-talented' mean?", ["Having skills in many areas", "Knowing only one subject", "Avoiding art", "Working only outdoors"], 0], ["Which art form is connected with Rabha's legacy?", ["Music", "Ice sculpting only", "Car racing", "Chess"], 0], ["Rabha is remembered as a figure in Assamese literature and what?", ["Culture", "Space travel", "Oceanography", "Professional tennis"], 0], ["Which role did Rabha also take up in public life?", ["Freedom fighter", "Airline captain", "Film editor only", "Mountain guide"], 0], ["What is a composer?", ["A person who creates music", "A person who builds roads", "A person who studies rocks", "A person who flies planes"], 0], ["What is a performer?", ["Someone who presents art to an audience", "Someone who repairs engines", "Someone who measures rainfall", "Someone who grows crops"], 0], ["Rabha's work connected art with what broader concern?", ["Society and people", "Only luxury goods", "Only sports scores", "Only weather reports"], 0]], [["In which year did Bishnu Prasad Rabha pass away?", ["1947", "1952", "1969", "1985"], 2], ["On which date is his death anniversary observed?", ["20 June", "31 January", "15 August", "5 September"], 0], ["Where did Bishnu Prasad Rabha pass away?", ["Tezpur", "Mumbai", "Kolkata", "Delhi"], 0], ["What is a death anniversary?", ["The yearly remembrance of a person's passing", "A birthday celebration", "A school sports day", "A harvest festival"], 0], ["Why is Rabha remembered in Assam?", ["For his contributions to art and culture", "For inventing the telephone", "For leading a cricket team", "For discovering a planet"], 0], ["Which title is linked with Rabha's artistic excellence?", ["Kalaguru", "Netaji", "Deshbandhu", "Mahatma"], 0], ["Which of these is a performing art?", ["Dance", "Accounting", "Surveying", "Programming"], 0], ["Which of these is a visual art?", ["Painting", "Running", "Swimming", "Cycling"], 0], ["Which of these is a literary activity?", ["Writing", "Wrestling", "Driving", "Sailing"], 0], ["A cultural legacy is something that is…", ["Passed on and remembered by later generations", "Always forgotten", "Only a building", "A type of machine"], 0]], [["Bishnu Prasad Rabha is closely linked with which music tradition?", ["Bishnu Rava Sangeet", "Rabindra Sangeet", "Qawwali only", "Carnatic kritis only"], 0], ["What does a song usually combine?", ["Words and melody", "Numbers and maps", "Tools and machines", "Rules and scores"], 0], ["What is melody?", ["A sequence of musical notes", "A type of painting brush", "A history date", "A dance costume"], 0], ["Why are songs important to a culture?", ["They can preserve stories, feelings and ideas", "They replace all books", "They are always silent", "They have no meaning"], 0], ["Which activity helps preserve traditional music?", ["Learning and performing it", "Never listening to it", "Removing its history", "Keeping it unknown"], 0], ["A lyricist mainly writes what?", ["Song words", "Building plans", "Weather forecasts", "Sports rules"], 0], ["A musician may work with…", ["Voice or instruments", "Only laboratory chemicals", "Only farming tools", "Only maps"], 0], ["Which quality is useful for a singer?", ["Practice and musical understanding", "Avoiding rhythm", "Ignoring words", "Never listening"], 0], ["What is a cultural song?", ["A song connected with a community's life or heritage", "A mathematical formula", "A road sign", "A computer password"], 0], ["What can music communicate?", ["Emotions and ideas", "Only measurements", "Only directions", "Nothing at all"], 0]], [["What is one reason Rabha is studied by students?", ["His contribution to Assam's cultural history", "His invention of the airplane", "His discovery of electricity", "His work as a space explorer"], 0], ["What does a freedom fighter work for?", ["Freedom from foreign rule", "A sports trophy", "A new fashion trend", "A business licence"], 0], ["Rabha's public life included participation in which movement?", ["India's freedom struggle", "The Industrial Revolution in Britain", "The Renaissance in Italy", "The American space programme"], 0], ["What is social awareness?", ["Understanding issues affecting people and society", "Memorising random numbers", "Avoiding community life", "Collecting stamps only"], 0], ["Art can be used to express…", ["Ideas about society", "Only chemical equations", "Only traffic signals", "Only passwords"], 0], ["Which value is often associated with people who work for social change?", ["Concern for others", "Indifference to everyone", "Dishonesty", "Carelessness"], 0], ["What is heritage?", ["Traditions and achievements passed through generations", "A daily timetable", "A sports uniform", "A type of vehicle"], 0], ["Why should historical figures be studied?", ["To understand the past and its influence", "To avoid learning history", "To memorise without thinking", "To replace all subjects"], 0], ["Which is a good way to learn about Rabha?", ["Read reliable biographies and study his works", "Rely only on rumours", "Ignore historical sources", "Guess every fact"], 0], ["What should students do when sources disagree?", ["Check reliable evidence carefully", "Choose the most exciting claim", "Ignore all sources", "Invent an answer"], 0]], [["Which state celebrates the legacy of Bishnu Prasad Rabha especially widely?", ["Assam", "Haryana", "Punjab", "Mizoram"], 0], ["What is a biography?", ["An account of a person's life", "A fictional weather chart", "A music instrument", "A sports competition"], 0], ["What is an autobiography?", ["A person's account of their own life", "A story written about a planet", "A map of a city", "A collection of recipes"], 0], ["What can a museum help preserve?", ["Historical objects and cultural heritage", "Only fresh vegetables", "Only traffic lights", "Only mobile apps"], 0], ["What is an archive?", ["A place or collection where records are preserved", "A sports field", "A musical scale", "A type of dance"], 0], ["Why should an artist's original works be studied?", ["They help us understand the artist's ideas and style", "They tell us nothing", "They are always inaccurate", "They replace every historical record"], 0], ["What is a cultural festival?", ["An event celebrating traditions and arts", "A mathematics test only", "A road construction project", "A private bank account"], 0], ["What does 'influence' mean?", ["The power to affect ideas or actions", "A type of musical note", "A measurement of distance", "A kind of paint"], 0], ["What is an important part of responsible history learning?", ["Separating verified facts from opinions", "Changing dates to suit a story", "Avoiding evidence", "Repeating every rumour"], 0], ["How can young people honour cultural figures?", ["Learn about and share their contributions accurately", "Forget their work", "Alter their history", "Discourage art"], 0]], [["Which combination best reflects Rabha's range of talents?", ["Music, dance, art and writing", "Only farming and trading", "Only medicine and law", "Only engineering and aviation"], 0], ["What is choreography?", ["The planning of dance movements", "The writing of a biography", "The tuning of a guitar", "The study of stars"], 0], ["What is a visual artist's common medium?", ["Paint and drawing materials", "A cricket bat", "A compass only", "A cooking pot"], 0], ["What does a stage performer do?", ["Presents a performance before an audience", "Builds a bridge", "Repairs a computer", "Studies soil samples"], 0], ["What is cultural documentation?", ["Recording information about traditions and arts", "Deleting old records", "Avoiding interviews", "Changing historical dates"], 0], ["What does artistic expression allow people to do?", ["Share thoughts and feelings creatively", "Avoid communication", "Measure temperature", "Calculate taxes"], 0], ["Which subject can help explain Rabha's historical context?", ["History", "Only algebra", "Only chemistry", "Only physical education"], 0], ["Which source is usually most useful for checking a date?", ["A reliable biography or archival record", "An anonymous comment", "A random guess", "An unverified meme"], 0], ["What is a tribute?", ["An expression of respect or admiration", "A type of examination", "A musical instrument", "A sports technique"], 0], ["Why is it useful to preserve recordings of performances?", ["They help future generations study the art", "They erase cultural memory", "They prevent learning", "They have no historical value"], 0]], [["Which statement about Rabha is most accurate?", ["He was a notable Assamese cultural personality", "He was a European monarch", "He was a modern astronaut", "He was a professional footballer"], 0], ["What does 'cultural personality' mean?", ["A person known for contributions to culture", "A person who studies only weather", "A person who sells machines", "A person who designs roads only"], 0], ["Which of these is an example of intangible heritage?", ["Songs and oral traditions", "A concrete bridge", "A metal spoon", "A railway track"], 0], ["What is oral tradition?", ["Knowledge and stories passed by speaking", "Information stored only in a calculator", "A printed road map", "A type of sculpture"], 0], ["What does a historian do?", ["Studies and interprets the past", "Predicts lottery results", "Repairs musical instruments", "Trains athletes"], 0], ["What is the purpose of a cultural archive?", ["To preserve records of cultural life", "To hide all records", "To replace artists", "To stop research"], 0], ["Why is context important when studying a historical person?", ["It helps explain the time and society they lived in", "It makes facts unnecessary", "It removes dates", "It guarantees every story is true"], 0], ["Which is a respectful way to discuss a historical figure?", ["Use evidence and avoid unsupported claims", "Spread rumours", "Mock their work", "Invent achievements"], 0], ["What is an artist's style?", ["Distinctive ways of creating art", "A person's height", "A school timetable", "A type of vehicle"], 0], ["What can students learn from Rabha's diverse career?", ["Creative skills can contribute to society in many ways", "Only one talent matters", "Art and society are unrelated", "History has no value"], 0]], [["Which date is associated with Rabha Divas in Assam?", ["20 June", "31 January", "26 January", "14 November"], 0], ["Rabha Divas is observed in remembrance of whom?", ["Bishnu Prasad Rabha", "Mahatma Gandhi", "Subhas Chandra Bose", "A. P. J. Abdul Kalam"], 0], ["What is the main purpose of observing a remembrance day?", ["To honour and recall a person's contributions", "To celebrate a sports final", "To announce exam results", "To mark a new year"], 0], ["What is the best way to prepare for a quiz on Rabha?", ["Study his life, works and cultural contributions", "Memorise unrelated facts", "Skip the topic", "Choose answers randomly"], 0], ["Which phrase best describes Rabha's legacy?", ["A lasting contribution to Assamese culture", "A short-lived fashion", "A sports record only", "A scientific formula"], 0], ["Why is accurate spelling of a historical person's name important?", ["It helps identify the person correctly", "It changes their achievements", "It is never relevant", "It replaces research"], 0], ["What is a primary source?", ["A record created during the period being studied", "A modern guess", "An unverified rumour", "A fictional story"], 0], ["What is a secondary source?", ["A later account that discusses or analyses events", "A record made by the event's participant at the time", "A random number", "A musical instrument"], 0], ["How should a student treat uncertain information?", ["Verify it before accepting it", "Present it as certain", "Add invented details", "Ignore evidence"], 0], ["What is the central lesson of studying Kalaguru Rabha?", ["Recognise and learn from his artistic and social contributions", "Avoid cultural history", "Forget regional artists", "Treat all sources as equal"], 0]], [["What is the meaning of the title 'Kalaguru'?", ["Master of the arts", "King of sports", "Teacher of science", "Leader of trade"], 0], ["Which of these is a responsible way to celebrate Rabha Divas?", ["Learn about his life and works", "Share made-up stories", "Ignore his contributions", "Change historical facts"], 0], ["What can students explore to understand Rabha's artistic work?", ["His songs, writings and art", "Only modern advertisements", "Only sports statistics", "Only computer games"], 0], ["Which skill helps a researcher study a historical personality?", ["Careful reading and checking sources", "Guessing dates", "Avoiding books", "Copying rumours"], 0], ["Why are regional artists important to a country's heritage?", ["They enrich its cultural diversity", "They make all cultures identical", "They remove local languages", "They stop creativity"], 0], ["What is cultural diversity?", ["The presence of different cultural traditions", "One single tradition everywhere", "The absence of art", "A kind of examination"], 0], ["Which is a useful classroom activity about Rabha?", ["Create a fact-based presentation", "Invent a biography", "Skip all sources", "Copy unverified claims"], 0], ["What should a quiz answer be based on?", ["Reliable information", "A random guess", "A rumour", "A fictional detail"], 0], ["How can music and art connect generations?", ["They carry memories and traditions forward", "They prevent communication", "They erase every story", "They have no cultural role"], 0], ["What is a good conclusion about Kalaguru Bishnu Prasad Rabha?", ["His work remains an important part of Assam's cultural memory", "His work had no cultural connection", "He is remembered only for sports", "His life is unrelated to art"], 0]]];
+const levelScreen=document.getElementById('levelScreen'),gameScreen=document.getElementById('gameScreen'),levelMenu=document.getElementById('levelMenu');
+const unlockNote=document.getElementById('unlockNote'); let currentLevel=0,index=0,score=0,answered=false; const best=Array(10).fill(0); const completed=Array(10).fill(false);
+const $=id=>document.getElementById(id);
+function unlocked(n){if(n===0)return true;return completed[n-1] && best[n-1]>=n;}
+function drawLevels(){levelMenu.innerHTML='';for(let i=0;i<10;i++){const b=document.createElement('button');b.className='level-btn'+(completed[i]?' done':'')+(unlocked(i)?'':' locked');b.disabled=!unlocked(i);b.textContent=(unlocked(i)?'▶ ':'🔒 ')+(i+1)+(completed[i]?' ✓':'');b.setAttribute('aria-label',`Level ${i+1} ${unlocked(i)?'unlocked':'locked'}`);b.onclick=()=>startLevel(i);levelMenu.appendChild(b);}let next=completed.findIndex((v,i)=>!v && i>0);unlockNote.textContent=completed.every(Boolean)?'Amazing! You completed all 10 levels.':(next===-1?'Keep playing to complete every level.':(unlocked(next)?`Level ${next+1} is unlocked!`:`Level ${next+1} unlocks after at least ${next} correct answers in Level ${next}.`));}
+function startLevel(n){if(!unlocked(n))return;currentLevel=n;index=0;score=0;answered=false;levelScreen.style.display='none';gameScreen.style.display='flex';$('result').style.display='none';$('question').style.display='flex';$('answers').style.display='grid';$('next').style.display='block';$('backBtn').style.display='inline-block';renderQuestion();}
+function renderQuestion(){const q=quizData[currentLevel][index];answered=false;$('levelLabel').textContent='Level '+(currentLevel+1);$('counter').textContent=`Question ${index+1} / 10`;$('scoreTop').textContent=score;$('scoreBottom').textContent=score;$('totalProgress').textContent=`Level progress ${index} / 10`;$('progressBar').style.width=(index*10)+'%';$('question').textContent=q[0];$('answers').innerHTML='';q[1].forEach((answer,i)=>{const b=document.createElement('button');b.className='answer';b.textContent=String.fromCharCode(65+i)+'. '+answer;b.onclick=()=>choose(i,b);$('answers').appendChild(b);});$('next').disabled=true;$('next').classList.remove('ready');$('next').textContent=index===9?'Finish Level':'Next Question';}
+function choose(i,btn){if(answered)return;answered=true;const q=quizData[currentLevel][index];[...$('answers').children].forEach((b,j)=>{b.disabled=true;if(j===q[2])b.classList.add('correct');else if(j===i)b.classList.add('wrong');});if(i===q[2])score++;$('scoreTop').textContent=score;$('scoreBottom').textContent=score;$('totalProgress').textContent=`Level score ${score} / 10`;$('next').disabled=false;$('next').classList.add('ready');}
+$('next').onclick=()=>{if(!answered)return;if(index<9){index++;renderQuestion();}else finishLevel();};
+function finishLevel(){best[currentLevel]=Math.max(best[currentLevel],score);completed[currentLevel]=true;$('question').style.display='none';$('answers').style.display='none';$('next').style.display='none';$('backBtn').style.display='none';$('result').style.display='flex';$('resultTitle').textContent=score>=currentLevel+1?'Level Completed!':'Level Finished!';$('finalScore').textContent=`Your score: ${score} / 10`;$('resultMessage').textContent=score>=currentLevel+1?(currentLevel<9?`Great work! Level ${currentLevel+2} is now unlocked.`:'Excellent! You have completed all 10 levels.'):`You need at least ${currentLevel+1} correct answer(s) to unlock the next level. Try again!`;}
+$('retryLevel').onclick=()=>startLevel(currentLevel);$('toLevels').onclick=()=>{gameScreen.style.display='none';levelScreen.style.display='flex';drawLevels();};$('backBtn').onclick=()=>{$('toLevels').click();};
+drawLevels();
+</script></body></html>
