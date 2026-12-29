@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tree Chapter Navigation System</title>
+  <style>
+    :root {
+      --bg-top: #f4fbf6;
+      --bg-bottom: #e5f3ea;
+      --trunk-dark: #5c3a21;
+      --trunk-mid: #7a4f2e;
+      --trunk-light: #96653f;
+      --glow-color: rgba(74, 198, 107, 0.62);
+      --text-color: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      min-height: 100%;
+      overflow-x: hidden;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+    }
+
+    main {
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: clamp(20px, 4vw, 48px) clamp(12px, 3vw, 32px);
+    }
+
+    .forest-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: clamp(14px, 3vw, 36px) clamp(10px, 2.5vw, 28px);
+      align-items: end;
+      justify-items: center;
+      width: 100%;
+    }
+
+    @media (max-width: 960px) {
+      .forest-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .forest-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .tree-link {
+      display: block;
+      width: 100%;
+      max-width: 240px;
+      text-decoration: none;
+      outline: none;
+      cursor: pointer;
+      opacity: 0;
+      transform: translateY(22px) scale(0.95);
+      animation: treeEnter 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation-delay: var(--enter-delay, 0s);
+      will-change: transform, opacity;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    @keyframes treeEnter {
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .tree-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      overflow: visible;
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), filter 0.32s ease;
+    }
+
+    .tree-link:hover .tree-svg,
+    .tree-link:focus-visible .tree-svg {
+      transform: translateY(-6px) scale(1.045);
+      filter: drop-shadow(0 12px 18px rgba(34, 112, 58, 0.28));
+    }
+
+    .tree-link.is-selected .tree-svg {
+      filter:
+        drop-shadow(0 0 14px var(--glow-color))
+        drop-shadow(0 0 26px rgba(134, 239, 172, 0.78));
+    }
+
+    .canopy-group {
+      transform-box: fill-box;
+      transform-origin: 50% 82%;
+      animation: leafSway var(--sway-duration, 4.6s) ease-in-out infinite;
+      animation-delay: var(--sway-delay, 0s);
+      will-change: transform;
+    }
+
+    .leaf-cluster-left {
+      transform-box: fill-box;
+      transform-origin: 85% 65%;
+      animation: clusterFlutter calc(var(--sway-duration, 4.6s) * 0.85) ease-in-out infinite alternate;
+      animation-delay: var(--sway-delay, 0s);
+    }
+
+    .leaf-cluster-right {
+      transform-box: fill-box;
+      transform-origin: 15% 65%;
+      animation: clusterFlutter calc(var(--sway-duration, 4.6s) * 0.92) ease-in-out infinite alternate-reverse;
+      animation-delay: var(--sway-delay, 0s);
+    }
+
+    @keyframes leafSway {
+      0%, 100% {
+        transform: translateY(0) rotate(0deg);
+      }
+      50% {
+        transform: translateY(-3px) rotate(1.3deg);
+      }
+    }
+
+    @keyframes clusterFlutter {
+      0% {
+        transform: rotate(-1.6deg) scale(1);
+      }
+      100% {
+        transform: rotate(1.6deg) scale(1.02);
+      }
+    }
+
+    .chapter-label {
+      fill: var(--text-color);
+      font-size: 16.5px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      text-anchor: middle;
+      dominant-baseline: middle;
+      user-select: none;
+      paint-order: stroke;
+      stroke: rgba(12, 52, 26, 0.68);
+      stroke-width: 3.5px;
+      stroke-linejoin: round;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .tree-link,
+      .canopy-group,
+      .leaf-cluster-left,
+      .leaf-cluster-right {
+        animation: none;
+        opacity: 1;
+        transform: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <nav class="forest-grid" id="forestGrid" aria-label="Chapter Navigation"></nav>
+  </main>
+
+  <script>
+    const CHAPTER_PDF_LINKS = [
+      { title: "Chapter 1", pdf: "pdfs/chapter-1.pdf" },
+      { title: "Chapter 2", pdf: "pdfs/chapter-2.pdf" },
+      { title: "Chapter 3", pdf: "pdfs/chapter-3.pdf" },
+      { title: "Chapter 4", pdf: "pdfs/chapter-4.pdf" },
+      { title: "Chapter 5", pdf: "pdfs/chapter-5.pdf" },
+      { title: "Chapter 6", pdf: "pdfs/chapter-6.pdf" },
+      { title: "Chapter 7", pdf: "pdfs/chapter-7.pdf" },
+      { title: "Chapter 8", pdf: "pdfs/chapter-8.pdf" },
+      { title: "Chapter 9", pdf: "pdfs/chapter-9.pdf" },
+      { title: "Chapter 10", pdf: "pdfs/chapter-10.pdf" },
+      { title: "Chapter 11", pdf: "pdfs/chapter-11.pdf" },
+      { title: "Chapter 12", pdf: "pdfs/chapter-12.pdf" },
+      { title: "Chapter 13", pdf: "pdfs/chapter-13.pdf" },
+      { title: "Chapter 14", pdf: "pdfs/chapter-14.pdf" },
+      { title: "Chapter 15", pdf: "pdfs/chapter-15.pdf" },
+      { title: "Chapter 16", pdf: "pdfs/chapter-16.pdf" }
+    ];
+
+    const LEAF_PALETTES = [
+      { deep: "#1b5e32", mid: "#2d8a4e", bright: "#52b76b" },
+      { deep: "#1f6338", mid: "#329154", bright: "#5cc276" },
+      { deep: "#1a5934", mid: "#28824c", bright: "#4ab06f" },
+      { deep: "#21612e", mid: "#358f45", bright: "#63bf69" }
+    ];
+
+    const SVG_NS = ["http:", "", "www.w3.org", "2000", "svg"].join("/");
+
+    function el(tag, attrs = {}) {
+      const node = document.createElementNS(SVG_NS, tag);
+      for (const [key, val] of Object.entries(attrs)) {
+        node.setAttribute(key, val);
+      }
+      return node;
+    }
+
+    function createTreeElement(chapter, index) {
+      const palette = LEAF_PALETTES[index % LEAF_PALETTES.length];
+      const link = document.createElement("a");
+      link.className = "tree-link";
+      link.href = chapter.pdf;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.setAttribute("aria-label", `Open ${chapter.title} PDF`);
+      link.style.setProperty("--enter-delay", `${(index * 0.045).toFixed(3)}s`);
+      link.style.setProperty("--sway-duration", `${(4.1 + (index % 4) * 0.45).toFixed(2)}s`);
+      link.style.setProperty("--sway-delay", `${(-index * 0.35).toFixed(2)}s`);
+
+      const svg = el("svg", {
+        class: "tree-svg",
+        viewBox: "0 0 200 220",
+        role: "img",
+        "aria-hidden": "true"
+      });
+
+      const shadow = el("ellipse", {
+        cx: "100",
+        cy: "208",
+        rx: "44",
+        ry: "7",
+        fill: "rgba(31, 99, 56, 0.14)"
+      });
+
+      const trunkGroup = el("g");
+      trunkGroup.appendChild(
+        el("path", {
+          d: "M88 208 C91 182, 92 152, 90 120 L110 120 C108 152, 109 182, 114 208 Z",
+          fill: "var(--trunk-mid)"
+        })
+      );
+      trunkGroup.appendChild(
+        el("path", {
+          d: "M90 120 C92 152, 91 182, 88 208 L97 208 C98 180, 99 152, 98 120 Z",
+          fill: "var(--trunk-dark)"
+        })
+      );
+      trunkGroup.appendChild(
+        el("path", {
+          d: "M104 124 C105 152, 106 180, 109 206",
+          stroke: "var(--trunk-light)",
+          "stroke-width": "2.4",
+          "stroke-linecap": "round",
+          fill: "none"
+        })
+      );
+      trunkGroup.appendChild(
+        el("path", {
+          d: "M93 142 C80 130, 68 122, 56 112 M107 138 C122 126, 134 118, 146 108 M100 126 L100 94",
+          stroke: "var(--trunk-dark)",
+          "stroke-width": "5.5",
+          "stroke-linecap": "round",
+          fill: "none"
+        })
+      );
+
+      const canopyGroup = el("g", { class: "canopy-group" });
+
+      const backLeaves = el("g");
+      backLeaves.appendChild(el("circle", { cx: "100", cy: "82", r: "56", fill: palette.deep }));
+      backLeaves.appendChild(el("circle", { cx: "58", cy: "96", r: "35", fill: palette.deep }));
+      backLeaves.appendChild(el("circle", { cx: "142", cy: "96", r: "35", fill: palette.deep }));
+
+      const leftCluster = el("g", { class: "leaf-cluster-left" });
+      leftCluster.appendChild(el("circle", { cx: "62", cy: "88", r: "33", fill: palette.mid }));
+      leftCluster.appendChild(el("circle", { cx: "76", cy: "54", r: "28", fill: palette.mid }));
+
+      const rightCluster = el("g", { class: "leaf-cluster-right" });
+      rightCluster.appendChild(el("circle", { cx: "138", cy: "88", r: "33", fill: palette.mid }));
+      rightCluster.appendChild(el("circle", { cx: "124", cy: "54", r: "28", fill: palette.mid }));
+
+      const crownLeaves = el("g");
+      crownLeaves.appendChild(el("ellipse", { cx: "100", cy: "78", rx: "50", ry: "40", fill: palette.mid }));
+      crownLeaves.appendChild(el("circle", { cx: "100", cy: "44", r: "26", fill: palette.bright }));
+      crownLeaves.appendChild(el("ellipse", { cx: "84", cy: "58", rx: "22", ry: "15", fill: palette.bright, opacity: "0.7" }));
+      crownLeaves.appendChild(el("ellipse", { cx: "120", cy: "62", rx: "20", ry: "14", fill: palette.bright, opacity: "0.55" }));
+
+      const label = el("text", {
+        class: "chapter-label",
+        x: "100",
+        y: "84"
+      });
+      label.textContent = chapter.title;
+
+      canopyGroup.appendChild(backLeaves);
+      canopyGroup.appendChild(leftCluster);
+      canopyGroup.appendChild(rightCluster);
+      canopyGroup.appendChild(crownLeaves);
+      canopyGroup.appendChild(label);
+
+      svg.appendChild(shadow);
+      svg.appendChild(trunkGroup);
+      svg.appendChild(canopyGroup);
+      link.appendChild(svg);
+
+      link.addEventListener("click", () => {
+        document.querySelectorAll(".tree-link.is-selected").forEach((node) => {
+          node.classList.remove("is-selected");
+        });
+        link.classList.add("is-selected");
+      });
+
+      return link;
+    }
+
+    const forestGrid = document.getElementById("forestGrid");
+    const fragment = document.createDocumentFragment();
+    CHAPTER_PDF_LINKS.forEach((chapter, index) => {
+      fragment.appendChild(createTreeElement(chapter, index));
+    });
+    forestGrid.appendChild(fragment);
+  </script>
+</body>
+</html>
