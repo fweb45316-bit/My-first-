@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#082b63">
+<title>Class 10 English Book</title>
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;min-width:0;overflow-x:hidden;color:#16345c;font-family:"Noto Sans Bengali","Nirmala UI","Vrinda",Arial,sans-serif;background:#f5faff}
+.top-header{position:relative;overflow:hidden;padding:18px clamp(14px,4vw,54px) 32px;color:#fff;text-align:center;background:linear-gradient(118deg,#061d4b,#0b438f 54%,#1679dc);border-radius:0 0 30px 30px;box-shadow:0 8px 22px #05245333}
+.header-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:1380px;margin:auto}.home-btn{display:inline-flex;align-items:center;gap:7px;padding:9px 16px;color:#07316c;background:#fff;border-radius:999px;font-weight:800;text-decoration:none}.tagline{color:#e8f5ff;font-size:clamp(11px,1.5vw,14px);font-weight:800;letter-spacing:.7px;white-space:nowrap}
+.header-content{margin-top:12px}.book-emoji{display:block;font-size:clamp(38px,5vw,56px);animation:bookFloat 3s ease-in-out infinite}h1{margin:0;color:white;font-size:clamp(36px,6vw,62px);font-weight:900;line-height:1.12;text-shadow:0 4px 12px #0003}.ribbon{display:inline-block;margin-top:14px;padding:9px 34px;color:#4a3100;background:linear-gradient(#ffe98a,#ffc72c);border-radius:5px;font-size:clamp(15px,2vw,20px);font-weight:900;box-shadow:0 5px 13px #0003}
+.hero{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:clamp(12px,4vw,45px);min-height:178px;padding:28px 16px 26px;text-align:center;background:linear-gradient(115deg,#e8f6ff,#ffffff,#dff1ff,#f4fbff);background-size:260% 260%;animation:heroBgShift 11s ease-in-out infinite}.hero:before{content:"";position:absolute;z-index:-1;inset:-55%;background:radial-gradient(circle at 25% 35%,rgba(61,166,255,.28) 0 7%,transparent 22%),radial-gradient(circle at 72% 65%,rgba(57,194,139,.2) 0 8%,transparent 24%),radial-gradient(circle at 50% 50%,rgba(255,205,87,.22) 0 5%,transparent 20%);filter:blur(10px);animation:heroGlowMove 9s ease-in-out infinite alternate}.hero:after{content:"";position:absolute;z-index:-1;left:-35%;top:-65%;width:42%;height:230%;transform:rotate(22deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.65),transparent);animation:heroShine 7s ease-in-out infinite}.hero>div:nth-child(2){position:relative;z-index:1}.hero h2{margin:0 0 13px;color:#123e79;font-size:clamp(21px,3.2vw,34px);font-weight:900;line-height:1.4}.chapter-range{display:inline-block;padding:9px 24px;color:white;background:linear-gradient(100deg,#1262bd,#278ee9);border-radius:999px;box-shadow:0 5px 14px #1465be38;font-size:15px;font-weight:900}
+.landscape{flex:0 0 auto;width:clamp(45px,8vw,105px);height:68px;position:relative}.hill{position:absolute;bottom:-28px;width:100px;height:70px;background:linear-gradient(145deg,#8bd59a,#35a96c);border-radius:55% 55% 0 0}.hill:after{content:"";position:absolute;top:10px;right:-28px;width:72px;height:56px;background:#67c985;border-radius:60% 60% 0 0}.landscape.left .hill{left:-20px}.landscape.right .hill{right:-20px;transform:scaleX(-1)}.sun{position:absolute;top:2px;right:12px;width:21px;height:21px;border-radius:50%;background:#ffd66b}
+.chapters-wrap{max-width:1440px;margin:auto;padding:28px clamp(14px,3vw,42px) 40px}.section-heading{margin:0 0 22px;text-align:center;color:#173e73;font-size:clamp(20px,2.4vw,27px);font-weight:900}.section-heading:after{content:"";display:block;width:66px;height:4px;margin:9px auto 0;background:linear-gradient(90deg,#1683dc,#f8bd35);border-radius:5px}
+.chapter-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px}.chapter-card{--accent:#2679d3;--tint:#eaf4ff;display:flex;min-width:0;min-height:205px;flex-direction:column;align-items:center;padding:18px 12px 15px;text-align:center;background:#fff;border:1px solid #e1edf8;border-top:4px solid var(--accent);border-radius:17px;box-shadow:0 9px 24px #13427a1c;transition:transform .23s,box-shadow .23s;animation:cardEnter .65s both;animation-delay:var(--delay)}.chapter-card:hover{transform:translateY(-6px);box-shadow:0 15px 30px #13427a29}.chapter-icon{display:grid;place-items:center;width:57px;height:57px;flex:0 0 auto;margin-bottom:10px;color:var(--accent);background:var(--tint);border:2px solid color-mix(in srgb,var(--accent) 22%,white);border-radius:50%;font-size:27px;animation:iconFloat 3s ease-in-out infinite;animation-delay:var(--delay)}
+.chapter-number{margin-bottom:6px;color:var(--accent);font-size:12px;font-weight:900;letter-spacing:.45px;text-transform:uppercase}.chapter-title{display:flex;align-items:center;justify-content:center;min-height:43px;margin:0 0 12px;color:#19395f;font-size:clamp(13px,1.15vw,15px);font-weight:800;line-height:1.5;overflow-wrap:anywhere;transform-origin:center;animation-duration:2.7s;animation-timing-function:ease-in-out;animation-iteration-count:infinite;animation-delay:var(--delay)}
+.anim-sway{animation-name:sway}.anim-float{animation-name:float}.anim-tilt{animation-name:tilt}.anim-pulse{animation-name:pulse}.anim-drift{animation-name:drift}.anim-bounce{animation-name:bounce}.anim-swing{animation-name:swing}.anim-wave{animation-name:wave}.anim-bob{animation-name:bob}.anim-rotate{animation-name:rotate}.anim-side{animation-name:side}.anim-zoom{animation-name:zoom}.anim-rock{animation-name:rock}.anim-rise{animation-name:rise}
+.open-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;width:100%;max-width:160px;min-height:37px;margin-top:auto;padding:8px 12px;color:#fff;background:var(--accent);border:0;border-radius:9px;font:inherit;font-size:12px;font-weight:900;text-decoration:none;cursor:pointer;box-shadow:0 4px 9px #0001;transition:transform .18s,filter .18s,box-shadow .18s}.open-btn:hover{transform:translateY(-2px);filter:brightness(1.08);box-shadow:0 7px 13px #0002}.open-btn:active{transform:scale(.97)}
+.site-footer{padding:0 14px 30px;text-align:center}.footer-badge{display:inline-block;padding:12px 27px;color:white;background:linear-gradient(110deg,#061e4b,#1059a8);border-radius:999px;box-shadow:0 6px 16px #05245333;font-size:14px;font-weight:900;letter-spacing:.5px}
+@keyframes bookFloat{50%{transform:translateY(-5px)}}@keyframes cardEnter{from{opacity:0;transform:translateY(20px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}@keyframes iconFloat{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-5px) rotate(5deg)}}
+@keyframes sway{0%,100%{transform:translateX(0) rotate(0)}25%{transform:translateX(-5px) rotate(-2deg)}75%{transform:translateX(5px) rotate(2deg)}}@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}@keyframes tilt{0%,100%{transform:rotate(0)}30%{transform:rotate(-4deg)}70%{transform:rotate(4deg)}}@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.09)}}@keyframes drift{0%,100%{transform:translateX(0)}50%{transform:translateX(7px)}}@keyframes bounce{0%,100%{transform:translateY(0)}35%{transform:translateY(-8px)}60%{transform:translateY(2px)}}@keyframes swing{0%,100%{transform:rotate(0)}25%{transform:rotate(5deg)}75%{transform:rotate(-5deg)}}@keyframes wave{0%,100%{transform:skewX(0)}50%{transform:skewX(7deg)}}@keyframes bob{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-5px) scale(1.03)}}@keyframes rotate{0%,100%{transform:rotate(0)}50%{transform:rotate(7deg)}}@keyframes side{0%,100%{transform:translateX(0)}50%{transform:translateX(-7px)}}@keyframes zoom{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}@keyframes rock{0%,100%{transform:rotate(0) translateY(0)}25%{transform:rotate(-3deg) translateY(-3px)}75%{transform:rotate(3deg) translateY(3px)}}@keyframes rise{0%,100%{transform:translateY(2px)}50%{transform:translateY(-8px)}}
+@keyframes heroBgShift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}@keyframes heroGlowMove{0%{transform:translate(-4%,2%) scale(.95)}50%{transform:translate(5%,-3%) scale(1.08)}100%{transform:translate(-2%,4%) scale(1)}}@keyframes heroShine{0%,18%{left:-45%;opacity:0}30%{opacity:1}62%,100%{left:125%;opacity:0}}
+@media(max-width:1050px){.chapter-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.chapter-card{min-height:198px}}
+@media(max-width:600px){.top-header{padding:13px 12px 25px;border-radius:0 0 22px 22px}.home-btn{padding:8px 11px;font-size:12px}.tagline{font-size:10px;letter-spacing:0}.header-content{margin-top:16px}.book-emoji{font-size:40px}h1{font-size:clamp(34px,10vw,47px)}.ribbon{margin-top:11px;padding:8px 27px}.hero{min-height:150px;gap:0;padding:23px 5px}.landscape{width:34px;height:55px;opacity:.85}.hill{width:70px;height:52px;bottom:-23px}.hill:after{width:50px;height:42px}.sun{width:15px;height:15px;right:2px}.hero h2{font-size:clamp(18px,5vw,24px);margin-bottom:10px}.chapter-range{padding:8px 17px;font-size:13px}.chapters-wrap{padding:24px 12px 30px}.section-heading{margin-bottom:17px}.chapter-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.chapter-card{min-height:190px;padding:14px 9px 12px;border-radius:14px}.chapter-icon{width:51px;height:51px;font-size:24px;margin-bottom:8px}.chapter-title{font-size:12px;min-height:42px}.open-btn{min-height:35px;padding:7px 6px;font-size:11px}.footer-badge{font-size:12px;padding:11px 20px}}
+@media(max-width:350px){.tagline{max-width:115px;white-space:normal;text-align:right}.chapter-grid{gap:9px}.chapter-card{padding-left:7px;padding-right:7px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="top-header"><div class="header-bar"><a class="home-btn" href="index.html">⌂ Home</a><div class="tagline">Study Smart • Score High</div></div><div class="header-content"><span class="book-emoji">📘</span><h1>Class 10</h1><div class="ribbon">English Book</div></div></header>
+<section class="hero"><div class="landscape left" aria-hidden="true"><span class="sun"></span><span class="hill"></span></div><div><h2>অধ্যয়নেই সফলতাৰ চাবিকাঠি</h2><div class="chapter-range">Chapter 1 – 10</div></div><div class="landscape right" aria-hidden="true"><span class="sun"></span><span class="hill"></span></div></section>
+<main class="chapters-wrap"><h2 class="section-heading">Chapters</h2><section class="chapter-grid" id="chapterGrid">
+
+      <article class="chapter-card" style="--accent:#287bd1;--tint:#eaf4ff;--delay:0.00s">
+        <div class="chapter-icon">🩺</div>
+        <div class="chapter-number">Chapter 1</div>
+        <h3 class="chapter-title anim-sway">A Triumph of Surgery</h3>
+        <a class="open-btn" href="chapter-1.html">Open Chapter <span aria-hidden="true">↗</span></a>
+      </article>
+
+      <article class="chapter-card" style="--accent:#24a36a;--tint:#e9f8ef;--delay:0.11s">
+        <div class="chapter-icon">🕵️</div>
+        <div class="chapter-number">Chapter 2</div>
+        <h3 class="chapter-title anim-float">The Thief’s Story</h3>
+        <a class="open-btn" href="chapter-2.html">Open Chapter <span aria-hidden="true">↗</span></a>
+      </article>
+
+      <article class="chapter-card" style="--accent:#e58b25;--tint:#fff4e5;--delay:0.22s">
+        <div class="chapter-icon">🌙</div>
+        <div class="chapter-number">Chapter 3</div>
+        <h3 class="chapter-title anim-tilt">The Midnight Visitor</h3>
+        <a class="open-btn" href="chapter-3.html">Open Chapter <span aria-hidden="true">↗</span></a>
+      </article>
+
+      <article class="chapter-card" style="--accent:#8055c7;--tint:#f2ecff;--delay:0.33s">
+        <div class="chapter-icon">🔐</div>
+        <div class="chapter-number">Chapter 4</div>
+        <h3 class="chapter-title anim-pulse">A Question of Trust</h3>
+        <a class="open-btn" href="chapter-4.html">Open Chapter <span aria-hidden="true">↗</span></a>
+      </article>
+
+      <article class="chapter-card" style="--accent:#d65391;--tint:#fff0f6;--delay:0.44s">
+        <div class="chapter-icon">👣</div>
+        <div class="chapter-number">Chapter 5</div>
+        <h3 class="chapter-title anim-drift">Footprints without Feet</h3>
+        <a class="open-btn" href="chapter-5.html">Open Chapter <span aria-hidden="true">↗</span></a>
+      </article>
+
+      <article class="chapter-card" style="--accent:#159a9a;--tint:#e7f8f7;--delay:0.55s">
+        <div class="chapter-icon">🔬</div>
+        <div class="chapter-number">Chapter 6</div>
+        <h3 class="chapter-title anim-bounce">The Making of a Scientist</h3>
+        <a class="open-btn" href="chapter-6.html">Open Chapter <span aria-hidden="true">↗</span></a>
+      </article>
+
+      <article class="chapter-card" style="--accent:#287bd1;--tint:#eaf4ff;--delay:0.66s">
+        <div class="chapter-icon">💎</div>
+        <div class="chapter-number">Chapter 7</div>
+        <h3 class="chapter-title anim-swing">The Necklace</h3>
+        <a class="open-btn" href="chapter-7.html">Open Chapter <span aria-hidden="true">↗</span></a>
+      </article>
+
+      <article class="chapter-card" style="--accent:#24a36a;--tint:#e9f8ef;--delay:0.77s">
+        <div class="chapter-icon">🚕</div>
+        <div class="chapter-number">Chapter 8</div>
+        <h3 class="chapter-title anim-wave">The Hack Driver</h3>
+        <a class="open-btn" href="chapter-8.html">Open Chapter <span aria-hidden="true">↗</span></a>
+      </article>
+
+      <article class="chapter-card" style="--accent:#e58b25;--tint:#fff4e5;--delay:0.88s">
+        <div class="chapter-icon">📖</div>
+        <div class="chapter-number">Chapter 9</div>
+        <h3 class="chapter-title anim-bob">Bholi</h3>
+        <a class="open-btn" href="chapter-9.html">Open Chapter <span aria-hidden="true">↗</span></a>
+      </article>
+
+      <article class="chapter-card" style="--accent:#8055c7;--tint:#f2ecff;--delay:0.99s">
+        <div class="chapter-icon">🌍</div>
+        <div class="chapter-number">Chapter 10</div>
+        <h3 class="chapter-title anim-rotate">The Book that Saved the Earth</h3>
+        <a class="open-btn" href="chapter-10.html">Open Chapter <span aria-hidden="true">↗</span></a>
+      </article>
+
+</section></main>
+<footer class="site-footer"><div class="footer-badge">Learn Today • Lead Tomorrow</div></footer>
+</body>
+</html>
